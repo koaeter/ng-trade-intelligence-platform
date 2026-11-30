@@ -17,3 +17,4 @@ class ApplicabilityTrace:
     final_result: EvaluationResult
     rule_set_id: str | None = None
     requirement_revision_id: str | None = None
+    rule_set_version: str | None = None

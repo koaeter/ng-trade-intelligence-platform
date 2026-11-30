@@ -26,6 +26,7 @@ from packages.application.requirement.revision_service import RequirementRevisio
 from packages.application.requirement.rule_set_service import RuleSetVersionService
 from packages.application.requirement.rule_set_validation import RuleSetPublicationValidator
 from packages.application.scenarios.revision_evaluation import RevisionAwareEvaluationService
+from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
 from packages.domain.requirement.rule_nodes import (
     RequirementRuleNode,
     RequirementRuleNodeType,
@@ -109,12 +110,7 @@ def run_demo() -> None:
             )
             rule_sets.add(rule_set)
             memberships.add(
-                __import__(
-                    "packages.domain.requirement.rule_set_membership",
-                    fromlist=["RuleSetRequirementMembership"],
-                ).RuleSetRequirementMembership(
-                    RULE_SET_ID, REQUIREMENT_ID, REVISION_ID
-                )
+                RuleSetRequirementMembership(RULE_SET_ID, REQUIREMENT_ID, REVISION_ID)
             )
         elif rule_set.version != RULE_SET_VERSION:
             raise RuntimeError("Development rule-set ID is already used by another version.")

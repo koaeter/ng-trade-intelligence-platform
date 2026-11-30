@@ -26,7 +26,11 @@ identifiers.
 
 ## Independent write transaction
 
-The security-audit writer opens its own SQLAlchemy session and commits the
+The security-audit writer uses its own SQLAlchemy engine and session factory,
+with an optional `TRADE_SECURITY_AUDIT_DATABASE_URL`. Production should point
+that setting at the same PostgreSQL database using a dedicated runtime role
+restricted to the security-audit table. Local development can omit it and reuse
+the application database URL. The writer opens its own session and commits the
 event independently of any business transaction. The API middleware dispatches
 the synchronous database write through Starlette's worker thread pool so that
 the database operation does not block the async event loop.

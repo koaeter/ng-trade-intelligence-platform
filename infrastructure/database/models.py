@@ -341,6 +341,8 @@ class ApplicabilityEvaluationTraceModel(Base):
     scenario_id: Mapped[str] = mapped_column(String(64), ForeignKey("export_scenarios.id"), nullable=False, index=True)
     requirement_id: Mapped[str] = mapped_column(String(64), ForeignKey("requirements.id"), nullable=False, index=True)
     rule_set_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    rule_set_id: Mapped[str | None] = mapped_column(String(64), ForeignKey("rule_set_versions.id"))
+    requirement_revision_id: Mapped[str | None] = mapped_column(String(64), ForeignKey("requirement_revisions.id"))
     scenario_date: Mapped[date] = mapped_column(Date, nullable=False)
     temporal_result: Mapped[str] = mapped_column(String(16), nullable=False)
     scope_result: Mapped[str] = mapped_column(String(16), nullable=False)

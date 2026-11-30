@@ -1,5 +1,6 @@
 import apps.api.provisions as api
 from packages.domain.source.models import Provision
+from packages.domain.evidence.models import Evidence
 
 
 def test_list_provisions_applies_limit_and_offset(monkeypatch) -> None:
@@ -34,3 +35,54 @@ def test_list_provisions_applies_limit_and_offset(monkeypatch) -> None:
     assert [item.id for item in response] == ["provision-b"]
     assert response[0].locator == "section-2"
     assert response[0].text == "Second provision text."
+
+
+
+def test_list_provision_evidence_checks_provision_and_paginates(monkeypatch) -> None:
+    class ProvisionRepository:
+        def __init__(self, session):
+            self.session = session
+
+        def get(self, provision_id):
+            assert provision_id == "provision-1"
+            return Provision(
+                "provision-1",
+                "document-1",
+                "section-1",
+                "Fictional provision text.",
+                "REQUIREMENT",
+            )
+
+    class EvidenceRepository:
+        def __init__(self, session):
+            self.session = session
+
+        def list_for_provision(self, provision_id, limit=None, offset=0):
+            assert provision_id == "provision-1"
+            assert limit == 1
+            assert offset == 0
+            return [
+                Evidence(
+                    "evidence-1",
+                    "PROVISION",
+                    "source-1",
+                    "section-1",
+                    "Fictional evidence excerpt.",
+                    True,
+                    "document-1",
+                    provision_id,
+                )
+            ]
+
+    monkeypatch.setattr(api, "SqlAlchemyProvisionRepository", ProvisionRepository)
+    monkeypatch.setattr(api, "SqlAlchemyEvidenceRepository", EvidenceRepository)
+
+    response = api.list_provision_evidence(
+        "provision-1",
+        session=object(),
+        limit=1,
+        offset=0,
+    )
+
+    assert response[0].id == "evidence-1"
+    assert response[0].verified is True

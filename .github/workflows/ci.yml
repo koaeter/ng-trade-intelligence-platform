@@ -127,5 +127,6 @@ jobs:
           packages/application/requirement/rule_set_authoring.py
           apps/api/requirements.py
           apps/api/sources.py
+          apps/api/documents.py
       - name: Test
         run: pytest

@@ -1,6 +1,7 @@
 """Read-only requirement query routes."""
 
 from datetime import date
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -93,7 +94,7 @@ def _requirement_response(requirement: Requirement) -> RequirementResponse:
 def list_requirements(
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    session: Session = Depends(get_session),
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[RequirementResponse]:
     requirements = SqlAlchemyRequirementRepository(session).list_all(
         limit=limit,

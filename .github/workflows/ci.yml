@@ -48,6 +48,51 @@ jobs:
           python scripts/seed_regulatory_fixture.py
           python scripts/seed_regulatory_fixture.py
           python -c "from sqlalchemy import create_engine, text; engine = create_engine('postgresql+psycopg://trade:trade@localhost:5432/trade_migrations'); expected = {'countries': 4, 'markets': 4, 'products': 1, 'hs_versions': 1, 'hs_codes': 1, 'sources': 1, 'documents': 1, 'provisions': 1, 'evidence': 1, 'requirements': 1, 'requirement_products': 1, 'requirement_hs_codes': 1, 'requirement_evidence': 1}; connection = engine.connect(); actual = {table: connection.scalar(text('SELECT count(*) FROM ' + table)) for table in expected}; connection.close(); engine.dispose(); assert actual == expected, f'Unexpected development seed counts: {actual}'; print('Development seed data verified and idempotent:', actual)"
+      - name: Run canonical revision-aware evaluation on PostgreSQL
+        env:
+          APP_ENV: development
+          TRADE_DATABASE_URL: postgresql+psycopg://trade:trade@localhost:5432/trade_migrations
+        run: |
+          python scripts/run_revision_evaluation_demo.py
+          python scripts/run_revision_evaluation_demo.py
+          python - <<'PY'
+          from sqlalchemy import create_engine, text
+
+          engine = create_engine("postgresql+psycopg://trade:trade@localhost:5432/trade_migrations")
+          expected = {
+              "export_scenarios": 1,
+              "requirement_revisions": 1,
+              "rule_set_versions": 1,
+              "rule_set_requirement_memberships": 1,
+              "requirement_rule_nodes": 2,
+              "applicability_evaluations": 1,
+              "applicability_evaluation_traces": 1,
+          }
+          with engine.connect() as connection:
+              actual = {
+                  table: connection.scalar(text("SELECT count(*) FROM " + table))
+                  for table in expected
+              }
+              trace = connection.execute(text(
+                  "SELECT rule_set_id, requirement_revision_id, rule_set_version, final_result "
+                  "FROM applicability_evaluation_traces "
+                  "WHERE scenario_id = 'development-cocoa-ng-de-scenario'"
+              )).one()
+              active = connection.execute(text(
+                  "SELECT id FROM rule_set_versions WHERE status = 'ACTIVE'"
+              )).all()
+          engine.dispose()
+          assert actual == expected, f"Unexpected evaluation fixture counts: {actual}"
+          assert trace == (
+              "development-rule-set-v1",
+              "dev-export-document-requirement:demo-1",
+              "DEMO-2026.11.30.1",
+              "APPLICABLE",
+          ), trace
+          assert active == [("development-rule-set-v1",)], active
+          print("Canonical evaluation and idempotency verified:", actual)
+          print("Persisted trace provenance verified:", trace)
+          PY
       - name: Smoke-test seeded read-only API endpoints
         env:
           APP_ENV: development
@@ -113,6 +158,7 @@ jobs:
           apps/api/evidence.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
+          scripts/run_revision_evaluation_demo.py
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
           tests/api/test_requirements.py

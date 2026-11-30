@@ -8,9 +8,6 @@ import logging
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 import infrastructure.security.audit as security_audit
 from apps.api.main import (
@@ -31,23 +28,6 @@ EXPECTED_MUTATION_ROUTES = {
     ("POST", "/api/v1/documents"),
     ("POST", "/api/v1/provisions"),
 }
-
-
-@pytest.fixture
-def security_audit_database(monkeypatch):
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(engine)
-    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    monkeypatch.setattr(security_audit, "SessionFactory", factory)
-    try:
-        yield factory
-    finally:
-        Base.metadata.drop_all(engine)
-        engine.dispose()
 
 
 def test_api_mutation_route_inventory_is_explicit_and_reviewed():

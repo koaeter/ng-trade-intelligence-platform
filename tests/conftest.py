@@ -12,6 +12,7 @@ from infrastructure.database import (
     jurisdiction_models,
     models,
     regulatory_domain_models,
+    security_audit_models,
 )
 
 # Keep explicit imports visible to linters and document the metadata registration.
@@ -24,4 +25,5 @@ __all__ = [
     "jurisdiction_models",
     "models",
     "regulatory_domain_models",
+    "security_audit_models",
 ]

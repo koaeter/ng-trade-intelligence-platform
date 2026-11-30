@@ -76,6 +76,10 @@ from apps.api.sources import router as sources_router
 
 app.include_router(sources_router)
 
+from apps.api.documents import router as documents_router
+
+app.include_router(documents_router)
+
 
 MUTATIONS_DISABLED_DETAIL = (
     "Mutation endpoints are temporarily disabled pending verified Keycloak "

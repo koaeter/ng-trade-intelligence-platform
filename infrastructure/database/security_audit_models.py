@@ -1,9 +1,7 @@
 """Persistence model for payload-free application security events."""
 from datetime import datetime
-
 from sqlalchemy import CheckConstraint, DateTime, Index, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
-
 from infrastructure.database.base import Base
 
 

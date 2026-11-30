@@ -15,6 +15,10 @@ use `Base.metadata.create_all()` for isolated repository tests, but that does
 not replace running Alembic migrations in a deployed environment.
 
 Revision `0039` creates the dedicated `security_audit_events` table and
-PostgreSQL triggers that reject updates, deletes, and truncation. Its runtime
-database identity should be separate from the migration owner and should not
-have table or schema ownership privileges.
+PostgreSQL triggers that reject updates, deletes, and truncation. Configure
+`TRADE_SECURITY_AUDIT_DATABASE_URL` to use a dedicated runtime role with only
+`CONNECT`, schema `USAGE`, and table `INSERT`/`SELECT` privileges. The setting
+is optional for local development and otherwise falls back to the application
+database URL. Production must set it explicitly. The runtime role must not own
+the table or schema and must not have update, delete, truncate, trigger, or DDL
+privileges. Keep the migration identity separate.

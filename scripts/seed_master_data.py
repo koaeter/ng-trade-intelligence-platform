@@ -1,5 +1,11 @@
 """Seed deterministic development master data."""
-from infrastructure.database.models import CountryModel, HSCodeModel, HSVersionModel, MarketModel, ProductModel
+from infrastructure.database.models import (
+    CountryModel,
+    HSCodeModel,
+    HSVersionModel,
+    MarketModel,
+    ProductModel,
+)
 from infrastructure.database.session import SessionFactory
 
 

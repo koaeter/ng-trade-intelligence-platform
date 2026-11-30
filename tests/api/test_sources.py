@@ -1,6 +1,5 @@
-from packages.domain.source.models import Source, SourceStatus
-
 import apps.api.sources as api
+from packages.domain.source.models import Source, SourceStatus
 
 
 def test_list_sources_applies_limit_and_offset(monkeypatch) -> None:

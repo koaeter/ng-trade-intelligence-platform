@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 import apps.api.requirements as api
 from packages.domain.catalog.models import Country, HSCode, Market, Product
+from packages.domain.requirement.models import Requirement
 
 
 def test_get_requirement_returns_structured_scope_and_evidence(monkeypatch) -> None:
@@ -58,3 +59,25 @@ def test_get_requirement_returns_404_when_missing(monkeypatch) -> None:
 
     assert error.value.status_code == 404
     assert error.value.detail == "Requirement not found"
+
+
+
+def test_list_requirements_applies_limit_and_offset(monkeypatch) -> None:
+    requirements = [
+        Requirement(id="requirement-a", name="A", effective_from=date(2026, 1, 1)),
+        Requirement(id="requirement-b", name="B", effective_from=date(2026, 1, 1)),
+        Requirement(id="requirement-c", name="C", effective_from=date(2026, 1, 1)),
+    ]
+
+    class Repository:
+        def __init__(self, session):
+            self.session = session
+
+        def list_all(self):
+            return requirements
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementRepository", Repository)
+
+    response = api.list_requirements(limit=1, offset=1, session=object())
+
+    assert [item.id for item in response] == ["requirement-b"]

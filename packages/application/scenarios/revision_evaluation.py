@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from dataclasses import replace
 
 from packages.application.requirement.revision_materializer import RequirementRevisionMaterializer
 from packages.application.requirement.rule_tree_loader import RequirementRuleTreeLoader
@@ -78,6 +79,11 @@ class RevisionAwareEvaluationService:
                 tree = self.loader.load(requirement.id, revision.id, nodes) if nodes else None
             trace = self.evaluator.evaluate(
                 scenario, requirement, evidence, tree, facts or {}
+            )
+            trace = replace(
+                trace,
+                rule_set_id=rule_set.id,
+                requirement_revision_id=revision.id,
             )
             self.traces.add(trace, rule_set.version)
             evaluation = ApplicabilityEvaluation(

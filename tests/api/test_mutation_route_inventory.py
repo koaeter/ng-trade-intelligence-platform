@@ -12,7 +12,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-import infrastructure.security.audit as security_audit
+from infrastructure.security import audit as security_audit
 from apps.api.main import (
     LOCKED_MUTATION_ROUTE_KEYS,
     MUTATIONS_DISABLED_DETAIL,

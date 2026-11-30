@@ -68,6 +68,10 @@ from packages.domain.source.models import Document, Provision, Source
 
 app = FastAPI(title="NG Trade Intelligence Platform API", version="0.1.0")
 
+from apps.api.requirements import router as requirements_router
+
+app.include_router(requirements_router)
+
 
 MUTATIONS_DISABLED_DETAIL = (
     "Mutation endpoints are temporarily disabled pending verified Keycloak "

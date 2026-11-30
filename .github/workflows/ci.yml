@@ -55,6 +55,7 @@ jobs:
           tests/unit/infrastructure/test_security_audit_repository.py
           tests/unit/infrastructure/test_keycloak_realm_export.py
           tests/integration/test_keycloak_live.py
+          tests/integration/test_security_audit_migration.py
       - name: Type check security and lifecycle boundary
         run: >-
           mypy --follow-imports=silent

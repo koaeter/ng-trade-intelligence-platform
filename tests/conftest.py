@@ -29,7 +29,7 @@ def security_audit_database(monkeypatch):
     )
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    monkeypatch.setattr(security_audit, "SessionFactory", factory)
+    monkeypatch.setattr(security_audit, "SecurityAuditSessionFactory", factory)
     try:
         yield factory
     finally:

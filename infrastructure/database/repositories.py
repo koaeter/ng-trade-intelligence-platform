@@ -299,6 +299,31 @@ class SqlAlchemyDocumentRepository(DocumentRepository):
         row = self._session.get(DocumentModel, document_id)
         return None if row is None else Document(row.id, row.source_id, row.title, row.document_type, row.publication_date, row.effective_from, row.effective_to, row.version_label)
 
+    def list_all(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Document]:
+        query = select(DocumentModel).order_by(DocumentModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Document(
+                row.id,
+                row.source_id,
+                row.title,
+                row.document_type,
+                row.publication_date,
+                row.effective_from,
+                row.effective_to,
+                row.version_label,
+            )
+            for row in rows
+        ]
+
 
 class SqlAlchemyDocumentRelationshipRepository:
     def __init__(self, session: Session) -> None:

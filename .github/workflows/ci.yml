@@ -90,10 +90,13 @@ jobs:
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py
+          apps/api/requirements.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
+          apps/api/requirements.py
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
+          tests/api/test_requirements.py
           tests/conftest.py
           tests/unit/infrastructure/test_database_settings.py
           tests/unit/infrastructure/test_keycloak_token_verifier.py

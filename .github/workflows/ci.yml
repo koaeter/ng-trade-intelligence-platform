@@ -60,6 +60,7 @@ jobs:
           client = TestClient(app)
           checks = {
               "/api/v1/sources/development-regulatory-fixture": "Development Regulatory Fixture",
+              "/api/v1/sources?limit=1&offset=0": "Development Regulatory Fixture",
               "/api/v1/documents/development-export-guideline": "Development Export Guideline",
               "/api/v1/provisions/DEV-4.2": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/evidence/evidence-dev-001": "Development fixture: cocoa exports require a fictional export checklist for testing.",
@@ -91,11 +92,13 @@ jobs:
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py
           apps/api/requirements.py
+          apps/api/sources.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
           tests/api/test_requirements.py
+          tests/api/test_sources.py
           tests/conftest.py
           tests/unit/infrastructure/test_database_settings.py
           tests/unit/infrastructure/test_keycloak_token_verifier.py

@@ -6,7 +6,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.database.base import Base
 
-
 LOCKED_MUTATION_ROUTE_TEMPLATES = (
     "/api/v1/export-scenarios",
     "/api/v1/export-scenarios/{scenario_id}/evaluate",

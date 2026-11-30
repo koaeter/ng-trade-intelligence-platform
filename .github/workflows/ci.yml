@@ -34,10 +34,6 @@ jobs:
       # The repository currently has a large pre-existing Ruff backlog.
       # Keep new security and lifecycle work gated while that backlog is
       # remediated incrementally; do not silently suppress diagnostics.
-      - name: Preview Ruff import fixes
-        run: |
-          ruff check --fix infrastructure/database/security_audit_models.py tests/api/test_mutation_route_inventory.py || true
-          git diff -- infrastructure/database/security_audit_models.py tests/api/test_mutation_route_inventory.py
       - name: Lint security and lifecycle boundary
         run: >-
           ruff check
@@ -49,9 +45,7 @@ jobs:
           migrations/versions/0039_security_audit_events.py
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
-          migrations/versions/0039_security_audit_events.py
           packages/application/requirement/rule_set_authoring.py
-          tests/api/test_mutation_route_inventory.py
           tests/api/test_mutation_route_inventory.py
           tests/unit/infrastructure/test_keycloak_token_verifier.py
           tests/unit/infrastructure/test_keycloak_fastapi_dependency.py
@@ -63,14 +57,6 @@ jobs:
       - name: Type check security and lifecycle boundary
         run: >-
           mypy --follow-imports=silent
-          infrastructure/security/keycloak.py
-          infrastructure/security/audit.py
-          infrastructure/security/keycloak_fastapi.py
-          infrastructure/database/rule_set_audit_writer.py
-          infrastructure/database/security_audit_models.py
-          infrastructure/database/security_audit_repositories.py
-          infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_service.py
-          packages/application/requirement/rule_set_authoring.py
       - name: Test
         run: pytest

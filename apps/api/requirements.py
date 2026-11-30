@@ -95,11 +95,11 @@ def list_requirements(
     offset: int = Query(default=0, ge=0),
     session: Session = Depends(get_session),
 ) -> list[RequirementResponse]:
-    requirements = SqlAlchemyRequirementRepository(session).list_all()
-    return [
-        _requirement_response(item)
-        for item in requirements[offset : offset + limit]
-    ]
+    requirements = SqlAlchemyRequirementRepository(session).list_all(
+        limit=limit,
+        offset=offset,
+    )
+    return [_requirement_response(item) for item in requirements]
 
 
 @router.get("/{requirement_id}", response_model=RequirementResponse)

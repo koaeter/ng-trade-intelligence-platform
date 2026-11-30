@@ -92,9 +92,9 @@ def _requirement_response(requirement: Requirement) -> RequirementResponse:
 
 @router.get("", response_model=list[RequirementResponse])
 def list_requirements(
+    session: Annotated[Session, Depends(get_session)],
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    session: Annotated[Session, Depends(get_session)],
 ) -> list[RequirementResponse]:
     requirements = SqlAlchemyRequirementRepository(session).list_all(
         limit=limit,

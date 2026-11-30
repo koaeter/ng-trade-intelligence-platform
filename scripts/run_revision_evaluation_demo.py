@@ -30,11 +30,11 @@ from packages.domain.requirement.conditions import (
     RequirementConditionField,
     RequirementConditionOperator,
 )
-from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
 from packages.domain.requirement.rule_nodes import (
     RequirementRuleNode,
     RequirementRuleNodeType,
 )
+from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
 from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
 from packages.domain.requirement.rule_tree import ConditionGroupOperator
 from packages.domain.scenario.models import ExportScenario

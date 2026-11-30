@@ -106,7 +106,7 @@ def list_requirements(
 @router.get("/{requirement_id}", response_model=RequirementResponse)
 def get_requirement(
     requirement_id: str,
-    session: Session = Depends(get_session),
+    session: Annotated[Session, Depends(get_session)],
 ) -> RequirementResponse:
     requirement = SqlAlchemyRequirementRepository(session).get(requirement_id)
     if requirement is None:

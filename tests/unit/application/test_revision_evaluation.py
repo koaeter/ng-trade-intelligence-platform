@@ -119,8 +119,8 @@ def test_revision_aware_service_uses_rule_set_revision():
     assert result[0].result.value == "APPLICABLE"
     assert result[0].rule_set_version == "2026.09.23.1"
     assert rule_nodes.requested_revisions == ["r1:1"]
-    assert Traces.last_trace.rule_set_id == "rs1"
-    assert Traces.last_trace.requirement_revision_id == "r1:1"
+    assert traces.value.rule_set_id == "rs1"
+    assert traces.value.requirement_revision_id == "r1:1"
 
 
 

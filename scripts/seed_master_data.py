@@ -14,6 +14,7 @@ def seed() -> None:
         for code, name in [("NG", "Nigeria"), ("DE", "Germany"), ("GH", "Ghana"), ("IN", "India")]:
             if session.get(CountryModel, code) is None:
                 session.add(CountryModel(code=code, name=name))
+        session.flush()
         for code, name, country in [
             ("NG", "Nigeria", "NG"),
             ("DE", "Germany", "DE"),
@@ -26,6 +27,7 @@ def seed() -> None:
             session.add(ProductModel(id="cocoa", name="Cocoa"))
         if session.get(HSVersionModel, "HS2022") is None:
             session.add(HSVersionModel(id="HS2022", name="Harmonized System 2022"))
+        session.flush()
         if session.get(HSCodeModel, ("HS2022", "1801")) is None:
             session.add(
                 HSCodeModel(

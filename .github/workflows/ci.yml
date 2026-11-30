@@ -48,6 +48,30 @@ jobs:
           python scripts/seed_regulatory_fixture.py
           python scripts/seed_regulatory_fixture.py
           python -c "from sqlalchemy import create_engine, text; engine = create_engine('postgresql+psycopg://trade:trade@localhost:5432/trade_migrations'); expected = {'countries': 4, 'markets': 4, 'products': 1, 'hs_versions': 1, 'hs_codes': 1, 'sources': 1, 'documents': 1, 'provisions': 1, 'evidence': 1, 'requirements': 1, 'requirement_products': 1, 'requirement_hs_codes': 1, 'requirement_evidence': 1}; connection = engine.connect(); actual = {table: connection.scalar(text('SELECT count(*) FROM ' + table)) for table in expected}; connection.close(); engine.dispose(); assert actual == expected, f'Unexpected development seed counts: {actual}'; print('Development seed data verified and idempotent:', actual)"
+      - name: Smoke-test seeded read-only API endpoints
+        env:
+          APP_ENV: development
+          TRADE_DATABASE_URL: postgresql+psycopg://trade:trade@localhost:5432/trade_migrations
+        run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from apps.api.main import app
+
+          client = TestClient(app)
+          checks = {
+              "/api/v1/sources/development-regulatory-fixture": "Development Regulatory Fixture",
+              "/api/v1/documents/development-export-guideline": "Development Export Guideline",
+              "/api/v1/provisions/DEV-4.2": "Development fixture: cocoa exports require a fictional export checklist for testing.",
+              "/api/v1/evidence/evidence-dev-001": "Development fixture: cocoa exports require a fictional export checklist for testing.",
+          }
+          for path, expected in checks.items():
+              response = client.get(path)
+              assert response.status_code == 200, f"{path}: {response.status_code} {response.text}"
+              payload = response.json()
+              rendered = str(payload)
+              assert expected in rendered, f"{path}: expected seeded value not found in {payload}"
+              print(f"PASS {path}")
+          PY
       # The repository has a large pre-existing Ruff backlog. Keep the
       # security boundary and actively maintained development scripts gated.
       - name: Lint security, lifecycle, and development scripts

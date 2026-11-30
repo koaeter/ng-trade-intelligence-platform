@@ -112,10 +112,17 @@ class SqlAlchemyRequirementRepository(RequirementRepository):
     def get(self, requirement_id: str) -> Requirement | None:
         row = self._session.get(RequirementModel, requirement_id)
         return None if row is None else self._map(row)
-    def list_all(self) -> list[Requirement]:
-        rows = self._session.scalars(
-            select(RequirementModel).order_by(RequirementModel.id)
-        ).all()
+    def list_all(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Requirement]:
+        query = select(RequirementModel).order_by(RequirementModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         if not rows:
             return []
 

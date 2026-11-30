@@ -1302,6 +1302,8 @@ class SqlAlchemyApplicabilityTraceRepository:
             scenario_id=trace.scenario_id,
             requirement_id=trace.requirement_id,
             rule_set_version=rule_set_version,
+            rule_set_id=trace.rule_set_id,
+            requirement_revision_id=trace.requirement_revision_id,
             scenario_date=trace.scenario_date,
             temporal_result=trace.temporal_result.value,
             scope_result=trace.scope_result.value,
@@ -1330,6 +1332,8 @@ class SqlAlchemyApplicabilityTraceRepository:
                 TruthValue(row.condition_result),
                 EvaluationResult(row.evidence_result),
                 EvaluationResult(row.final_result),
+                row.rule_set_id,
+                row.requirement_revision_id,
             )
             for row in rows
         ]

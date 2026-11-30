@@ -2,16 +2,21 @@
 
 ## Current implementation boundary
 
-The API emits payload-free JSON audit events through the Python logger named
-`ng_trade_intelligence.security.audit`. The event is suitable for a structured
-logging handler, but the application does not currently configure a durable
-audit store, central collector, retention policy, immutable archive, alerting
-rule, or log-integrity mechanism.
+The API writes payload-free JSON audit events through the Python logger
+named `ng_trade_intelligence.security.audit` and persists them to the
+`security_audit_events` PostgreSQL table using a separate SQLAlchemy engine.
+When `TRADE_SECURITY_AUDIT_DATABASE_URL` is configured, the writer uses that
+dedicated database identity; otherwise it falls back to the application
+database URL for local development. Each log event carries
+`security_audit_persisted` so operators can distinguish database persistence
+from the fallback-log-only case.
 
 The repository's current `docker-compose.yml` is a local development stack for
-PostgreSQL and Keycloak. It does not define a production API deployment or an
-audit-log collection service. Do not treat local console output or a successful
-HTTP 503 response as proof that an event has been durably retained.
+PostgreSQL and Keycloak. It does not define a production API deployment, central
+log collector, retention policy, immutable external archive, alerting rule, or
+external log-integrity mechanism. Do not treat local console output or a
+successful HTTP 503 response alone as proof that an event has been durably
+retained; verify the persistence indicator and the database record.
 
 ## Dedicated runtime database identity
 

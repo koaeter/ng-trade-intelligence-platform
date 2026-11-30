@@ -1,69 +1,53 @@
 # NG Trade Intelligence Platform
 
-AI-powered platform for Nigerian trade regulations, agreements, market access, and international trade intelligence.
+AI-assisted platform for Nigerian trade regulations, agreements, market access, and international trade intelligence.
 
 ## Purpose
 
-The platform is intended to bring together Nigerian trade and export regulatory information with international trade rules, market-access requirements, and trade data.
+The platform is being built to bring together Nigerian export and trade regulatory information with international trade rules, market-access requirements, and trade data.
 
-The long-term system will combine:
+The intended system combines:
 
 - Nigerian laws, regulations, guidelines, procedures, standards, circulars, and related instruments
-- Treaties, agreements, protocols, MOUs, and other international/regional trade instruments
+- Treaties, agreements, protocols, MOUs, and other international and regional trade instruments
 - Trade and market data from sources such as WTO, ITC, UN Comtrade, and official datasets
-- A regulatory knowledge graph
-- Retrieval-Augmented Generation (RAG) and GraphRAG
-- Deterministic business/domain logic for trade and compliance rules
+- A regulatory knowledge graph and evidence-linked knowledge base
+- Retrieval-Augmented Generation (RAG) and, later, GraphRAG
+- Deterministic domain logic for trade and compliance rules
 - AI-assisted analysis, search, explanation, and intelligence
 
 ## Core principle
 
-**The AI is not the source of truth.**
+**AI is not the source of truth.**
 
-Authoritative source documents and structured data remain separately stored, versioned, traceable, and auditable. AI services use those sources to produce evidence-grounded results.
+Authoritative source documents and structured data must remain separately stored, versioned, traceable, and auditable. AI services are intended to work from those sources and present evidence-grounded results. A development fixture is not a legal instrument and must never be treated as authoritative regulatory guidance.
 
-## Current status
+## Current implementation status
 
-**Stage: Concept & Architecture**
+This repository has progressed beyond the initial architecture stage:
 
-We are intentionally developing the domain model, requirements, information model, data sources, and architecture before committing to implementation details.
+- A FastAPI backend is implemented, with health and API documentation endpoints.
+- Domain and persistence layers cover source documents, provisions, evidence, products, HS codes, requirements, export scenarios, and regulatory rule-set lifecycle.
+- Alembic migrations manage the relational schema.
+- Keycloak realm/client configuration and token-verification components are present.
+- Security audit events have a durable PostgreSQL store and production identity guard.
+- A controlled, fictional cocoa-export fixture is available for development setup.
 
-## Repository structure
+**Security limitation:** the six legacy data-mutation API endpoints remain deliberately disabled with HTTP 503 until live Keycloak authentication and per-operation authorization have been verified. Read-only API exploration and health checks are available; this is not yet an end-to-end compliance workflow demo.
 
-```text
-docs/
-├── vision/
-├── requirements/
-├── domain/
-├── architecture/
-├── business-logic/
-├── knowledge-model/
-└── research/
+The web application is not implemented yet. The current testable milestone is the backend API and its database-backed domain services.
 
-architecture/
-├── uml/
-├── diagrams/
-└── decisions/
+## Local development
 
-domain/
-├── legal/
-├── trade/
-├── regulatory/
-└── market/
+Use Python 3.11 or newer, Docker Desktop with Docker Compose, and follow the [local backend demo guide](docs/development/local-backend-demo.md).
 
-data-sources/
-├── nigeria/
-├── wto/
-├── itc/
-└── other/
-```
+The guide starts PostgreSQL without requiring Keycloak, applies the database migrations, loads clearly labelled fictional development data, and starts the API. Do not use the fixture as real export advice.
 
-## Working approach
+## Working principles
 
-1. Brainstorm and define the problem domain.
-2. Identify actors, use cases, entities, relationships, and rules.
-3. Define authoritative information sources and ingestion processes.
-4. Design the knowledge model and business logic.
-5. Design the system architecture and APIs.
-6. Build the platform incrementally.
-7. Validate outputs against authoritative sources and real-world workflows.
+1. Preserve source provenance and document version history.
+2. Separate source evidence from extracted text, candidate interpretations, and approved domain rules.
+3. Keep compliance decisions deterministic, reviewable, and traceable to evidence.
+4. Treat AI output as assistance, not legal authority.
+5. Keep mutation access disabled until authentication, authorization, and audit controls are verified.
+6. Validate the system incrementally with automated tests and realistic development fixtures.

@@ -73,6 +73,41 @@ def test_postgres_security_audit_migration_rejects_update_delete_and_truncate():
             )
             connection.commit()
 
+            invalid_event = {
+                "event_type": "mutation_blocked",
+                "method": "POST",
+                "route_template": "/api/v1/sources",
+                "outcome": "denied",
+                "reason": "keycloak_verification_pending",
+                "http_status": 503,
+                "actor_classification": "unverified",
+            }
+            invalid_event_cases = [
+                ("bad-event-type", {"event_type": "unknown"}),
+                ("bad-method", {"method": "PUT"}),
+                ("bad-route", {"route_template": "/api/v1/sources/caller-value"}),
+                ("bad-outcome", {"outcome": "allowed"}),
+                ("bad-reason", {"reason": "other"}),
+                ("bad-status", {"http_status": 200}),
+                ("bad-actor", {"actor_classification": "identified"}),
+            ]
+            insert_invalid = text(
+                """
+                INSERT INTO security_audit_events (
+                    id, event_type, method, route_template, outcome, reason,
+                    http_status, actor_classification, occurred_at
+                ) VALUES (
+                    :id, :event_type, :method, :route_template, :outcome, :reason,
+                    :http_status, :actor_classification, CURRENT_TIMESTAMP
+                )
+                """
+            )
+            for event_id, overrides in invalid_event_cases:
+                values = {**invalid_event, **overrides, "id": event_id}
+                with pytest.raises(DBAPIError):
+                    connection.execute(insert_invalid, values)
+                connection.rollback()
+
             for statement in (
                 "UPDATE security_audit_events SET outcome = 'allowed' WHERE id = 'event-1'",
                 "DELETE FROM security_audit_events WHERE id = 'event-1'",

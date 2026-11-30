@@ -73,8 +73,8 @@ def test_list_requirements_applies_limit_and_offset(monkeypatch) -> None:
         def __init__(self, session):
             self.session = session
 
-        def list_all(self):
-            return requirements
+        def list_all(self, limit=None, offset=0):
+            return requirements[offset : offset + limit if limit is not None else None]
 
     monkeypatch.setattr(api, "SqlAlchemyRequirementRepository", Repository)
 

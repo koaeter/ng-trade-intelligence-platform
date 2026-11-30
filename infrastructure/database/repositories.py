@@ -264,6 +264,31 @@ class SqlAlchemySourceRepository(SourceRepository):
         row = self._session.get(SourceModel, source_id)
         return None if row is None else Source(row.id, row.name, row.organization, row.source_type, row.jurisdiction, row.official_url, SourceStatus(row.status), row.endpoint_id)
 
+    def list_all(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Source]:
+        query = select(SourceModel).order_by(SourceModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Source(
+                row.id,
+                row.name,
+                row.organization,
+                row.source_type,
+                row.jurisdiction,
+                row.official_url,
+                SourceStatus(row.status),
+                row.endpoint_id,
+            )
+            for row in rows
+        ]
+
 
 class SqlAlchemyDocumentRepository(DocumentRepository):
     def __init__(self, session: Session) -> None: self._session = session

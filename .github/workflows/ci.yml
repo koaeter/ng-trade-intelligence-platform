@@ -42,10 +42,12 @@ jobs:
           infrastructure/security/keycloak_fastapi.py
           infrastructure/database/rule_set_audit_writer.py
           infrastructure/database/security_audit_models.py
+          migrations/versions/0039_security_audit_events.py
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
           migrations/versions/0039_security_audit_events.py
           packages/application/requirement/rule_set_authoring.py
+          tests/api/test_mutation_route_inventory.py
           tests/api/test_mutation_route_inventory.py
           tests/unit/infrastructure/test_keycloak_token_verifier.py
           tests/unit/infrastructure/test_keycloak_fastapi_dependency.py

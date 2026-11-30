@@ -148,6 +148,7 @@ jobs:
           infrastructure/database/rule_set_audit_writer.py
           infrastructure/database/security_audit_models.py
           migrations/versions/0039_security_audit_events.py
+          migrations/versions/0040_evaluation_trace_revision_provenance.py
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py

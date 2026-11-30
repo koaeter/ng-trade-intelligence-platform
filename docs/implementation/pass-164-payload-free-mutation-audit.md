@@ -27,9 +27,9 @@ The API regression test now asserts that all six blocked mutation requests:
 
 The read-only health endpoint remains available.
 
-## Operational limitation
+## Operational limitation at Pass 164
 
-These events are emitted through Python's standard logging system. Durable retention, centralized collection, access controls, alerting, and log-integrity guarantees depend on the eventual deployment logging pipeline. This pass does not claim tamper-evident or database-backed audit storage.
+At this pass, events were emitted through Python's standard logging system only. Durable PostgreSQL storage was added later in Pass 168. Centralized collection, retention, access controls, alerting, and external log-integrity guarantees still depend on the eventual deployment logging pipeline.
 
 ## Security boundary
 

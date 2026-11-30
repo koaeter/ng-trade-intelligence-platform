@@ -64,6 +64,7 @@ jobs:
               "/api/v1/provisions/DEV-4.2": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/evidence/evidence-dev-001": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/requirements/dev-export-document-requirement": "Development fixture export checklist",
+              "/api/v1/requirements": "Development fixture export checklist",
           }
           for path, expected in checks.items():
               response = client.get(path)

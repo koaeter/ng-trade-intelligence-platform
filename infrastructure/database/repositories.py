@@ -256,6 +256,36 @@ class SqlAlchemyEvidenceRepository(EvidenceRepository):
             for row in rows
         ]
 
+    def list_for_provision(
+        self,
+        provision_id: str,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Evidence]:
+        query = (
+            select(EvidenceModel)
+            .where(EvidenceModel.provision_id == provision_id)
+            .order_by(EvidenceModel.id)
+        )
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Evidence(
+                row.id,
+                row.evidence_type,
+                row.source_id,
+                row.locator,
+                row.excerpt,
+                row.verified,
+                row.document_id,
+                row.provision_id,
+            )
+            for row in rows
+        ]
+
 
 class SqlAlchemyApplicabilityEvaluationRepository(ApplicabilityEvaluationRepository):
     def __init__(self, session: Session) -> None: self._session = session
@@ -460,6 +490,33 @@ class SqlAlchemyProvisionRepository(ProvisionRepository):
         offset: int = 0,
     ) -> list[Provision]:
         query = select(ProvisionModel).order_by(ProvisionModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Provision(
+                row.id,
+                row.document_id,
+                row.locator,
+                row.text,
+                row.provision_type,
+            )
+            for row in rows
+        ]
+
+    def list_for_document(
+        self,
+        document_id: str,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Provision]:
+        query = (
+            select(ProvisionModel)
+            .where(ProvisionModel.document_id == document_id)
+            .order_by(ProvisionModel.id)
+        )
         if offset:
             query = query.offset(offset)
         if limit is not None:

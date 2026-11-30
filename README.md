@@ -32,7 +32,11 @@ This repository has progressed beyond the initial architecture stage:
 - Keycloak realm/client configuration and token-verification components are present.
 - Security audit events have a durable PostgreSQL store and production identity guard.
 - A controlled, fictional cocoa-export fixture is available for development setup.
-- GitHub Actions verifies all 39 migrations against a fresh PostgreSQL 17 database, runs the development seed scripts twice to check idempotency, and smoke-tests four database-backed read-only API endpoints.
+- Read-only, database-paginated catalogues are available for sources, documents, provisions, evidence, and requirements.
+- Provenance can be traversed from source to documents, document to provisions, and provision to evidence.
+- A requirement candidate-search endpoint filters by product, HS classification, origin, destination, and effective date. It returns candidates only; it does not make a compliance determination.
+- GitHub Actions verifies all 39 migrations against a fresh PostgreSQL 17 database, runs both development seed scripts twice to check idempotency, and smoke-tests 13 database-backed read-only API requests.
+- The latest verified suite reports 335 passed tests, 1 expected opt-in live-Keycloak test skipped, and 31 warnings. Ruff and mypy checks cover the actively maintained security and API boundary files.
 
 **Security limitation:** the six legacy data-mutation API endpoints remain deliberately disabled with HTTP 503 until live Keycloak authentication and per-operation authorization have been verified. Read-only API exploration and health checks are available; this is not yet an end-to-end compliance workflow demo.
 

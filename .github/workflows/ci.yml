@@ -64,6 +64,7 @@ jobs:
               "/api/v1/documents/development-export-guideline": "Development Export Guideline",
               "/api/v1/documents?limit=1&offset=0": "Development Export Guideline",
               "/api/v1/provisions/DEV-4.2": "Development fixture: cocoa exports require a fictional export checklist for testing.",
+              "/api/v1/provisions?limit=1&offset=0": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/evidence/evidence-dev-001": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/requirements/dev-export-document-requirement": "Development fixture export checklist",
               "/api/v1/requirements?limit=1&offset=0": "Development fixture export checklist",
@@ -95,6 +96,7 @@ jobs:
           apps/api/requirements.py
           apps/api/sources.py
           apps/api/documents.py
+          apps/api/provisions.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
           tests/api/test_mutation_route_inventory.py
@@ -102,6 +104,7 @@ jobs:
           tests/api/test_requirements.py
           tests/api/test_sources.py
           tests/api/test_documents.py
+          tests/api/test_provisions.py
           tests/conftest.py
           tests/unit/infrastructure/test_database_settings.py
           tests/unit/infrastructure/test_keycloak_token_verifier.py

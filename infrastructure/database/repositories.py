@@ -429,6 +429,28 @@ class SqlAlchemyProvisionRepository(ProvisionRepository):
         row = self._session.get(ProvisionModel, provision_id)
         return None if row is None else Provision(row.id, row.document_id, row.locator, row.text, row.provision_type)
 
+    def list_all(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Provision]:
+        query = select(ProvisionModel).order_by(ProvisionModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Provision(
+                row.id,
+                row.document_id,
+                row.locator,
+                row.text,
+                row.provision_type,
+            )
+            for row in rows
+        ]
+
 
 class SqlAlchemyAcquisitionEventRepository:
     def __init__(self, session: Session) -> None:

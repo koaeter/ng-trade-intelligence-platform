@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 from infrastructure.security.audit import record_blocked_mutation
 from pydantic import BaseModel, Field
@@ -103,7 +104,7 @@ async def block_locked_mutations_before_body_validation(
             route_key = (request.method, getattr(route, "path", ""))
             if match is Match.FULL and route_key in LOCKED_MUTATION_ROUTE_KEYS:
                 request.scope.update(child_scope)
-                record_blocked_mutation(request)
+                await run_in_threadpool(record_blocked_mutation, request)
                 return JSONResponse(
                     status_code=503,
                     content={"detail": MUTATIONS_DISABLED_DETAIL},

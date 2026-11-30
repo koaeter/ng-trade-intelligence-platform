@@ -35,12 +35,14 @@ This repository has progressed beyond the initial architecture stage:
 - Read-only, database-paginated catalogues are available for sources, documents, provisions, evidence, and requirements.
 - Provenance can be traversed from source to documents, document to provisions, and provision to evidence.
 - A requirement candidate-search endpoint filters by product, HS classification, origin, destination, and effective date. It returns candidates only; it does not make a compliance determination.
-- GitHub Actions verifies all 39 migrations against a fresh PostgreSQL 17 database, runs both development seed scripts twice to check idempotency, and smoke-tests 13 database-backed read-only API requests.
+- GitHub Actions verifies all 40 migrations against a fresh PostgreSQL 17 database, runs the development seeds idempotently, and smoke-tests 13 database-backed read-only API requests.
+- A separate PostgreSQL CI harness now exercises the canonical revision-aware evaluator: it creates an immutable requirement revision, validates/publishes/activates a rule-set version, evaluates a fictional cocoa-export scenario against a rule tree and verified evidence, and persists a trace linked to both the exact rule-set and requirement revision.
+- The evaluation harness is idempotent and verifies that rerunning it does not duplicate scenarios, evaluations, or traces. Its fixture is explicitly fictional and non-authoritative.
 - The latest verified suite reports 335 passed tests, 1 expected opt-in live-Keycloak test skipped, and 31 warnings. Ruff and mypy checks cover the actively maintained security and API boundary files.
 
 **Security limitation:** the six legacy data-mutation API endpoints remain deliberately disabled with HTTP 503 until live Keycloak authentication and per-operation authorization have been verified. Read-only API exploration and health checks are available; this is not yet an end-to-end compliance workflow demo.
 
-The web application is not implemented yet. The current testable milestone is the backend API and its database-backed domain services.
+The web application is not implemented yet. The current testable milestone is the backend API and database-backed domain services. The canonical evaluation path has a CI-only PostgreSQL demonstration, but no public scenario-creation or evaluation endpoint is enabled.
 
 ## Local development
 

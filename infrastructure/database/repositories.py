@@ -1314,15 +1314,25 @@ class SqlAlchemyApplicabilityTraceRepository:
         ))
         self._session.flush()
 
-    def list_for_scenario(self, scenario_id: str):
+    def list_for_scenario(
+        self,
+        scenario_id: str,
+        limit: int | None = None,
+        offset: int = 0,
+    ):
         from packages.domain.requirement.evaluation import TruthValue
         from packages.domain.scenario.applicability_trace import ApplicabilityTrace
         from packages.domain.scenario.models import EvaluationResult
-        rows = self._session.scalars(
+        query = (
             select(ApplicabilityEvaluationTraceModel)
             .where(ApplicabilityEvaluationTraceModel.scenario_id == scenario_id)
             .order_by(ApplicabilityEvaluationTraceModel.id)
-        ).all()
+        )
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             ApplicabilityTrace(
                 row.scenario_id,
@@ -1335,6 +1345,7 @@ class SqlAlchemyApplicabilityTraceRepository:
                 EvaluationResult(row.final_result),
                 row.rule_set_id,
                 row.requirement_revision_id,
+                row.rule_set_version,
             )
             for row in rows
         ]

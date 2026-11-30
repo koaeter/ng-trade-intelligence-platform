@@ -231,6 +231,31 @@ class SqlAlchemyEvidenceRepository(EvidenceRepository):
         row = self._session.get(EvidenceModel, evidence_id)
         return None if row is None else Evidence(row.id, row.evidence_type, row.source_id, row.locator, row.excerpt, row.verified, row.document_id, row.provision_id)
 
+    def list_all(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Evidence]:
+        query = select(EvidenceModel).order_by(EvidenceModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Evidence(
+                row.id,
+                row.evidence_type,
+                row.source_id,
+                row.locator,
+                row.excerpt,
+                row.verified,
+                row.document_id,
+                row.provision_id,
+            )
+            for row in rows
+        ]
+
 
 class SqlAlchemyApplicabilityEvaluationRepository(ApplicabilityEvaluationRepository):
     def __init__(self, session: Session) -> None: self._session = session

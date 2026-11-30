@@ -3,11 +3,14 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from infrastructure.database.repositories import SqlAlchemyDocumentRepository
+from infrastructure.database.repositories import (
+    SqlAlchemyDocumentRepository,
+    SqlAlchemyProvisionRepository,
+)
 from infrastructure.database.session import get_session
 
 router = APIRouter(prefix="/api/v1/documents", tags=["sources"])
@@ -46,4 +49,39 @@ def list_documents(
             version_label=document.version_label,
         )
         for document in documents
+    ]
+
+
+
+class DocumentProvisionResponse(BaseModel):
+    id: str
+    document_id: str
+    locator: str
+    text: str
+    provision_type: str
+
+
+@router.get("/{document_id}/provisions", response_model=list[DocumentProvisionResponse])
+def list_document_provisions(
+    document_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> list[DocumentProvisionResponse]:
+    if SqlAlchemyDocumentRepository(session).get(document_id) is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    provisions = SqlAlchemyProvisionRepository(session).list_for_document(
+        document_id,
+        limit=limit,
+        offset=offset,
+    )
+    return [
+        DocumentProvisionResponse(
+            id=provision.id,
+            document_id=provision.document_id,
+            locator=provision.locator,
+            text=provision.text,
+            provision_type=provision.provision_type,
+        )
+        for provision in provisions
     ]

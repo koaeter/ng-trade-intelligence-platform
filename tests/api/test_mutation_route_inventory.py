@@ -6,7 +6,6 @@ Keycloak authentication and authorization have been verified.
 import json
 import logging
 
-import pytest
 from fastapi.testclient import TestClient
 
 import infrastructure.security.audit as security_audit

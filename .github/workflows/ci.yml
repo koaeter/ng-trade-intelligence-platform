@@ -38,6 +38,16 @@ jobs:
         run: |
           python -c "import psycopg; connection = psycopg.connect('postgresql://trade:trade@localhost:5432/postgres', autocommit=True); connection.execute('CREATE DATABASE trade_migrations'); connection.close()"
           alembic upgrade head
+      - name: Exercise repeatable development seeds on migrated PostgreSQL
+        env:
+          APP_ENV: development
+          TRADE_DATABASE_URL: postgresql+psycopg://trade:trade@localhost:5432/trade_migrations
+        run: |
+          python scripts/seed_master_data.py
+          python scripts/seed_master_data.py
+          python scripts/seed_regulatory_fixture.py
+          python scripts/seed_regulatory_fixture.py
+          python -c "from sqlalchemy import create_engine, text; engine = create_engine('postgresql+psycopg://trade:trade@localhost:5432/trade_migrations'); expected = {'countries': 4, 'markets': 4, 'products': 1, 'hs_versions': 1, 'hs_codes': 1, 'sources': 1, 'documents': 1, 'provisions': 1, 'evidence': 1, 'requirements': 1, 'requirement_products': 1, 'requirement_hs_codes': 1, 'requirement_evidence': 1}; connection = engine.connect(); actual = {table: connection.scalar(text('SELECT count(*) FROM ' + table)) for table in expected}; connection.close(); engine.dispose(); assert actual == expected, f'Unexpected development seed counts: {actual}'; print('Development seed data verified and idempotent:', actual)"
       # The repository has a large pre-existing Ruff backlog. Keep the
       # security boundary and actively maintained development scripts gated.
       - name: Lint security, lifecycle, and development scripts

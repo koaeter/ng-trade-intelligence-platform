@@ -5,6 +5,7 @@ import pytest
 from fastapi import HTTPException
 
 import apps.api.requirements as api
+from packages.domain.catalog.models import Country, HSCode, Market, Product
 
 
 def test_get_requirement_returns_structured_scope_and_evidence(monkeypatch) -> None:
@@ -13,17 +14,10 @@ def test_get_requirement_returns_structured_scope_and_evidence(monkeypatch) -> N
         name="Cocoa export checklist",
         effective_from=date(2026, 1, 1),
         effective_to=None,
-        products={
-            SimpleNamespace(id="cocoa-b", name="Cocoa B"),
-            SimpleNamespace(id="cocoa-a", name="Cocoa A"),
-        },
-        hs_codes={
-            SimpleNamespace(version_id="HS2022", code="1801", description="Cocoa beans"),
-        },
-        origin_countries={SimpleNamespace(code="NG", name="Nigeria")},
-        destination_markets={
-            SimpleNamespace(code="DE", name="Germany", country_code="DE"),
-        },
+        products={Product(id="cocoa-b", name="Cocoa B"), Product(id="cocoa-a", name="Cocoa A")},
+        hs_codes={HSCode(version_id="HS2022", code="1801", description="Cocoa beans")},
+        origin_countries={Country(code="NG", name="Nigeria")},
+        destination_markets={Market(code="DE", name="Germany", country_code="DE")},
         evidence_ids=("evidence-1",),
         scope_is_general=False,
     )

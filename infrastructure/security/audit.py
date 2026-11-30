@@ -27,16 +27,22 @@ def record_blocked_mutation(request: Request) -> None:
     occurred_at = datetime.now(UTC)
     event_id = str(uuid4())
     route_template = getattr(route, "path", "<unmatched>")
+    event_type = "mutation_blocked"
+    method = request.method
+    outcome = "denied"
+    reason = "keycloak_verification_pending"
+    http_status = 503
+    actor_classification = "unverified"
     event = {
-        "event": "mutation_blocked",
+        "event": event_type,
         "event_id": event_id,
         "occurred_at": occurred_at.isoformat(),
-        "method": request.method,
+        "method": method,
         "route": route_template,
-        "outcome": "denied",
-        "reason": "keycloak_verification_pending",
-        "http_status": 503,
-        "actor": "unverified",
+        "outcome": outcome,
+        "reason": reason,
+        "http_status": http_status,
+        "actor": actor_classification,
     }
 
     persisted = False
@@ -44,13 +50,13 @@ def record_blocked_mutation(request: Request) -> None:
         record_security_audit_event(
             SessionFactory,
             event_id=event_id,
-            event_type=event["event"],
-            method=event["method"],
-            route_template=event["route"],
-            outcome=event["outcome"],
-            reason=event["reason"],
-            http_status=event["http_status"],
-            actor_classification=event["actor"],
+            event_type=event_type,
+            method=method,
+            route_template=route_template,
+            outcome=outcome,
+            reason=reason,
+            http_status=http_status,
+            actor_classification=actor_classification,
             occurred_at=occurred_at,
         )
         persisted = True

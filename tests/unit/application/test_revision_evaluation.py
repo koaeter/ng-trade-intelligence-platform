@@ -111,9 +111,11 @@ class Traces:
 
 def test_revision_aware_service_uses_rule_set_revision():
     rule_nodes = RuleNodes()
+    evaluations = Evaluations()
+    traces = Traces()
     service = RevisionAwareEvaluationService(
         Scenarios(), RuleSets(), Memberships(), Revisions(), rule_nodes,
-        Products(), HS(), Countries(), Markets(), EvidenceRepo(), Evaluations(), Traces(),
+        Products(), HS(), Countries(), Markets(), EvidenceRepo(), evaluations, traces,
     )
     result = service.evaluate("s1")
     assert result[0].result.value == "APPLICABLE"
@@ -121,6 +123,7 @@ def test_revision_aware_service_uses_rule_set_revision():
     assert rule_nodes.requested_revisions == ["r1:1"]
     assert traces.value.rule_set_id == "rs1"
     assert traces.value.requirement_revision_id == "r1:1"
+    assert traces.version == "2026.09.23.1"
 
 
 

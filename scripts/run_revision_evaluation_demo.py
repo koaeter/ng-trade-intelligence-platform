@@ -127,9 +127,18 @@ def run_demo() -> None:
 
         active_before = rule_sets.get_active()
         if active_before is not None and active_before.id != RULE_SET_ID:
-            raise RuntimeError(
-                "Refusing to replace another active rule set with a development fixture."
-            )
+            # Migration 0017 creates an empty "initial" rule set so a new
+            # installation has an explicit active version. In this isolated
+            # development database only, retire that empty bootstrap version.
+            if (
+                active_before.id == "rule-set-initial"
+                and not memberships.list_for_rule_set(active_before.id)
+            ):
+                rule_sets.set_status(active_before.id, RuleSetStatus.RETIRED)
+            else:
+                raise RuntimeError(
+                    "Refusing to replace another populated active rule set with a development fixture."
+                )
 
         validator = RuleSetPublicationValidator(
             memberships, revisions, rule_nodes, products, hs_codes, countries, markets

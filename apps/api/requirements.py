@@ -1,0 +1,96 @@
+"""Read-only requirement query routes."""
+
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from infrastructure.database.repositories import SqlAlchemyRequirementRepository
+from infrastructure.database.session import get_session
+
+router = APIRouter(prefix="/api/v1/requirements", tags=["requirements"])
+
+
+class RequirementProductResponse(BaseModel):
+    id: str
+    name: str
+
+
+class RequirementHSCodeResponse(BaseModel):
+    version_id: str
+    code: str
+    description: str
+
+
+class RequirementCountryResponse(BaseModel):
+    code: str
+    name: str
+
+
+class RequirementMarketResponse(BaseModel):
+    code: str
+    name: str
+    country_code: str | None
+
+
+class RequirementResponse(BaseModel):
+    id: str
+    name: str
+    effective_from: date
+    effective_to: date | None
+    products: list[RequirementProductResponse]
+    hs_codes: list[RequirementHSCodeResponse]
+    origin_countries: list[RequirementCountryResponse]
+    destination_markets: list[RequirementMarketResponse]
+    evidence_ids: list[str]
+    scope_is_general: bool
+
+
+@router.get("/{requirement_id}", response_model=RequirementResponse)
+def get_requirement(
+    requirement_id: str,
+    session: Session = Depends(get_session),
+) -> RequirementResponse:
+    requirement = SqlAlchemyRequirementRepository(session).get(requirement_id)
+    if requirement is None:
+        raise HTTPException(status_code=404, detail="Requirement not found")
+
+    return RequirementResponse(
+        id=requirement.id,
+        name=requirement.name,
+        effective_from=requirement.effective_from,
+        effective_to=requirement.effective_to,
+        products=[
+            RequirementProductResponse(id=item.id, name=item.name)
+            for item in sorted(requirement.products, key=lambda value: value.id)
+        ],
+        hs_codes=[
+            RequirementHSCodeResponse(
+                version_id=item.version_id,
+                code=item.code,
+                description=item.description,
+            )
+            for item in sorted(
+                requirement.hs_codes,
+                key=lambda value: (value.version_id, value.code),
+            )
+        ],
+        origin_countries=[
+            RequirementCountryResponse(code=item.code, name=item.name)
+            for item in sorted(requirement.origin_countries, key=lambda value: value.code)
+        ],
+        destination_markets=[
+            RequirementMarketResponse(
+                code=item.code,
+                name=item.name,
+                country_code=item.country_code,
+            )
+            for item in sorted(
+                requirement.destination_markets,
+                key=lambda value: value.code,
+            )
+        ],
+        evidence_ids=list(requirement.evidence_ids),
+        scope_is_general=requirement.scope_is_general,
+    )

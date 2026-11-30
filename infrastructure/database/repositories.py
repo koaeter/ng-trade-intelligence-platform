@@ -1295,7 +1295,8 @@ class SqlAlchemyApplicabilityTraceRepository:
         self._session = session
 
     def add(self, trace, rule_set_version: str) -> None:
-        from packages.domain.requirement.evaluation import TruthValue
+        if not trace.rule_set_id or not trace.requirement_revision_id:
+            raise ValueError("Evaluation trace requires rule-set and requirement-revision provenance")
         from packages.domain.scenario.models import EvaluationResult
         self._session.add(ApplicabilityEvaluationTraceModel(
             id=str(uuid4()),

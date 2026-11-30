@@ -122,5 +122,7 @@ jobs:
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_service.py
           packages/application/requirement/rule_set_authoring.py
+          apps/api/requirements.py
+          apps/api/sources.py
       - name: Test
         run: pytest

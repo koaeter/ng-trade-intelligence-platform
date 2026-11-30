@@ -89,6 +89,9 @@ class SqlAlchemyRequirementRepository(RequirementRepository):
     def __init__(self, session: Session) -> None: self._session = session
     def add(self, requirement: Requirement) -> None:
         self._session.add(RequirementModel(id=requirement.id, name=requirement.name, effective_from=requirement.effective_from, effective_to=requirement.effective_to, scope_is_general=requirement.scope_is_general))
+        # Persist the parent row before its manually-managed association rows.
+        # These tables have foreign keys but no ORM relationships to order the flush.
+        self._session.flush()
         for x in requirement.products: self._session.add(RequirementProductModel(requirement_id=requirement.id, product_id=x.id))
         for x in requirement.hs_codes: self._session.add(RequirementHSCodeModel(requirement_id=requirement.id, hs_version_id=x.version_id, hs_code=x.code))
         for x in requirement.origin_countries: self._session.add(RequirementOriginCountryModel(requirement_id=requirement.id, country_code=x.code))

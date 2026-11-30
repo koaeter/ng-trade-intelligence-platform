@@ -1,6 +1,6 @@
 import apps.api.provisions as api
-from packages.domain.source.models import Provision
 from packages.domain.evidence.models import Evidence
+from packages.domain.source.models import Provision
 
 
 def test_list_provisions_applies_limit_and_offset(monkeypatch) -> None:

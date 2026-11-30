@@ -93,7 +93,6 @@ jobs:
           apps/api/requirements.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
-          apps/api/requirements.py
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
           tests/api/test_requirements.py

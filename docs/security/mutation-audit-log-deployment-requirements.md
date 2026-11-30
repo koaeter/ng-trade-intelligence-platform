@@ -13,6 +13,36 @@ PostgreSQL and Keycloak. It does not define a production API deployment or an
 audit-log collection service. Do not treat local console output or a successful
 HTTP 503 response as proof that an event has been durably retained.
 
+## Dedicated runtime database identity
+
+The audit writer has a separate SQLAlchemy engine and session factory. Configure
+`TRADE_SECURITY_AUDIT_DATABASE_URL` to connect it as a dedicated PostgreSQL
+role. When this setting is omitted (the local-development default), the audit
+writer reuses the application database URL.
+
+Production must set the dedicated URL to the same database but a role that
+does not own the audit table or schema. For example, after creating the role
+with a managed password, grant only the required connection, schema, and table
+privileges:
+
+```sql
+GRANT CONNECT ON DATABASE trade_intelligence TO trade_audit_writer;
+GRANT USAGE ON SCHEMA public TO trade_audit_writer;
+REVOKE ALL ON TABLE public.security_audit_events FROM PUBLIC;
+GRANT INSERT, SELECT ON TABLE public.security_audit_events TO trade_audit_writer;
+```
+
+Do not grant `UPDATE`, `DELETE`, `TRUNCATE`, `TRIGGER`, ownership, schema
+creation, or DDL privileges to the runtime role. The migration identity must
+remain separate. Keep the role password in the deployment secret manager and
+supply it only through `TRADE_SECURITY_AUDIT_DATABASE_URL`; never commit it to
+`.env.example` or source control.
+
+The application database URL remains responsible for domain repositories.
+The audit writer uses its dedicated URL for the append-only security event
+table; both URLs can point to the same PostgreSQL database while using
+different credentials.
+
 ## Implemented PostgreSQL store
 
 The application-level event table is `security_audit_events`, introduced by

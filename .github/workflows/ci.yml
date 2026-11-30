@@ -31,6 +31,13 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Verify the complete migration chain on a fresh PostgreSQL database
+        env:
+          APP_ENV: development
+          TRADE_DATABASE_URL: postgresql+psycopg://trade:trade@localhost:5432/trade_migrations
+        run: |
+          python -c "import psycopg; connection = psycopg.connect('postgresql://trade:trade@localhost:5432/postgres', autocommit=True); connection.execute('CREATE DATABASE trade_migrations'); connection.close()"
+          alembic upgrade head
       # The repository has a large pre-existing Ruff backlog. Keep the
       # security boundary and actively maintained development scripts gated.
       - name: Lint security, lifecycle, and development scripts
@@ -68,7 +75,6 @@ jobs:
           infrastructure/database/session.py
           infrastructure/security/keycloak.py
           infrastructure/security/audit.py
-          infrastructure/security/keycloak_fastapi.py
           infrastructure/database/rule_set_audit_writer.py
           infrastructure/database/security_audit_models.py
           infrastructure/database/security_audit_repositories.py

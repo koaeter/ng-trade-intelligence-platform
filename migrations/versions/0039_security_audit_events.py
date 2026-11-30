@@ -81,10 +81,22 @@ def upgrade() -> None:
             EXECUTE FUNCTION prevent_security_audit_event_mutation();
             """
         )
+        op.execute(
+            """
+            CREATE TRIGGER trg_security_audit_events_no_truncate
+            BEFORE TRUNCATE ON security_audit_events
+            FOR EACH STATEMENT
+            EXECUTE FUNCTION prevent_security_audit_event_mutation();
+            """
+        )
 
 
 def downgrade() -> None:
     if op.get_bind().dialect.name == "postgresql":
+        op.execute(
+            "DROP TRIGGER IF EXISTS trg_security_audit_events_no_truncate "
+            "ON security_audit_events"
+        )
         op.execute(
             "DROP TRIGGER IF EXISTS trg_security_audit_events_append_only "
             "ON security_audit_events"

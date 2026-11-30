@@ -31,10 +31,9 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: python -m pip install -e ".[dev]"
-      # The repository currently has a large pre-existing Ruff backlog.
-      # Keep new security and lifecycle work gated while that backlog is
-      # remediated incrementally; do not silently suppress diagnostics.
-      - name: Lint security and lifecycle boundary
+      # The repository has a large pre-existing Ruff backlog. Keep the
+      # security boundary and actively maintained development scripts gated.
+      - name: Lint security, lifecycle, and development scripts
         run: >-
           ruff check
           infrastructure/security/keycloak.py
@@ -48,6 +47,8 @@ jobs:
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py
+          scripts/seed_master_data.py
+          scripts/seed_regulatory_fixture.py
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
           tests/conftest.py
@@ -57,6 +58,7 @@ jobs:
           tests/unit/infrastructure/test_rule_set_audit_repository.py
           tests/unit/infrastructure/test_security_audit_repository.py
           tests/unit/infrastructure/test_keycloak_realm_export.py
+          tests/unit/test_development_seed_scripts.py
           tests/integration/test_keycloak_live.py
           tests/integration/test_security_audit_migration.py
       - name: Type check security and lifecycle boundary

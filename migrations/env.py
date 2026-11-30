@@ -3,6 +3,7 @@ from alembic import context
 from infrastructure.database.base import Base
 from infrastructure.database.config import settings
 from infrastructure.database import models  # noqa: F401
+from infrastructure.database import security_audit_models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

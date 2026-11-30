@@ -84,6 +84,10 @@ from apps.api.provisions import router as provisions_router
 
 app.include_router(provisions_router)
 
+from apps.api.evidence import router as evidence_router
+
+app.include_router(evidence_router)
+
 
 MUTATIONS_DISABLED_DETAIL = (
     "Mutation endpoints are temporarily disabled pending verified Keycloak "

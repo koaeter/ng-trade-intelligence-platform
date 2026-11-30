@@ -40,6 +40,8 @@ jobs:
           infrastructure/security/keycloak.py
           infrastructure/security/audit.py
           infrastructure/security/keycloak_fastapi.py
+          infrastructure/database/config.py
+          infrastructure/database/session.py
           infrastructure/database/rule_set_audit_writer.py
           infrastructure/database/security_audit_models.py
           migrations/versions/0039_security_audit_events.py
@@ -59,6 +61,16 @@ jobs:
       - name: Type check security and lifecycle boundary
         run: >-
           mypy --follow-imports=silent
+          infrastructure/database/config.py
+          infrastructure/database/session.py
+          infrastructure/security/keycloak.py
+          infrastructure/security/audit.py
+          infrastructure/security/keycloak_fastapi.py
+          infrastructure/database/rule_set_audit_writer.py
+          infrastructure/database/security_audit_models.py
+          infrastructure/database/security_audit_repositories.py
+          infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_service.py
+          packages/application/requirement/rule_set_authoring.py
       - name: Test
         run: pytest

@@ -10,14 +10,14 @@ from infrastructure.database.repositories import (
     SqlAlchemyRequirementRepository,
     SqlAlchemySourceRepository,
 )
-from infrastructure.database.session import SessionLocal
+from infrastructure.database.session import SessionFactory
 from packages.domain.evidence.models import Evidence
 from packages.domain.requirement.models import Requirement
 from packages.domain.source.models import Document, Provision, Source, SourceStatus
 
 
 def seed() -> None:
-    with SessionLocal() as session:
+    with SessionFactory() as session:
         source_repo = SqlAlchemySourceRepository(session)
         document_repo = SqlAlchemyDocumentRepository(session)
         provision_repo = SqlAlchemyProvisionRepository(session)

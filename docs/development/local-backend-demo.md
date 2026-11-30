@@ -14,27 +14,27 @@ Open PowerShell in the repository root.
 
 ## 1. Create the Python environment
 
-\`\`\`powershell
+```powershell
 py -3.11 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
-\`\`\`
+```
 
 If PowerShell blocks environment activation, run this for the current terminal only, then activate again:
 
-\`\`\`powershell
+```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\\.venv\\Scripts\\Activate.ps1
-\`\`\`
+.\.venv\Scripts\Activate.ps1
+```
 
 ## 2. Configure local development
 
 Create the local environment file:
 
-\`\`\`powershell
+```powershell
 Copy-Item .env.example .env
-\`\`\`
+```
 
 The example config uses the local PostgreSQL service and APP_ENV=development. Keep .env local; do not commit credentials or replace the development values with production secrets.
 
@@ -42,20 +42,20 @@ The example config uses the local PostgreSQL service and APP_ENV=development. Ke
 
 Keycloak is not needed for the initial database-backed demo:
 
-\`\`\`powershell
+```powershell
 docker compose up -d postgres
 docker compose ps
-\`\`\`
+```
 
 Wait until the PostgreSQL service reports healthy before continuing.
 
 ## 4. Apply the schema and seed development data
 
-\`\`\`powershell
+```powershell
 alembic upgrade head
 python scripts/seed_master_data.py
 python scripts/seed_regulatory_fixture.py
-\`\`\`
+```
 
 The first seed adds a small catalogue (Nigeria, Germany, Ghana, India, cocoa, and HS 2022 code 1801). The second seed adds a fictional source, document, provision, evidence record, and cocoa export requirement. Both scripts are designed to be safe to run again.
 
@@ -65,9 +65,9 @@ The fixture is deliberately marked as development-only and non-authoritative. It
 
 In the same activated environment:
 
-\`\`\`powershell
+```powershell
 uvicorn apps.api.main:app --reload
-\`\`\`
+```
 
 Open these addresses in a browser:
 
@@ -80,9 +80,9 @@ The health response confirms that the API process is running. The interactive do
 
 Stop the API with Ctrl+C, then run:
 
-\`\`\`powershell
+```powershell
 pytest
-\`\`\`
+```
 
 Some integration tests require PostgreSQL. The CI pipeline runs them against a disposable PostgreSQL 17 service.
 

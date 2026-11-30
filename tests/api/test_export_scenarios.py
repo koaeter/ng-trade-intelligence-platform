@@ -1,11 +1,15 @@
 from types import SimpleNamespace
 
+import pytest
 from fastapi.testclient import TestClient
 
 from apps.api.main import MUTATIONS_DISABLED_DETAIL, app
+from infrastructure.database.security_audit_repositories import (
+    SqlAlchemySecurityAuditRepository,
+)
 
 
-def test_create_export_scenario_is_temporarily_disabled() -> None:
+def test_create_export_scenario_is_temporarily_disabled(security_audit_database) -> None:
     client = TestClient(app)
     response = client.post(
         "/api/v1/export-scenarios",
@@ -14,9 +18,15 @@ def test_create_export_scenario_is_temporarily_disabled() -> None:
 
     assert response.status_code == 503
     assert response.json()["detail"] == MUTATIONS_DISABLED_DETAIL
+    with security_audit_database() as session:
+        events = SqlAlchemySecurityAuditRepository(session).list_recent(limit=10)
+        assert len(events) == 1
+        assert events[0].route_template == "/api/v1/export-scenarios"
 
 
-def test_scenario_creation_lock_precedes_request_validation() -> None:
+def test_scenario_creation_lock_precedes_request_validation(
+    security_audit_database,
+) -> None:
     client = TestClient(app)
     response = client.post(
         "/api/v1/export-scenarios",
@@ -31,6 +41,10 @@ def test_scenario_creation_lock_precedes_request_validation() -> None:
 
     assert response.status_code == 503
     assert response.json()["detail"] == MUTATIONS_DISABLED_DETAIL
+    with security_audit_database() as session:
+        events = SqlAlchemySecurityAuditRepository(session).list_recent(limit=10)
+        assert len(events) == 1
+        assert events[0].route_template == "/api/v1/export-scenarios"
 
 
 def test_evaluation_endpoint_uses_revision_aware_service(monkeypatch) -> None:

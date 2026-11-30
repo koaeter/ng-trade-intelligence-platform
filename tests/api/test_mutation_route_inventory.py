@@ -14,7 +14,6 @@ from apps.api.main import (
     MUTATIONS_DISABLED_DETAIL,
     app,
 )
-from infrastructure.database.base import Base
 from infrastructure.database.security_audit_repositories import (
     SqlAlchemySecurityAuditRepository,
 )

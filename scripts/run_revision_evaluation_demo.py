@@ -39,7 +39,6 @@ from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
 from packages.domain.requirement.rule_tree import ConditionGroupOperator
 from packages.domain.scenario.models import ExportScenario
 
-
 REQUIREMENT_ID = "dev-export-document-requirement"
 REVISION_ID = "dev-export-document-requirement:demo-1"
 RULE_SET_ID = "development-rule-set-v1"

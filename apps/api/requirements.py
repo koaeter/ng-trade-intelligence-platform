@@ -2,12 +2,13 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from infrastructure.database.repositories import SqlAlchemyRequirementRepository
 from infrastructure.database.session import get_session
+from packages.domain.requirement.models import Requirement
 
 router = APIRouter(prefix="/api/v1/requirements", tags=["requirements"])
 
@@ -47,15 +48,7 @@ class RequirementResponse(BaseModel):
     scope_is_general: bool
 
 
-@router.get("/{requirement_id}", response_model=RequirementResponse)
-def get_requirement(
-    requirement_id: str,
-    session: Session = Depends(get_session),
-) -> RequirementResponse:
-    requirement = SqlAlchemyRequirementRepository(session).get(requirement_id)
-    if requirement is None:
-        raise HTTPException(status_code=404, detail="Requirement not found")
-
+def _requirement_response(requirement: Requirement) -> RequirementResponse:
     return RequirementResponse(
         id=requirement.id,
         name=requirement.name,
@@ -94,3 +87,27 @@ def get_requirement(
         evidence_ids=list(requirement.evidence_ids),
         scope_is_general=requirement.scope_is_general,
     )
+
+
+@router.get("", response_model=list[RequirementResponse])
+def list_requirements(
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session),
+) -> list[RequirementResponse]:
+    requirements = SqlAlchemyRequirementRepository(session).list_all()
+    return [
+        _requirement_response(item)
+        for item in requirements[offset : offset + limit]
+    ]
+
+
+@router.get("/{requirement_id}", response_model=RequirementResponse)
+def get_requirement(
+    requirement_id: str,
+    session: Session = Depends(get_session),
+) -> RequirementResponse:
+    requirement = SqlAlchemyRequirementRepository(session).get(requirement_id)
+    if requirement is None:
+        raise HTTPException(status_code=404, detail="Requirement not found")
+    return _requirement_response(requirement)

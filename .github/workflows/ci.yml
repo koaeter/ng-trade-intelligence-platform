@@ -71,6 +71,7 @@ jobs:
               "/api/v1/evidence?limit=1&offset=0": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/requirements/dev-export-document-requirement": "Development fixture export checklist",
               "/api/v1/requirements?limit=1&offset=0": "Development fixture export checklist",
+              "/api/v1/requirements/candidates?product_id=cocoa&hs_version_id=HS2022&hs_code=1801&origin_country_code=NG&destination_market_code=DE&effective_on=2026-11-30": "Development fixture export checklist",
           }
           for path, expected in checks.items():
               response = client.get(path)
@@ -79,6 +80,14 @@ jobs:
               rendered = str(payload)
               assert expected in rendered, f"{path}: expected seeded value not found in {payload}"
               print(f"PASS {path}")
+
+          mismatch = client.get("/api/v1/requirements/candidates?hs_code=0901")
+          assert mismatch.status_code == 200, mismatch.text
+          assert all(
+              item["id"] != "dev-export-document-requirement"
+              for item in mismatch.json()
+          ), mismatch.json()
+          print("PASS requirement candidate search excludes a non-matching HS code")
           PY
       # The repository has a large pre-existing Ruff backlog. Keep the
       # security boundary and actively maintained development scripts gated.

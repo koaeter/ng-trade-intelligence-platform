@@ -62,7 +62,7 @@ jobs:
           expected = {
               "export_scenarios": 1,
               "requirement_revisions": 1,
-              "rule_set_versions": 1,
+              "rule_set_versions": 2,
               "rule_set_requirement_memberships": 1,
               "requirement_rule_nodes": 2,
               "applicability_evaluations": 1,

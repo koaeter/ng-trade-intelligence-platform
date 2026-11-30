@@ -26,17 +26,17 @@ from packages.application.requirement.revision_service import RequirementRevisio
 from packages.application.requirement.rule_set_service import RuleSetVersionService
 from packages.application.requirement.rule_set_validation import RuleSetPublicationValidator
 from packages.application.scenarios.revision_evaluation import RevisionAwareEvaluationService
-from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
-from packages.domain.requirement.rule_nodes import (
-    RequirementRuleNode,
-    RequirementRuleNodeType,
-)
 from packages.domain.requirement.conditions import (
     RequirementConditionField,
     RequirementConditionOperator,
 )
-from packages.domain.requirement.rule_tree import ConditionGroupOperator
+from packages.domain.requirement.rule_nodes import (
+    RequirementRuleNode,
+    RequirementRuleNodeType,
+)
+from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
 from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
+from packages.domain.requirement.rule_tree import ConditionGroupOperator
 from packages.domain.scenario.models import ExportScenario
 
 
@@ -114,6 +114,22 @@ def run_demo() -> None:
             )
         elif rule_set.version != RULE_SET_VERSION:
             raise RuntimeError("Development rule-set ID is already used by another version.")
+
+        rule_set_memberships = memberships.list_for_rule_set(RULE_SET_ID)
+        if not rule_set_memberships:
+            memberships.add(
+                RuleSetRequirementMembership(RULE_SET_ID, REQUIREMENT_ID, REVISION_ID)
+            )
+        elif rule_set_memberships != [
+            RuleSetRequirementMembership(RULE_SET_ID, REQUIREMENT_ID, REVISION_ID)
+        ]:
+            raise RuntimeError("Development rule set has unexpected requirement memberships.")
+
+        active_before = rule_sets.get_active()
+        if active_before is not None and active_before.id != RULE_SET_ID:
+            raise RuntimeError(
+                "Refusing to replace another active rule set with a development fixture."
+            )
 
         validator = RuleSetPublicationValidator(
             memberships, revisions, rule_nodes, products, hs_codes, countries, markets

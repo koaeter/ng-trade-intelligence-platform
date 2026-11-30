@@ -135,5 +135,6 @@ jobs:
           apps/api/sources.py
           apps/api/documents.py
           apps/api/provisions.py
+          apps/api/evidence.py
       - name: Test
         run: pytest

@@ -13,7 +13,9 @@ have update, delete, truncate, trigger-management, or DDL privileges.
 
 When the setting is omitted, the local-development default reuses the
 application database URL. Production must configure the dedicated URL
-explicitly and keep its password in the deployment secret manager.
+explicitly and keep its password in the deployment secret manager. Database
+settings now reject `APP_ENV=production` or `APP_ENV=prod` when the dedicated
+audit URL is absent.
 
 ## Runtime behavior
 

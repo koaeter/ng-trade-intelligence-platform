@@ -13,6 +13,40 @@ PostgreSQL and Keycloak. It does not define a production API deployment or an
 audit-log collection service. Do not treat local console output or a successful
 HTTP 503 response as proof that an event has been durably retained.
 
+## Implemented PostgreSQL store
+
+The application-level event table is `security_audit_events`, introduced by
+Alembic revision `0039`. It stores a generated event ID, event type, HTTP
+method, registered route template, outcome, reason, HTTP status, actor
+classification, and UTC event timestamp. It deliberately has no actor-supplied
+IDs, request body, query string, client address, cookie, or credential fields.
+
+The API writes each row through a separate SQLAlchemy session and commits that
+transaction before returning the locked-route response. The corresponding JSON
+log event includes the same event ID and timestamp and reports whether database
+persistence succeeded. If the database insert fails, the API still returns
+HTTP 503 and emits the structured log as a fallback; this fallback is not
+durable audit-store evidence.
+
+The PostgreSQL migration installs database triggers that reject row updates,
+row deletes, and table truncation. The Python repository provides only insert
+and bounded read operations. The triggers are defense in depth, not a
+substitute for restricted database ownership and privileges.
+
+Before deploying the application code, apply the schema migration using the
+approved migration identity:
+
+```bash
+alembic upgrade head
+```
+
+Production should use separate database identities for migrations and runtime.
+The runtime identity should receive only the privileges needed to insert and
+read security audit events; it should not own the table or schema and should
+not have update, delete, truncate, alter, trigger-management, or ownership
+privileges. The local Compose database uses one development user and is not a
+production privilege model.
+
 ## Deployment acceptance requirements
 
 Before any mutation route can be considered for re-enablement, the deployment

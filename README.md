@@ -40,7 +40,7 @@ This repository has progressed beyond the initial architecture stage:
 - The evaluation harness is idempotent and verifies that rerunning it does not duplicate scenarios, evaluations, or traces. Its fixture is explicitly fictional and non-authoritative.
 - The latest verified suite reports 335 passed tests, 1 expected opt-in live-Keycloak test skipped, and 31 warnings. Ruff and mypy checks cover the actively maintained security and API boundary files.
 
-**Security limitation:** the six legacy data-mutation API endpoints remain deliberately disabled with HTTP 503 until live Keycloak authentication and per-operation authorization have been verified. Read-only API exploration and health checks are available; this is not yet an end-to-end compliance workflow demo.
+**Security limitation:** the six legacy data-mutation API endpoints remain deliberately disabled with HTTP 503 until live Keycloak authentication and per-operation authorization have been verified. Read-only API exploration and health checks are available; the CI demonstration is not a production-ready compliance workflow or legal determination service.
 
 The web application is not implemented yet. The current testable milestone is the backend API and database-backed domain services. The canonical evaluation path has a CI-only PostgreSQL demonstration, but no public scenario-creation or evaluation endpoint is enabled.
 

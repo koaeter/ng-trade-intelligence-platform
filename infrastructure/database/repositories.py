@@ -467,6 +467,36 @@ class SqlAlchemyDocumentRepository(DocumentRepository):
             for row in rows
         ]
 
+    def list_for_source(
+        self,
+        source_id: str,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Document]:
+        query = (
+            select(DocumentModel)
+            .where(DocumentModel.source_id == source_id)
+            .order_by(DocumentModel.id)
+        )
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            Document(
+                row.id,
+                row.source_id,
+                row.title,
+                row.document_type,
+                row.publication_date,
+                row.effective_from,
+                row.effective_to,
+                row.version_label,
+            )
+            for row in rows
+        ]
+
 
 class SqlAlchemyDocumentRelationshipRepository:
     def __init__(self, session: Session) -> None:

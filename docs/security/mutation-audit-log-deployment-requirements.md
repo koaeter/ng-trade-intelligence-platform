@@ -88,6 +88,8 @@ owner must demonstrate all of the following:
 The current blocked-mutation event contains only:
 
 - `event`
+- `event_id`
+- `occurred_at` (UTC ISO-8601 timestamp)
 - `method`
 - `route` (registered route template, not a caller-provided path value)
 - `outcome`

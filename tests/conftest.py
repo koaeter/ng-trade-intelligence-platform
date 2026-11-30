@@ -1,8 +1,9 @@
-"""Register every SQLAlchemy model before tests create the shared metadata schema.
+"""Register persistence models and provide isolated security-audit storage fixtures."""
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
-Production migrations own schema creation. Tests that use Base.metadata.create_all()
-need all model modules imported so cross-module foreign keys can be resolved.
-"""
 from infrastructure.database import (
     authority_endpoint_models,
     authority_models,
@@ -14,8 +15,29 @@ from infrastructure.database import (
     regulatory_domain_models,
     security_audit_models,
 )
+from infrastructure.database.base import Base
+from infrastructure.security import audit as security_audit
 
-# Keep explicit imports visible to linters and document the metadata registration.
+
+@pytest.fixture
+def security_audit_database(monkeypatch):
+    """Provide isolated audit persistence for API tests that exercise locked writes."""
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    monkeypatch.setattr(security_audit, "SessionFactory", factory)
+    try:
+        yield factory
+    finally:
+        Base.metadata.drop_all(engine)
+        engine.dispose()
+
+
+# Keep explicit imports visible to linters and document metadata registration.
 __all__ = [
     "authority_endpoint_models",
     "authority_models",

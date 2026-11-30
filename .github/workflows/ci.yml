@@ -61,6 +61,7 @@ jobs:
           checks = {
               "/api/v1/sources/development-regulatory-fixture": "Development Regulatory Fixture",
               "/api/v1/sources?limit=1&offset=0": "Development Regulatory Fixture",
+              "/api/v1/sources/development-regulatory-fixture/documents?limit=1&offset=0": "Development Export Guideline",
               "/api/v1/documents/development-export-guideline": "Development Export Guideline",
               "/api/v1/documents/development-export-guideline/provisions?limit=1&offset=0": "Development fixture: cocoa exports require a fictional export checklist for testing.",
               "/api/v1/documents?limit=1&offset=0": "Development Export Guideline",

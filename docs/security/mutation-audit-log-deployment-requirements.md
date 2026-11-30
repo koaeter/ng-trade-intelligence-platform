@@ -20,12 +20,16 @@ retained; verify the persistence indicator and the database record.
 
 ## Dedicated runtime database identity
 
-The audit writer has a separate SQLAlchemy engine and session factory. Configure
-`TRADE_SECURITY_AUDIT_DATABASE_URL` to connect it as a dedicated PostgreSQL
-role. When this setting is omitted (the local-development default), the audit
-writer reuses the application database URL.
+The audit writer has a separate SQLAlchemy engine and session factory.
+Database settings accept `APP_ENV` (or `TRADE_APP_ENV`) and require
+`TRADE_SECURITY_AUDIT_DATABASE_URL` whenever the environment is `production`
+or `prod`. Application startup fails rather than silently reusing the
+general-purpose application database identity in production. In development,
+the URL remains optional and the audit writer reuses the application database
+URL when it is omitted.
 
-Production must set the dedicated URL to the same database but a role that
+Configure `TRADE_SECURITY_AUDIT_DATABASE_URL` to connect it as a dedicated
+PostgreSQL role. Set it to the same database but a role that
 does not own the audit table or schema. For example, after creating the role
 with a managed password, grant only the required connection, schema, and table
 privileges:

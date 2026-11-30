@@ -188,7 +188,7 @@ def test_mutation_lock_still_returns_503_when_audit_database_is_unavailable(
     def unavailable_session_factory():
         raise ConnectionError("test database unavailable")
 
-    monkeypatch.setattr(security_audit, "SessionFactory", unavailable_session_factory)
+    monkeypatch.setattr(security_audit, "SecurityAuditSessionFactory", unavailable_session_factory)
     client = TestClient(app)
 
     with caplog.at_level(

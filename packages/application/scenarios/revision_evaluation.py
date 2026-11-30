@@ -84,6 +84,7 @@ class RevisionAwareEvaluationService:
                 trace,
                 rule_set_id=rule_set.id,
                 requirement_revision_id=revision.id,
+                rule_set_version=rule_set.version,
             )
             self.traces.add(trace, rule_set.version)
             evaluation = ApplicabilityEvaluation(

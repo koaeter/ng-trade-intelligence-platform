@@ -139,7 +139,7 @@ jobs:
       # security boundary and actively maintained development scripts gated.
       - name: Lint security, lifecycle, and development scripts
         run: >-
-          ruff check --diff
+          ruff check
           infrastructure/security/keycloak.py
           infrastructure/security/audit.py
           infrastructure/security/keycloak_fastapi.py

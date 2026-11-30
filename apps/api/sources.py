@@ -2,11 +2,15 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from infrastructure.database.repositories import SqlAlchemySourceRepository
+from apps.api.documents import DocumentCatalogueResponse
+from infrastructure.database.repositories import (
+    SqlAlchemyDocumentRepository,
+    SqlAlchemySourceRepository,
+)
 from infrastructure.database.session import get_session
 
 router = APIRouter(prefix="/api/v1/sources", tags=["sources"])
@@ -45,4 +49,34 @@ def list_sources(
             endpoint_id=source.endpoint_id,
         )
         for source in sources
+    ]
+
+
+
+@router.get("/{source_id}/documents", response_model=list[DocumentCatalogueResponse])
+def list_source_documents(
+    source_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> list[DocumentCatalogueResponse]:
+    if SqlAlchemySourceRepository(session).get(source_id) is None:
+        raise HTTPException(status_code=404, detail="Source not found")
+    documents = SqlAlchemyDocumentRepository(session).list_for_source(
+        source_id,
+        limit=limit,
+        offset=offset,
+    )
+    return [
+        DocumentCatalogueResponse(
+            id=document.id,
+            source_id=document.source_id,
+            title=document.title,
+            document_type=document.document_type,
+            publication_date=document.publication_date,
+            effective_from=document.effective_from,
+            effective_to=document.effective_to,
+            version_label=document.version_label,
+        )
+        for document in documents
     ]

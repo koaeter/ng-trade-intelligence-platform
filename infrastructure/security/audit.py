@@ -48,7 +48,7 @@ def record_blocked_mutation(request: Request) -> None:
     persisted = False
     try:
         record_security_audit_event(
-            SessionFactory,
+            SecurityAuditSessionFactory,
             event_id=event_id,
             event_type=event_type,
             method=method,

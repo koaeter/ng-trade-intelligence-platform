@@ -1,6 +1,6 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import exists, or_, select, tuple_
 from sqlalchemy.orm import Session
 from uuid import uuid4
 
@@ -112,17 +112,7 @@ class SqlAlchemyRequirementRepository(RequirementRepository):
     def get(self, requirement_id: str) -> Requirement | None:
         row = self._session.get(RequirementModel, requirement_id)
         return None if row is None else self._map(row)
-    def list_all(
-        self,
-        limit: int | None = None,
-        offset: int = 0,
-    ) -> list[Requirement]:
-        query = select(RequirementModel).order_by(RequirementModel.id)
-        if offset:
-            query = query.offset(offset)
-        if limit is not None:
-            query = query.limit(limit)
-        rows = self._session.scalars(query).all()
+    def _map_rows(self, rows: list[RequirementModel]) -> list[Requirement]:
         if not rows:
             return []
 
@@ -221,6 +211,104 @@ class SqlAlchemyRequirementRepository(RequirementRepository):
             )
             for row in rows
         ]
+
+    def list_all(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Requirement]:
+        query = select(RequirementModel).order_by(RequirementModel.id)
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return self._map_rows(rows)
+
+    def find_candidates(
+        self,
+        *,
+        product_id: str | None = None,
+        hs_version_id: str | None = None,
+        hs_code: str | None = None,
+        origin_country_code: str | None = None,
+        destination_market_code: str | None = None,
+        effective_on: date | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[Requirement]:
+        query = select(RequirementModel)
+
+        if product_id is not None:
+            has_product_scope = exists(
+                select(1).where(
+                    RequirementProductModel.requirement_id == RequirementModel.id
+                )
+            )
+            matches_product = exists(
+                select(1).where(
+                    RequirementProductModel.requirement_id == RequirementModel.id,
+                    RequirementProductModel.product_id == product_id,
+                )
+            )
+            query = query.where(or_(~has_product_scope, matches_product))
+
+        if hs_version_id is not None or hs_code is not None:
+            hs_scope_conditions = [
+                RequirementHSCodeModel.requirement_id == RequirementModel.id
+            ]
+            hs_match_conditions = list(hs_scope_conditions)
+            if hs_version_id is not None:
+                hs_match_conditions.append(
+                    RequirementHSCodeModel.hs_version_id == hs_version_id
+                )
+            if hs_code is not None:
+                hs_match_conditions.append(RequirementHSCodeModel.hs_code == hs_code)
+            has_hs_scope = exists(select(1).where(*hs_scope_conditions))
+            matches_hs_scope = exists(select(1).where(*hs_match_conditions))
+            query = query.where(or_(~has_hs_scope, matches_hs_scope))
+
+        if origin_country_code is not None:
+            has_origin_scope = exists(
+                select(1).where(
+                    RequirementOriginCountryModel.requirement_id == RequirementModel.id
+                )
+            )
+            matches_origin = exists(
+                select(1).where(
+                    RequirementOriginCountryModel.requirement_id == RequirementModel.id,
+                    RequirementOriginCountryModel.country_code == origin_country_code,
+                )
+            )
+            query = query.where(or_(~has_origin_scope, matches_origin))
+
+        if destination_market_code is not None:
+            has_destination_scope = exists(
+                select(1).where(
+                    RequirementDestinationMarketModel.requirement_id == RequirementModel.id
+                )
+            )
+            matches_destination = exists(
+                select(1).where(
+                    RequirementDestinationMarketModel.requirement_id == RequirementModel.id,
+                    RequirementDestinationMarketModel.market_code == destination_market_code,
+                )
+            )
+            query = query.where(or_(~has_destination_scope, matches_destination))
+
+        if effective_on is not None:
+            query = query.where(
+                RequirementModel.effective_from <= effective_on,
+                or_(
+                    RequirementModel.effective_to.is_(None),
+                    RequirementModel.effective_to >= effective_on,
+                ),
+            )
+
+        query = query.order_by(RequirementModel.id).offset(offset).limit(limit)
+        rows = self._session.scalars(query).all()
+        return self._map_rows(rows)
+
 
 class SqlAlchemyEvidenceRepository(EvidenceRepository):
     def __init__(self, session: Session) -> None: self._session = session

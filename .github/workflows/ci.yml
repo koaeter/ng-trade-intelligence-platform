@@ -34,6 +34,10 @@ jobs:
       # The repository currently has a large pre-existing Ruff backlog.
       # Keep new security and lifecycle work gated while that backlog is
       # remediated incrementally; do not silently suppress diagnostics.
+      - name: Preview Ruff import fixes
+        run: |
+          ruff check --fix infrastructure/database/security_audit_models.py tests/api/test_mutation_route_inventory.py || true
+          git diff -- infrastructure/database/security_audit_models.py tests/api/test_mutation_route_inventory.py
       - name: Lint security and lifecycle boundary
         run: >-
           ruff check

@@ -11,7 +11,7 @@ from fastapi import Request
 from infrastructure.database.security_audit_writer import (
     record_security_audit_event,
 )
-from infrastructure.database.session import SessionFactory
+from infrastructure.database.session import SecurityAuditSessionFactory
 
 security_audit_logger = logging.getLogger("ng_trade_intelligence.security.audit")
 

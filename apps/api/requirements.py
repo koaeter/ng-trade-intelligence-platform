@@ -103,6 +103,31 @@ def list_requirements(
     return [_requirement_response(item) for item in requirements]
 
 
+@router.get("/candidates", response_model=list[RequirementResponse])
+def list_requirement_candidates(
+    session: Annotated[Session, Depends(get_session)],
+    product_id: str | None = Query(default=None, min_length=1, max_length=128),
+    hs_version_id: str | None = Query(default=None, min_length=1, max_length=64),
+    hs_code: str | None = Query(default=None, min_length=1, max_length=32),
+    origin_country_code: str | None = Query(default=None, min_length=2, max_length=3),
+    destination_market_code: str | None = Query(default=None, min_length=1, max_length=64),
+    effective_on: date | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> list[RequirementResponse]:
+    requirements = SqlAlchemyRequirementRepository(session).find_candidates(
+        product_id=product_id,
+        hs_version_id=hs_version_id,
+        hs_code=hs_code,
+        origin_country_code=origin_country_code,
+        destination_market_code=destination_market_code,
+        effective_on=effective_on,
+        limit=limit,
+        offset=offset,
+    )
+    return [_requirement_response(item) for item in requirements]
+
+
 @router.get("/{requirement_id}", response_model=RequirementResponse)
 def get_requirement(
     requirement_id: str,

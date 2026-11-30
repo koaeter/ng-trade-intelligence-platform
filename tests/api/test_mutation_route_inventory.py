@@ -12,6 +12,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import infrastructure.security.audit as security_audit
 from apps.api.main import (
     LOCKED_MUTATION_ROUTE_KEYS,
     MUTATIONS_DISABLED_DETAIL,
@@ -21,7 +22,6 @@ from infrastructure.database.base import Base
 from infrastructure.database.security_audit_repositories import (
     SqlAlchemySecurityAuditRepository,
 )
-from infrastructure.security import audit as security_audit
 
 
 EXPECTED_MUTATION_ROUTES = {

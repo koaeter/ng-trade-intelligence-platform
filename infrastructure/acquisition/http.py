@@ -4,7 +4,8 @@ from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from packages.application.source.source_acquisition import (
-    AcquiredSourceResponse, SourceAcquisitionPolicy,
+    AcquiredSourceResponse,
+    SourceAcquisitionPolicy,
 )
 
 

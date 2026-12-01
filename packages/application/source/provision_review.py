@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from packages.domain.source.models import Provision
@@ -19,6 +19,12 @@ class ProvisionReviewDecision:
 class ProvisionReviewService:
     """Governed transition from extracted candidate to authoritative Provision."""
 
+    _ALLOWED_DECISIONS = frozenset({
+        ProvisionCandidateStatus.REVIEWED,
+        ProvisionCandidateStatus.ACCEPTED,
+        ProvisionCandidateStatus.REJECTED,
+    })
+
     def __init__(self, candidates, provisions, reviews, documents=None, sources=None) -> None:
         self.candidates = candidates
         self.provisions = provisions
@@ -37,13 +43,25 @@ class ProvisionReviewService:
             raise ValueError("Provision candidate is not reviewable")
         if not decision.reviewer_reference.strip():
             raise ValueError("Reviewer reference is required")
+        if decision.decision not in self._ALLOWED_DECISIONS:
+            raise ValueError("Unsupported provision review decision")
+
+        provision_type = None
+        if decision.decision == ProvisionCandidateStatus.ACCEPTED:
+            provision_type = (decision.provision_type or "").strip().upper()
+            try:
+                ProvisionType(provision_type)
+            except ValueError as exc:
+                raise ValueError(
+                    "Accepted provision requires a controlled provision type"
+                ) from exc
 
         self.reviews.add(
             decision.candidate_id,
             decision.reviewer_reference,
             decision.decision,
             decision.reason,
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
         )
 
         if decision.decision == ProvisionCandidateStatus.REJECTED:
@@ -51,16 +69,11 @@ class ProvisionReviewService:
             self._advance_source_if_review_complete(candidate.document_id)
             return None
 
-        if decision.decision != ProvisionCandidateStatus.ACCEPTED:
+        if decision.decision == ProvisionCandidateStatus.REVIEWED:
             self.candidates.set_status(candidate.id, ProvisionCandidateStatus.REVIEWED)
             return None
 
-        provision_type = (decision.provision_type or "").strip().upper()
-        try:
-            ProvisionType(provision_type)
-        except ValueError as exc:
-            raise ValueError("Accepted provision requires a controlled provision type") from exc
-
+        assert provision_type is not None
         provision = Provision(
             id=str(uuid4()),
             document_id=candidate.document_id,

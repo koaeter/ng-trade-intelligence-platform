@@ -2,8 +2,8 @@ from collections.abc import Mapping
 
 from packages.application.requirement.rule_tree_evaluator import RequirementRuleTreeEvaluator
 from packages.domain.evidence.models import Evidence
-from packages.domain.requirement.models import Requirement
 from packages.domain.requirement.evaluation import TruthValue
+from packages.domain.requirement.models import Requirement
 from packages.domain.requirement.rule_tree import ConditionNode
 from packages.domain.scenario.applicability_trace import ApplicabilityTrace
 from packages.domain.scenario.models import EvaluationResult, ExportScenario
@@ -28,7 +28,10 @@ class DeterministicApplicabilityService:
         )
         if temporal == TruthValue.FALSE:
             final = EvaluationResult.NOT_APPLICABLE
-            return self._trace(scenario, requirement, temporal, TruthValue.UNKNOWN, TruthValue.UNKNOWN, evidence, final)
+            return self._trace(
+                scenario, requirement, temporal, TruthValue.UNKNOWN,
+                TruthValue.UNKNOWN, evidence, final,
+            )
 
         scope = requirement.scope_matches(
             scenario.product, scenario.hs_code, scenario.origin_country, scenario.destination_market
@@ -38,7 +41,10 @@ class DeterministicApplicabilityService:
         ) else TruthValue.FALSE if scope is False else TruthValue.UNKNOWN
         if scope_value == TruthValue.FALSE:
             final = EvaluationResult.NOT_APPLICABLE
-            return self._trace(scenario, requirement, temporal, scope_value, TruthValue.UNKNOWN, evidence, final)
+            return self._trace(
+                scenario, requirement, temporal, scope_value,
+                TruthValue.UNKNOWN, evidence, final,
+            )
         if scope_value == TruthValue.UNKNOWN:
             final = EvaluationResult.UNRESOLVED
             return self._trace(scenario, requirement, temporal, scope_value, TruthValue.UNKNOWN, evidence, final)
@@ -48,7 +54,10 @@ class DeterministicApplicabilityService:
             condition_value = self.rule_tree.evaluate(condition_tree, facts or {}).result
         if condition_value == TruthValue.FALSE:
             final = EvaluationResult.NOT_APPLICABLE
-            return self._trace(scenario, requirement, temporal, scope_value, condition_value, evidence, final)
+            return self._trace(
+                scenario, requirement, temporal, scope_value,
+                condition_value, evidence, final,
+            )
         if condition_value == TruthValue.UNKNOWN:
             final = EvaluationResult.UNRESOLVED
             return self._trace(scenario, requirement, temporal, scope_value, condition_value, evidence, final)

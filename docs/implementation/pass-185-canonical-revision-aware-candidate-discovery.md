@@ -41,6 +41,15 @@ This pass adds no mutation endpoint and does not change the six disabled public 
 
 ## Verification
 
+GitHub Actions run [46627940643](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/46627940643) completed successfully.
+
+- Fresh PostgreSQL 17 migrations: all 40 revisions applied.
+- Development seeds: repeatability and expected record counts verified.
+- Canonical revision-aware evaluation: persisted result and trace provenance verified.
+- Candidate API: matching and negative-scope PostgreSQL smoke checks passed.
+- Ruff and mypy: passed.
+- Pytest: **344 passed, 1 skipped, 31 warnings**.
+
 Dedicated application tests cover active rule-set selection, revision identity validation, explicit scope mismatches, incomplete scope retention, effective dates, deterministic pagination, and the no-active-rule-set case. API tests verify that revision provenance is returned.
 
 The existing PostgreSQL CI fixture provides the active rule-set and immutable cocoa-export requirement revision. Its candidate-search smoke checks verify a matching cocoa / HS2022 1801 / NG / DE scenario and a negative HS-code mismatch. CI also runs Ruff, mypy, and the complete test suite.

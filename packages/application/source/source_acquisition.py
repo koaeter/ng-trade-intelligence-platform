@@ -4,8 +4,13 @@ from hashlib import sha256
 from typing import Protocol
 from uuid import uuid4
 
-from packages.application.source.acquisition_repositories import AcquisitionEventRepository
-from packages.domain.source.acquisition import AcquisitionEvent, AcquisitionEventStatus
+from packages.application.source.acquisition_repositories import (
+    AcquisitionEventRepository,
+)
+from packages.domain.source.acquisition import (
+    AcquisitionEvent,
+    AcquisitionEventStatus,
+)
 from packages.domain.source.models import Source
 
 

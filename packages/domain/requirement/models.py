@@ -1,7 +1,7 @@
 from dataclasses import dataclass
+from datetime import date
 
 from packages.domain.catalog.models import Country, HSCode, Market, Product
-from datetime import date
 
 
 @dataclass(frozen=True)
@@ -18,8 +18,9 @@ class Requirement:
     scope_is_general: bool = False
 
     def is_effective_on(self, when: date) -> bool:
+        """Return whether the requirement is active in [effective_from, effective_to)."""
         return self.effective_from <= when and (
-            self.effective_to is None or when <= self.effective_to
+            self.effective_to is None or when < self.effective_to
         )
 
     def scope_matches(self, product: Product, hs_code: HSCode, origin_country: Country, destination_market: Market) -> bool | None:

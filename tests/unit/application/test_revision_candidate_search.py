@@ -1,4 +1,4 @@
-from datetime import date, datetime, UTC
+from datetime import UTC, date, datetime
 
 from packages.application.requirement.revision_candidate_search import (
     RevisionAwareRequirementCandidateService,

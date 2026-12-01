@@ -185,3 +185,17 @@ def test_revision_aware_service_rejects_empty_active_rule_set():
 
     with pytest.raises(ValueError, match="Active rule set contains no requirement memberships"):
         service.evaluate("s1")
+
+
+def test_mismatched_evidence_identity_is_unresolved():
+    class WrongEvidenceRepo:
+        def get(self, key):
+            evidence = EvidenceObject()
+            evidence.id = "different-evidence"
+            return evidence
+
+    service = build_service(evidence_repo=WrongEvidenceRepo())
+    result = service.evaluate("s1")
+
+    assert result[0].result.value == "UNRESOLVED"
+    assert service.traces.value.evidence_result.value == "UNRESOLVED"

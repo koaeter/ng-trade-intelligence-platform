@@ -5,7 +5,9 @@ from packages.application.requirement.revision_candidate_search import (
 )
 from packages.domain.catalog.models import Country, HSCode, Market, Product
 from packages.domain.requirement.revisions import RequirementRevision
-from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
+from packages.domain.requirement.rule_set_membership import (
+    RuleSetRequirementMembership,
+)
 from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
 
 

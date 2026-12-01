@@ -176,6 +176,7 @@ jobs:
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py
+          packages/application/requirement/revision_candidate_search.py
           apps/api/requirements.py
           apps/api/sources.py
           apps/api/documents.py
@@ -187,6 +188,7 @@ jobs:
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
           tests/api/test_requirements.py
+          tests/unit/application/test_revision_candidate_search.py
           tests/api/test_sources.py
           tests/api/test_documents.py
           tests/api/test_provisions.py
@@ -214,6 +216,7 @@ jobs:
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_service.py
           packages/application/requirement/rule_set_authoring.py
+          packages/application/requirement/revision_candidate_search.py
           apps/api/requirements.py
           apps/api/sources.py
           apps/api/documents.py

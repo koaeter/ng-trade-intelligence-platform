@@ -43,7 +43,11 @@ class HTTPSourceFetcher:
         if address is not None and not address.is_global:
             raise ValueError("Non-public source IP addresses are not allowed")
 
-        request = Request(url, headers={"User-Agent": self.policy.user_agent, "Accept": "*/*"}, method="GET")
+        request = Request(
+            url,
+            headers={"User-Agent": self.policy.user_agent, "Accept": "*/*"},
+            method="GET",
+        )
         try:
             with self.opener.open(request, timeout=self.policy.timeout_seconds) as response:
                 body = _read_bounded(response, self.policy.max_response_bytes)

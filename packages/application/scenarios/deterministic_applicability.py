@@ -47,7 +47,10 @@ class DeterministicApplicabilityService:
             )
         if scope_value == TruthValue.UNKNOWN:
             final = EvaluationResult.UNRESOLVED
-            return self._trace(scenario, requirement, temporal, scope_value, TruthValue.UNKNOWN, evidence, final)
+            return self._trace(
+                scenario, requirement, temporal, scope_value,
+                TruthValue.UNKNOWN, evidence, final,
+            )
 
         condition_value = TruthValue.TRUE
         if condition_tree is not None:
@@ -60,7 +63,10 @@ class DeterministicApplicabilityService:
             )
         if condition_value == TruthValue.UNKNOWN:
             final = EvaluationResult.UNRESOLVED
-            return self._trace(scenario, requirement, temporal, scope_value, condition_value, evidence, final)
+            return self._trace(
+                scenario, requirement, temporal, scope_value,
+                condition_value, evidence, final,
+            )
 
         if requirement.evidence_ids and len(evidence) != len(requirement.evidence_ids):
             evidence_result = EvaluationResult.UNRESOLVED

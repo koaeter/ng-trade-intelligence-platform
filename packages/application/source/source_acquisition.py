@@ -1,8 +1,8 @@
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Protocol
 from uuid import uuid4
-from datetime import datetime, timezone
 
 from packages.application.source.acquisition_repositories import AcquisitionEventRepository
 from packages.domain.source.acquisition import AcquisitionEvent, AcquisitionEventStatus
@@ -81,16 +81,25 @@ class TrackedSourceAcquisitionService:
             raise ValueError("Acquisition URL does not match registered source URL")
 
         event_id = str(uuid4())
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
+        response: AcquiredSourceResponse | None = None
         try:
             response = fetcher.fetch(requested_url)
-            completed_at = datetime.now(timezone.utc)
+            if response.http_status is None or not 200 <= response.http_status < 300:
+                raise ValueError(
+                    f"Source returned non-success HTTP status: {response.http_status}"
+                )
+            retrieved_url = response.retrieved_url or response.url
+            if retrieved_url != requested_url:
+                raise ValueError("Source acquisition did not return the requested URL")
+
+            completed_at = datetime.now(UTC)
             event = AcquisitionEvent(
                 id=event_id,
                 source_id=source.id,
                 endpoint_id=source.endpoint_id,
                 requested_url=requested_url,
-                retrieved_url=response.retrieved_url or response.url,
+                retrieved_url=retrieved_url,
                 started_at=started_at,
                 completed_at=completed_at,
                 status=AcquisitionEventStatus.SUCCEEDED,
@@ -103,20 +112,24 @@ class TrackedSourceAcquisitionService:
             self.events.add(event)
             return response, event_id
         except Exception as exc:
-            completed_at = datetime.now(timezone.utc)
+            completed_at = datetime.now(UTC)
             event = AcquisitionEvent(
                 id=event_id,
                 source_id=source.id,
                 endpoint_id=source.endpoint_id,
                 requested_url=requested_url,
-                retrieved_url=None,
+                retrieved_url=(
+                    (response.retrieved_url or response.url) if response is not None else None
+                ),
                 started_at=started_at,
                 completed_at=completed_at,
                 status=AcquisitionEventStatus.FAILED,
-                http_status=None,
-                content_type=None,
-                content_length=None,
-                response_sha256=None,
+                http_status=response.http_status if response is not None else None,
+                content_type=response.content_type if response is not None else None,
+                content_length=len(response.body) if response is not None else None,
+                response_sha256=(
+                    sha256(response.body).hexdigest() if response is not None else None
+                ),
                 user_agent=user_agent,
                 error_code=type(exc).__name__,
                 error_message=str(exc)[:2000] or "Source acquisition failed",

@@ -159,6 +159,20 @@ class EvaluationResponse(BaseModel):
     evidence_ids: list[str]
 
 
+class ApplicabilityTraceResponse(BaseModel):
+    scenario_id: str
+    requirement_id: str
+    scenario_date: date
+    temporal_result: str
+    scope_result: str
+    condition_result: str
+    evidence_result: str
+    final_result: str
+    rule_set_id: str | None
+    requirement_revision_id: str | None
+    rule_set_version: str | None
+
+
 class SourceRequest(BaseModel):
     name: str
     organization: str
@@ -911,6 +925,40 @@ def get_export_scenario_results(scenario_id: str, session: Session = Depends(get
         raise HTTPException(status_code=404, detail="Export scenario not found")
     evaluations = SqlAlchemyApplicabilityEvaluationRepository(session).list_for_scenario(scenario_id)
     return [EvaluationResponse(scenario_id=x.scenario_id, requirement_id=x.requirement_id, result=x.result.value, rule_set_version=x.rule_set_version, evidence_ids=[e.id for e in x.evidence]) for x in evaluations]
+
+
+@app.get(
+    "/api/v1/export-scenarios/{scenario_id}/traces",
+    response_model=list[ApplicabilityTraceResponse],
+    tags=["scenarios"],
+)
+def get_export_scenario_traces(
+    scenario_id: str,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session),
+) -> list[ApplicabilityTraceResponse]:
+    if get_scenario(SqlAlchemyExportScenarioRepository(session), scenario_id) is None:
+        raise HTTPException(status_code=404, detail="Export scenario not found")
+    traces = SqlAlchemyApplicabilityTraceRepository(session).list_for_scenario(
+        scenario_id, limit=limit, offset=offset
+    )
+    return [
+        ApplicabilityTraceResponse(
+            scenario_id=trace.scenario_id,
+            requirement_id=trace.requirement_id,
+            scenario_date=trace.scenario_date,
+            temporal_result=trace.temporal_result.value,
+            scope_result=trace.scope_result.value,
+            condition_result=trace.condition_result.value,
+            evidence_result=trace.evidence_result.value,
+            final_result=trace.final_result.value,
+            rule_set_id=trace.rule_set_id,
+            requirement_revision_id=trace.requirement_revision_id,
+            rule_set_version=trace.rule_set_version,
+        )
+        for trace in traces
+    ]
 
 
 @app.post("/api/v1/authority-endpoints/{endpoint_id}/verify", response_model=AuthorityEndpointResponse, dependencies=[Depends(_deny_mutation_until_keycloak_verified)], tags=["sources"])

@@ -1,8 +1,10 @@
 from packages.application.source.provision_review import (
-    ProvisionReviewDecision, ProvisionReviewService,
+    ProvisionReviewDecision,
+    ProvisionReviewService,
 )
 from packages.domain.source.provision_candidates import (
-    ProvisionCandidate, ProvisionCandidateStatus,
+    ProvisionCandidate,
+    ProvisionCandidateStatus,
 )
 
 
@@ -97,7 +99,7 @@ def test_accepted_candidate_rejects_unknown_provision_type():
                 "MADE_UP_TYPE",
             )
         )
-        assert False, "expected ValueError"
+        raise AssertionError("expected ValueError")
     except ValueError as exc:
         assert "controlled provision type" in str(exc)
 

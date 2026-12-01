@@ -1,4 +1,6 @@
 from datetime import datetime, timezone
+
+import pytest
 from packages.application.source.source_acquisition import TrackedSourceAcquisitionService, AcquiredSourceResponse
 from packages.domain.source.models import Source
 from packages.domain.source.acquisition import AcquisitionEventStatus
@@ -51,3 +53,43 @@ def test_failure_is_persisted():
     assert event.error_code == "ValueError"
     assert event.error_message == "blocked"
     assert event.artifact_id is None
+
+
+
+@pytest.mark.parametrize("http_status", [None, 301, 404, 500])
+def test_non_success_http_status_is_recorded_as_failed(http_status):
+    repo = EventRepo()
+    response = AcquiredSourceResponse(
+        "https://nepc.gov.ng/x",
+        "text/html",
+        b"upstream error",
+        http_status,
+        "https://nepc.gov.ng/x",
+    )
+
+    with pytest.raises(ValueError, match="non-success HTTP status"):
+        TrackedSourceAcquisitionService(repo).acquire(source(), Fetcher(response))
+
+    event = next(iter(repo.events.values()))
+    assert event.status is AcquisitionEventStatus.FAILED
+    assert event.http_status == http_status
+    assert event.content_length == len(response.body)
+    assert event.error_code == "ValueError"
+
+
+def test_redirected_retrieval_url_is_recorded_as_failed():
+    repo = EventRepo()
+    response = AcquiredSourceResponse(
+        "https://nepc.gov.ng/x",
+        "text/html",
+        b"redirected content",
+        200,
+        "https://untrusted.example/x",
+    )
+
+    with pytest.raises(ValueError, match="requested URL"):
+        TrackedSourceAcquisitionService(repo).acquire(source(), Fetcher(response))
+
+    event = next(iter(repo.events.values()))
+    assert event.status is AcquisitionEventStatus.FAILED
+    assert event.retrieved_url == "https://untrusted.example/x"

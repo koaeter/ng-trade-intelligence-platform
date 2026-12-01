@@ -28,4 +28,12 @@ No acquisition endpoint or mutation route is enabled.
 
 ## Verification
 
-CI verification is pending. The successful workflow and test count will be added after the run completes.
+GitHub Actions run [46646870120](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/46646870120) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain: all 41 revisions applied.
+- Repeatable development seeds: passed.
+- Canonical revision-aware PostgreSQL evaluation and trace provenance: passed.
+- Read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **357 passed, 1 skipped, 31 warnings**.

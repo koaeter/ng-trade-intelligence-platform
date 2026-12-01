@@ -115,7 +115,10 @@ class Documents:
 class Sources:
     def __init__(self):
         from packages.domain.source.models import Source, SourceStatus
-        self.value = Source("source-1", "Source", "Authority", "GOV", "NG", "https://example.gov", SourceStatus.CANDIDATE)
+        self.value = Source(
+            "source-1", "Source", "Authority", "GOV", "NG",
+            "https://example.gov", SourceStatus.CANDIDATE,
+        )
         self.updated = None
     def get(self, key):
         return self.value

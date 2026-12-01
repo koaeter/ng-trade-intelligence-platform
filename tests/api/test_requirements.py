@@ -85,7 +85,7 @@ def test_list_requirements_applies_limit_and_offset(monkeypatch) -> None:
 
 
 def test_list_requirement_candidates_uses_active_revision_service(monkeypatch) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from packages.domain.requirement.revisions import RequirementRevision
     from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
@@ -118,7 +118,7 @@ def test_list_requirement_candidates_uses_active_revision_service(monkeypatch) -
         "active-rules",
         "RULES-2026.12",
         RuleSetStatus.ACTIVE,
-        datetime(2026, 12, 1, tzinfo=timezone.utc),
+        datetime(2026, 12, 1, tzinfo=UTC),
     )
 
     class CandidateService:

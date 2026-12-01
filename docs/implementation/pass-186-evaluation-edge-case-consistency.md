@@ -38,4 +38,12 @@ These tests exercise deterministic application behaviour only. The development c
 
 ## Verification
 
-CI is running for this pass. The verified test count and workflow link will be recorded after the run completes.
+GitHub Actions run [46643869134](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/46643869134) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain: all 40 revisions applied.
+- Repeatable development seeds: passed.
+- Canonical revision-aware PostgreSQL evaluation and trace provenance: passed.
+- Read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **347 passed, 1 skipped, 31 warnings**.

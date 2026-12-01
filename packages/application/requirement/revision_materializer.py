@@ -1,14 +1,27 @@
+from packages.application.catalog.repositories import (
+    CountryRepository,
+    HSCodeRepository,
+    MarketRepository,
+    ProductRepository,
+)
 from packages.domain.requirement.models import Requirement
+from packages.domain.requirement.revisions import RequirementRevision
 
 
 class RequirementRevisionMaterializer:
-    def __init__(self, products, hs_codes, countries, markets) -> None:
+    def __init__(
+        self,
+        products: ProductRepository,
+        hs_codes: HSCodeRepository,
+        countries: CountryRepository,
+        markets: MarketRepository,
+    ) -> None:
         self.products = products
         self.hs_codes = hs_codes
         self.countries = countries
         self.markets = markets
 
-    def materialize(self, revision):
+    def materialize(self, revision: RequirementRevision) -> Requirement:
         products = []
         for product_id in revision.product_ids:
             value = self.products.get(product_id)

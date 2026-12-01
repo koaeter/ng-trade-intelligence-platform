@@ -1,10 +1,9 @@
 from datetime import date
 from types import SimpleNamespace
 
-import pytest
 from fastapi import HTTPException
-
 from fastapi.testclient import TestClient
+import pytest
 
 from apps.api.main import MUTATIONS_DISABLED_DETAIL, app
 from infrastructure.database.security_audit_repositories import (

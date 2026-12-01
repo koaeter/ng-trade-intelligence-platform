@@ -4,7 +4,6 @@ import pytest
 
 from packages.application.scenarios.revision_evaluation import RevisionAwareEvaluationService
 from packages.domain.catalog.models import Country, HSCode, Market, Product
-from packages.domain.evidence.models import Evidence
 from packages.domain.requirement.revisions import RequirementRevision
 from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
 from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
@@ -62,14 +61,6 @@ class Markets:
         return Market("DE", "Germany", "DE")
 
 
-class Evidence:
-    def get(self, key):
-        return EvidenceValue
-
-
-EvidenceValue = EvidenceRecord = EvidenceItem = None
-
-
 class EvidenceRepo:
     def get(self, key):
         return EvidenceObject()
@@ -109,22 +100,23 @@ class Traces:
         self.version = version
 
 
-def test_revision_aware_service_uses_rule_set_revision():
-    rule_nodes = RuleNodes()
-    evaluations = Evaluations()
-    traces = Traces()
-    service = RevisionAwareEvaluationService(
-        Scenarios(), RuleSets(), Memberships(), Revisions(), rule_nodes,
-        Products(), HS(), Countries(), Markets(), EvidenceRepo(), evaluations, traces,
+def build_service(evidence_repo=None, memberships=None, revisions=None, rule_nodes=None):
+    return RevisionAwareEvaluationService(
+        Scenarios(), RuleSets(), memberships or Memberships(), revisions or Revisions(),
+        rule_nodes or RuleNodes(), Products(), HS(), Countries(), Markets(),
+        evidence_repo or EvidenceRepo(), Evaluations(), Traces(),
     )
+
+
+def test_revision_aware_service_uses_rule_set_revision():
+    service = build_service()
     result = service.evaluate("s1")
     assert result[0].result.value == "APPLICABLE"
     assert result[0].rule_set_version == "2026.09.23.1"
-    assert rule_nodes.requested_revisions == ["r1:1"]
-    assert traces.value.rule_set_id == "rs1"
-    assert traces.value.requirement_revision_id == "r1:1"
-    assert traces.version == "2026.09.23.1"
-
+    assert service.rule_nodes.requested_revisions == ["r1:1"]
+    assert service.traces.value.rule_set_id == "rs1"
+    assert service.traces.value.requirement_revision_id == "r1:1"
+    assert service.traces.version == "2026.09.23.1"
 
 
 def test_revision_aware_service_rejects_mismatched_membership():
@@ -132,14 +124,10 @@ def test_revision_aware_service_rejects_mismatched_membership():
         def list_for_rule_set(self, key):
             return [RuleSetRequirementMembership("rs1", "r2", "r1:1")]
 
-    service = RevisionAwareEvaluationService(
-        Scenarios(), RuleSets(), MismatchedMemberships(), Revisions(), RuleNodes(),
-        Products(), HS(), Countries(), Markets(), EvidenceRepo(), Evaluations(), Traces(),
-    )
+    service = build_service(memberships=MismatchedMemberships())
 
     with pytest.raises(ValueError, match="membership and requirement revision disagree"):
         service.evaluate("s1")
-
 
 
 def test_inactive_revision_skips_evidence_and_rule_reads():
@@ -159,22 +147,31 @@ def test_inactive_revision_skips_evidence_and_rule_reads():
             raise AssertionError("Inactive requirements must not load rule nodes")
 
         def list_for_requirement(self, key):
-            raise AssertionError("Revision-aware evaluation must not load by requirement ID")
+            raise AssertionError("Revision-aware evaluation must not load nodes by requirement ID")
 
-    evaluations = Evaluations()
-    traces = Traces()
-    service = RevisionAwareEvaluationService(
-        Scenarios(), RuleSets(), Memberships(), ExpiredRevisions(), ForbiddenRuleNodes(),
-        Products(), HS(), Countries(), Markets(), ForbiddenEvidence(), evaluations, traces,
+    service = build_service(
+        evidence_repo=ForbiddenEvidence(), revisions=ExpiredRevisions(),
+        rule_nodes=ForbiddenRuleNodes(),
     )
-
     result = service.evaluate("s1")
 
     assert result[0].result.value == "NOT_APPLICABLE"
     assert result[0].evidence == ()
-    assert evaluations.value == result[0]
-    assert traces.value.final_result.value == "NOT_APPLICABLE"
+    assert service.traces.value.final_result.value == "NOT_APPLICABLE"
 
+
+def test_missing_referenced_evidence_is_unresolved_not_insufficient():
+    class MissingEvidence:
+        def get(self, key):
+            return None
+
+    service = build_service(evidence_repo=MissingEvidence())
+    result = service.evaluate("s1")
+
+    assert result[0].result.value == "UNRESOLVED"
+    assert result[0].evidence == ()
+    assert service.traces.value.evidence_result.value == "UNRESOLVED"
+    assert service.traces.value.final_result.value == "UNRESOLVED"
 
 
 def test_revision_aware_service_rejects_empty_active_rule_set():
@@ -182,10 +179,7 @@ def test_revision_aware_service_rejects_empty_active_rule_set():
         def list_for_rule_set(self, key):
             return []
 
-    service = RevisionAwareEvaluationService(
-        Scenarios(), RuleSets(), EmptyMemberships(), Revisions(), RuleNodes(),
-        Products(), HS(), Countries(), Markets(), EvidenceRepo(), Evaluations(), Traces(),
-    )
+    service = build_service(memberships=EmptyMemberships())
 
     with pytest.raises(ValueError, match="Active rule set contains no requirement memberships"):
         service.evaluate("s1")

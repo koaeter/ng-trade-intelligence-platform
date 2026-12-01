@@ -35,4 +35,13 @@ The immutable record preserves what the application recorded; it does not authen
 
 ## Verification
 
-CI verification is pending. The successful workflow and updated test count will be recorded after the run completes.
+GitHub Actions run [46645188506](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/46645188506) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain: all 41 revisions applied.
+- Repeatable development seeds: passed.
+- Canonical revision-aware PostgreSQL evaluation and trace provenance: passed.
+- Read-only API smoke tests: passed.
+- PostgreSQL review-history constraints and append-only triggers: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **349 passed, 1 skipped, 31 warnings**.

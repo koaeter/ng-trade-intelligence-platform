@@ -86,7 +86,9 @@ def test_rejected_candidate_does_not_become_provision():
 
 def test_accepted_candidate_rejects_unknown_provision_type():
     candidates = Candidates(candidate())
-    service = ProvisionReviewService(candidates, Provisions(), Reviews())
+    provisions = Provisions()
+    reviews = Reviews()
+    service = ProvisionReviewService(candidates, provisions, reviews)
 
     try:
         service.review(
@@ -98,6 +100,10 @@ def test_accepted_candidate_rejects_unknown_provision_type():
         assert False, "expected ValueError"
     except ValueError as exc:
         assert "controlled provision type" in str(exc)
+
+    assert reviews.items == []
+    assert provisions.items == []
+    assert candidates.status == ProvisionCandidateStatus.EXTRACTED
 
 
 class Documents:
@@ -135,3 +141,23 @@ def test_terminal_candidate_review_advances_source_to_reviewed():
         )
     )
     assert sources.updated.status.value == "REVIEWED"
+
+
+
+def test_extracted_status_cannot_be_submitted_as_a_review_decision():
+    candidates = Candidates(candidate())
+    reviews = Reviews()
+    service = ProvisionReviewService(candidates, Provisions(), reviews)
+
+    try:
+        service.review(
+            ProvisionReviewDecision(
+                "candidate-1", "reviewer-1", ProvisionCandidateStatus.EXTRACTED
+            )
+        )
+        assert False, "expected ValueError"
+    except ValueError as exc:
+        assert "Unsupported provision review decision" in str(exc)
+
+    assert reviews.items == []
+    assert candidates.status == ProvisionCandidateStatus.EXTRACTED

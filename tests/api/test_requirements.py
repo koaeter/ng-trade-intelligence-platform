@@ -1,4 +1,4 @@
-from datetime import date, UTC
+from datetime import UTC, date
 from types import SimpleNamespace
 
 import pytest

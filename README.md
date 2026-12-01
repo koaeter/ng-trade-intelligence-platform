@@ -35,8 +35,9 @@ This repository has progressed beyond the initial architecture stage:
 - Read-only, database-paginated catalogues are available for sources, documents, provisions, evidence, and requirements.
 - Provenance can be traversed from source to documents, document to provisions, and provision to evidence.
 - A requirement candidate-search endpoint filters by product, HS classification, origin, destination, and effective date. It returns candidates only; it does not make a compliance determination.
-- GitHub Actions verifies all 40 migrations against a fresh PostgreSQL 17 database, runs the development seeds idempotently, and smoke-tests 13 database-backed read-only API requests.
+- GitHub Actions verifies all 40 migrations against a fresh PostgreSQL 17 database, runs the development seeds idempotently, and smoke-tests the database-backed read-only API, including scenario evaluation trace inspection.
 - A separate PostgreSQL CI harness now exercises the canonical revision-aware evaluator: it creates an immutable requirement revision, validates/publishes/activates a rule-set version, evaluates a fictional cocoa-export scenario against a rule tree and verified evidence, and persists a trace linked to both the exact rule-set and requirement revision.
+- Persisted evaluation results are available through `GET /api/v1/export-scenarios/{scenario_id}/results`; detailed applicability traces are available through the paginated read-only `GET /api/v1/export-scenarios/{scenario_id}/traces` endpoint, including rule-set and immutable requirement-revision provenance.
 - The evaluation harness is idempotent and verifies that rerunning it does not duplicate scenarios, evaluations, or traces. Its fixture is explicitly fictional and non-authoritative.
 - The latest verified suite reports 335 passed tests, 1 expected opt-in live-Keycloak test skipped, and 31 warnings. Ruff and mypy checks cover the actively maintained security and API boundary files.
 

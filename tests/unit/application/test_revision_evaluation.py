@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -24,9 +24,8 @@ class Scenarios:
 
 class RuleSets:
     def get_active(self):
-        from datetime import datetime, timezone
         return RuleSetVersion(
-            "rs1", "2026.09.23.1", RuleSetStatus.ACTIVE, datetime.now(timezone.utc)
+            "rs1", "2026.09.23.1", RuleSetStatus.ACTIVE, datetime.now(UTC)
         )
 
 

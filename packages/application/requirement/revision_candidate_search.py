@@ -1,8 +1,31 @@
 """Discover requirements from the active immutable rule-set snapshot."""
 
 from datetime import date
+from typing import Protocol
 
+from packages.application.catalog.repositories import (
+    CountryRepository,
+    HSCodeRepository,
+    MarketRepository,
+    ProductRepository,
+)
 from packages.application.requirement.revision_materializer import RequirementRevisionMaterializer
+from packages.domain.requirement.models import Requirement
+from packages.domain.requirement.revisions import RequirementRevision
+from packages.domain.requirement.rule_set_membership import RuleSetRequirementMembership
+from packages.domain.requirement.rule_sets import RuleSetVersion
+
+
+class ActiveRuleSetRepository(Protocol):
+    def get_active(self) -> RuleSetVersion | None: ...
+
+
+class RuleSetMembershipReader(Protocol):
+    def list_for_rule_set(self, rule_set_id: str) -> list[RuleSetRequirementMembership]: ...
+
+
+class RequirementRevisionReader(Protocol):
+    def get(self, revision_id: str) -> RequirementRevision | None: ...
 
 
 class RevisionAwareRequirementCandidateService:
@@ -15,13 +38,13 @@ class RevisionAwareRequirementCandidateService:
 
     def __init__(
         self,
-        rule_sets,
-        memberships,
-        revisions,
-        products,
-        hs_codes,
-        countries,
-        markets,
+        rule_sets: ActiveRuleSetRepository,
+        memberships: RuleSetMembershipReader,
+        revisions: RequirementRevisionReader,
+        products: ProductRepository,
+        hs_codes: HSCodeRepository,
+        countries: CountryRepository,
+        markets: MarketRepository,
     ) -> None:
         self.rule_sets = rule_sets
         self.memberships = memberships
@@ -41,12 +64,12 @@ class RevisionAwareRequirementCandidateService:
         effective_on: date | None = None,
         limit: int = 100,
         offset: int = 0,
-    ):
+    ) -> tuple[RuleSetVersion | None, list[tuple[RequirementRevision, Requirement]]]:
         active_rule_set = self.rule_sets.get_active()
         if active_rule_set is None:
             return None, []
 
-        candidates = []
+        candidates: list[tuple[RequirementRevision, Requirement]] = []
         for membership in self.memberships.list_for_rule_set(active_rule_set.id):
             revision = self.revisions.get(membership.requirement_revision)
             if revision is None:
@@ -93,7 +116,4 @@ class RevisionAwareRequirementCandidateService:
             candidates.append((revision, requirement))
 
         candidates.sort(key=lambda item: (item[0].requirement_id, item[0].id))
-        return active_rule_set, [
-            (revision, requirement)
-            for revision, requirement in candidates[offset : offset + limit]
-        ]
+        return active_rule_set, candidates[offset : offset + limit]

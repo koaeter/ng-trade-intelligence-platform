@@ -40,4 +40,12 @@ Accepted Provision records are still derived from source candidates and are not 
 
 ## Verification
 
-CI verification is pending. The successful workflow and test count will be added after the run completes.
+GitHub Actions run [46644644544](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/46644644544) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain: all 40 revisions applied.
+- Repeatable development seeds: passed.
+- Canonical revision-aware PostgreSQL evaluation and trace provenance: passed.
+- Read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **348 passed, 1 skipped, 31 warnings**.

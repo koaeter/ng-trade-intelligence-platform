@@ -10,7 +10,6 @@ from packages.domain.requirement.rule_set_membership import (
 )
 from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
 
-
 ACTIVE = RuleSetVersion(
     "active-rules",
     "RULES-2026.12",

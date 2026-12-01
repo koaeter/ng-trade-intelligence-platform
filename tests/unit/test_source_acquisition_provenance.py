@@ -93,3 +93,24 @@ def test_redirected_retrieval_url_is_recorded_as_failed():
     event = next(iter(repo.events.values()))
     assert event.status is AcquisitionEventStatus.FAILED
     assert event.retrieved_url == "https://untrusted.example/x"
+
+
+
+def test_custom_fetcher_cannot_bypass_response_size_limit():
+    repo = EventRepo()
+    response = AcquiredSourceResponse(
+        "https://nepc.gov.ng/x",
+        "text/html",
+        b"four",
+        200,
+        "https://nepc.gov.ng/x",
+    )
+
+    with pytest.raises(ValueError, match="configured maximum"):
+        TrackedSourceAcquisitionService(repo, max_response_bytes=3).acquire(
+            source(), Fetcher(response)
+        )
+
+    event = next(iter(repo.events.values()))
+    assert event.status is AcquisitionEventStatus.FAILED
+    assert event.content_length == 4

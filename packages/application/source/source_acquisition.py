@@ -7,14 +7,13 @@ from uuid import uuid4
 from packages.application.source.acquisition_repositories import (
     AcquisitionEventRepository,
 )
+from packages.application.source.constants import DEFAULT_MAX_SOURCE_RESPONSE_BYTES
+
 from packages.domain.source.acquisition import (
     AcquisitionEvent,
     AcquisitionEventStatus,
 )
 from packages.domain.source.models import Source
-
-
-DEFAULT_MAX_SOURCE_RESPONSE_BYTES = 25 * 1024 * 1024
 
 
 @dataclass(frozen=True)

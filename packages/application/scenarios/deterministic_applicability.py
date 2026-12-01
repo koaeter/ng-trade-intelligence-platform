@@ -68,7 +68,8 @@ class DeterministicApplicabilityService:
                 condition_value, evidence, final,
             )
 
-        if requirement.evidence_ids and tuple(item.id for item in evidence) != requirement.evidence_ids:
+        resolved_evidence_ids = tuple(item.id for item in evidence)
+        if requirement.evidence_ids and resolved_evidence_ids != requirement.evidence_ids:
             evidence_result = EvaluationResult.UNRESOLVED
             final = EvaluationResult.UNRESOLVED
         elif not evidence:

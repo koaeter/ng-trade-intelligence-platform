@@ -180,6 +180,7 @@ jobs:
           packages/application/requirement/revision_candidate_search.py
           packages/application/scenarios/deterministic_applicability.py
           packages/application/source/provision_review.py
+          packages/application/source/constants.py
           packages/application/source/source_acquisition.py
           infrastructure/acquisition/http.py
           tests/unit/application/test_source_acquisition.py

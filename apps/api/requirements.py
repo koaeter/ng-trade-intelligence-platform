@@ -17,10 +17,10 @@ from infrastructure.database.repositories import (
     SqlAlchemyRuleSetMembershipRepository,
     SqlAlchemyRuleSetVersionRepository,
 )
+from infrastructure.database.session import get_session
 from packages.application.requirement.revision_candidate_search import (
     RevisionAwareRequirementCandidateService,
 )
-from infrastructure.database.session import get_session
 from packages.domain.requirement.models import Requirement
 
 router = APIRouter(prefix="/api/v1/requirements", tags=["requirements"])

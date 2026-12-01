@@ -273,6 +273,16 @@ class ProvisionCandidateModel(Base):
  
 class ProvisionCandidateReviewModel(Base):
     __tablename__ = "provision_candidate_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "decision IN ('REVIEWED', 'ACCEPTED', 'REJECTED')",
+            name="ck_provision_candidate_review_decision",
+        ),
+        CheckConstraint(
+            "length(trim(reviewer_reference)) > 0",
+            name="ck_provision_candidate_review_reviewer",
+        ),
+    )
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     candidate_id: Mapped[str] = mapped_column(String(64), ForeignKey("provision_candidates.id", ondelete="CASCADE"), nullable=False, index=True)
     reviewer_reference: Mapped[str] = mapped_column(String(255), nullable=False)

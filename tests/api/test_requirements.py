@@ -84,16 +84,46 @@ def test_list_requirements_applies_limit_and_offset(monkeypatch) -> None:
 
 
 
-def test_list_requirement_candidates_passes_scope_filters(monkeypatch) -> None:
+def test_list_requirement_candidates_uses_active_revision_service(monkeypatch) -> None:
+    from datetime import datetime, timezone
+
+    from packages.domain.requirement.revisions import RequirementRevision
+    from packages.domain.requirement.rule_sets import RuleSetStatus, RuleSetVersion
+
     expected = Requirement(
         id="requirement-1",
         name="Cocoa requirement",
         effective_from=date(2026, 1, 1),
+        products=frozenset({Product("cocoa", "Cocoa")}),
+        hs_codes=frozenset({HSCode("HS2022", "1801", "Cocoa beans")}),
+        origin_countries=frozenset({Country("NG", "Nigeria")}),
+        destination_markets=frozenset({Market("DE", "Germany", "DE")}),
+        evidence_ids=("evidence-1",),
+    )
+    revision = RequirementRevision(
+        "requirement-1:r1",
+        "requirement-1",
+        "r1",
+        "Cocoa requirement",
+        date(2026, 1, 1),
+        None,
+        ("cocoa",),
+        (("HS2022", "1801"),),
+        ("NG",),
+        ("DE",),
+        ("evidence-1",),
+        False,
+    )
+    active_rule_set = RuleSetVersion(
+        "active-rules",
+        "RULES-2026.12",
+        RuleSetStatus.ACTIVE,
+        datetime(2026, 12, 1, tzinfo=timezone.utc),
     )
 
-    class Repository:
-        def __init__(self, session):
-            self.session = session
+    class CandidateService:
+        def __init__(self, *repositories):
+            assert len(repositories) == 7
 
         def find_candidates(self, **kwargs):
             assert kwargs == {
@@ -106,9 +136,11 @@ def test_list_requirement_candidates_passes_scope_filters(monkeypatch) -> None:
                 "limit": 25,
                 "offset": 0,
             }
-            return [expected]
+            return active_rule_set, [(revision, expected)]
 
-    monkeypatch.setattr(api, "SqlAlchemyRequirementRepository", Repository)
+    monkeypatch.setattr(
+        api, "RevisionAwareRequirementCandidateService", CandidateService
+    )
 
     response = api.list_requirement_candidates(
         session=object(),
@@ -123,3 +155,25 @@ def test_list_requirement_candidates_passes_scope_filters(monkeypatch) -> None:
     )
 
     assert [item.id for item in response] == ["requirement-1"]
+    assert response[0].rule_set_id == "active-rules"
+    assert response[0].rule_set_version == "RULES-2026.12"
+    assert response[0].requirement_revision_id == "requirement-1:r1"
+
+
+def test_list_requirement_candidates_returns_empty_without_active_rule_set(
+    monkeypatch,
+) -> None:
+    class CandidateService:
+        def __init__(self, *repositories):
+            pass
+
+        def find_candidates(self, **kwargs):
+            return None, []
+
+    monkeypatch.setattr(
+        api, "RevisionAwareRequirementCandidateService", CandidateService
+    )
+
+    response = api.list_requirement_candidates(session=object())
+
+    assert response == []

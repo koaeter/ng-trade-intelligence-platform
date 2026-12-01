@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from packages.application.requirement.revision_candidate_search import (
     RevisionAwareRequirementCandidateService,
@@ -13,7 +13,7 @@ ACTIVE = RuleSetVersion(
     "active-rules",
     "RULES-2026.12",
     RuleSetStatus.ACTIVE,
-    datetime(2026, 12, 1, tzinfo=timezone.utc),
+    datetime(2026, 12, 1, tzinfo=UTC),
 )
 
 

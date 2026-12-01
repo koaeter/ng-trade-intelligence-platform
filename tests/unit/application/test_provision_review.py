@@ -160,7 +160,7 @@ def test_extracted_status_cannot_be_submitted_as_a_review_decision():
                 "candidate-1", "reviewer-1", ProvisionCandidateStatus.EXTRACTED
             )
         )
-        assert False, "expected ValueError"
+        raise AssertionError("expected ValueError")
     except ValueError as exc:
         assert "Unsupported provision review decision" in str(exc)
 

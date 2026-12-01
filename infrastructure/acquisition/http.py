@@ -22,19 +22,26 @@ class HTTPSourceFetcher:
 
     def fetch(self, url: str) -> AcquiredSourceResponse:
         parsed = urlparse(url)
-        host = (parsed.hostname or "").lower()
+        host = (parsed.hostname or "").rstrip(".").lower()
         if parsed.scheme != "https":
             raise ValueError("Source acquisition requires HTTPS")
-        if not host or host not in {item.lower() for item in self.policy.allowed_hosts}:
+        allowed_hosts = {item.rstrip(".").lower() for item in self.policy.allowed_hosts}
+        if not host or host not in allowed_hosts:
             raise ValueError("Source host is not allowlisted")
         if parsed.username or parsed.password:
             raise ValueError("Source URL must not contain credentials")
         try:
+            port = parsed.port
+        except ValueError as exc:
+            raise ValueError("Source URL has an invalid port") from exc
+        if port not in (None, 443):
+            raise ValueError("Source acquisition requires the default HTTPS port 443")
+        try:
             address = ip_address(host)
         except ValueError:
             address = None
-        if address is not None and (address.is_private or address.is_loopback):
-            raise ValueError("Private or loopback source addresses are not allowed")
+        if address is not None and not address.is_global:
+            raise ValueError("Non-public source IP addresses are not allowed")
 
         request = Request(url, headers={"User-Agent": self.policy.user_agent, "Accept": "*/*"}, method="GET")
         try:

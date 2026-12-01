@@ -53,21 +53,40 @@ class DeterministicApplicabilityService:
             final = EvaluationResult.UNRESOLVED
             return self._trace(scenario, requirement, temporal, scope_value, condition_value, evidence, final)
 
-        if not evidence:
+        if len(evidence) != len(requirement.evidence_ids):
+            evidence_result = EvaluationResult.UNRESOLVED
+            final = EvaluationResult.UNRESOLVED
+        elif not evidence:
+            evidence_result = EvaluationResult.INSUFFICIENT_EVIDENCE
             final = EvaluationResult.INSUFFICIENT_EVIDENCE
         elif not all(item.verified for item in evidence):
+            evidence_result = EvaluationResult.UNRESOLVED
             final = EvaluationResult.UNRESOLVED
         else:
+            evidence_result = EvaluationResult.APPLICABLE
             final = EvaluationResult.APPLICABLE
-        return self._trace(scenario, requirement, temporal, scope_value, condition_value, evidence, final)
+        return self._trace(
+            scenario, requirement, temporal, scope_value, condition_value,
+            evidence, final, evidence_result,
+        )
 
     @staticmethod
-    def _trace(scenario, requirement, temporal, scope, condition, evidence, final):
-        evidence_result = (
-            EvaluationResult.INSUFFICIENT_EVIDENCE if not evidence
-            else EvaluationResult.APPLICABLE if all(item.verified for item in evidence)
-            else EvaluationResult.UNRESOLVED
-        )
+    def _trace(
+        scenario,
+        requirement,
+        temporal,
+        scope,
+        condition,
+        evidence,
+        final,
+        evidence_result=None,
+    ):
+        if evidence_result is None:
+            evidence_result = (
+                EvaluationResult.INSUFFICIENT_EVIDENCE if not evidence
+                else EvaluationResult.APPLICABLE if all(item.verified for item in evidence)
+                else EvaluationResult.UNRESOLVED
+            )
         return ApplicabilityTrace(
             scenario.id,
             requirement.id,

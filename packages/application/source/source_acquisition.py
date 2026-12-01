@@ -9,10 +9,13 @@ from packages.domain.source.acquisition import AcquisitionEvent, AcquisitionEven
 from packages.domain.source.models import Source
 
 
+DEFAULT_MAX_SOURCE_RESPONSE_BYTES = 25 * 1024 * 1024
+
+
 @dataclass(frozen=True)
 class SourceAcquisitionPolicy:
     allowed_hosts: frozenset[str]
-    max_response_bytes: int = 25 * 1024 * 1024
+    max_response_bytes: int = DEFAULT_MAX_SOURCE_RESPONSE_BYTES
     timeout_seconds: float = 20.0
     user_agent: str = "NG-Trade-Intelligence-Platform/1.0"
 
@@ -33,9 +36,17 @@ class SourceFetcher(Protocol):
 class RegisteredSourceAcquisitionService:
     """Acquires only from a source already registered in the source registry."""
 
-    def __init__(self, sources, events: AcquisitionEventRepository) -> None:
+    def __init__(
+        self,
+        sources,
+        events: AcquisitionEventRepository,
+        max_response_bytes: int = DEFAULT_MAX_SOURCE_RESPONSE_BYTES,
+    ) -> None:
+        if max_response_bytes <= 0:
+            raise ValueError("Maximum source response size must be positive")
         self.sources = sources
         self.events = events
+        self.max_response_bytes = max_response_bytes
 
     def acquire(
         self,
@@ -50,7 +61,9 @@ class RegisteredSourceAcquisitionService:
             raise ValueError("Source is not linked to an authority endpoint")
         if not source.official_url:
             raise ValueError("Registered source has no acquisition URL")
-        response, event_id = TrackedSourceAcquisitionService(self.events).acquire(
+        response, event_id = TrackedSourceAcquisitionService(
+            self.events, self.max_response_bytes
+        ).acquire(
             source=source,
             fetcher=fetcher,
             url=source.official_url,
@@ -64,8 +77,15 @@ class RegisteredSourceAcquisitionService:
 class TrackedSourceAcquisitionService:
     """Fetches a registered source while persisting an auditable acquisition attempt."""
 
-    def __init__(self, events: AcquisitionEventRepository) -> None:
+    def __init__(
+        self,
+        events: AcquisitionEventRepository,
+        max_response_bytes: int = DEFAULT_MAX_SOURCE_RESPONSE_BYTES,
+    ) -> None:
+        if max_response_bytes <= 0:
+            raise ValueError("Maximum source response size must be positive")
         self.events = events
+        self.max_response_bytes = max_response_bytes
 
     def acquire(
         self,
@@ -85,6 +105,8 @@ class TrackedSourceAcquisitionService:
         response: AcquiredSourceResponse | None = None
         try:
             response = fetcher.fetch(requested_url)
+            if len(response.body) > self.max_response_bytes:
+                raise ValueError("Source response exceeds configured maximum")
             if response.http_status is None or not 200 <= response.http_status < 300:
                 raise ValueError(
                     f"Source returned non-success HTTP status: {response.http_status}"

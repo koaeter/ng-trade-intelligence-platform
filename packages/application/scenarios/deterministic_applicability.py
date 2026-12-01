@@ -53,7 +53,7 @@ class DeterministicApplicabilityService:
             final = EvaluationResult.UNRESOLVED
             return self._trace(scenario, requirement, temporal, scope_value, condition_value, evidence, final)
 
-        if len(evidence) != len(requirement.evidence_ids):
+        if requirement.evidence_ids and len(evidence) != len(requirement.evidence_ids):
             evidence_result = EvaluationResult.UNRESOLVED
             final = EvaluationResult.UNRESOLVED
         elif not evidence:

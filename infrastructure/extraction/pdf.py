@@ -1,4 +1,5 @@
 from io import BytesIO
+from typing import BinaryIO
 
 from packages.application.source.document_extraction import (
     ExtractionFragment, ExtractionPolicy, ExtractionResult,
@@ -9,7 +10,7 @@ from packages.domain.source.artifacts import ArtifactKind, SourceArtifact
 class PDFExtractor:
     supported_kinds = frozenset({ArtifactKind.PDF})
 
-    def extract(self, artifact: SourceArtifact, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
+    def extract(self, artifact: SourceArtifact, content: BinaryIO, policy: ExtractionPolicy) -> ExtractionResult:
         data = content.read(policy.max_input_bytes + 1)
         if len(data) > policy.max_input_bytes:
             raise ValueError("Source artifact exceeds configured input limit")

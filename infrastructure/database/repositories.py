@@ -1267,6 +1267,30 @@ class SqlAlchemyRequirementCandidateReviewRepository:
         ))
         self._session.flush()
 
+    def get_latest_for_candidate(self, candidate_id: str):
+        from packages.domain.requirement.candidates import RequirementCandidateReview
+
+        row = self._session.scalars(
+            select(RequirementCandidateReviewModel)
+            .where(RequirementCandidateReviewModel.candidate_id == candidate_id)
+            .order_by(
+                RequirementCandidateReviewModel.reviewed_at.desc(),
+                RequirementCandidateReviewModel.id.desc(),
+            )
+            .limit(1)
+        ).first()
+        if row is None:
+            return None
+        return RequirementCandidateReview(
+            row.id,
+            row.candidate_id,
+            row.reviewer_reference,
+            row.scope_reviewed,
+            row.reviewed_at,
+            RequirementCandidateStatus(row.decision) if row.decision else None,
+            row.scope_is_general,
+        )
+
     def list_for_candidate(
         self, candidate_id: str, limit: int | None = None, offset: int = 0
     ):

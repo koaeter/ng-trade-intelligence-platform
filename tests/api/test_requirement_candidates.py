@@ -113,6 +113,7 @@ def test_get_requirement_candidate_scope_returns_normalized_scope(monkeypatch):
     assert response.hs_codes == [("HS2022", "1801")]
     assert response.origin_country_codes == ["NG"]
     assert response.conditions == ["certificate required"]
+    assert response.scope_is_general is False
 
 
 def test_get_requirement_candidate_scope_returns_404_when_scope_missing(monkeypatch):
@@ -154,6 +155,7 @@ def test_list_requirement_candidate_reviews_returns_decision_history(monkeypatch
         True,
         datetime(2026, 12, 9, tzinfo=UTC),
         RequirementCandidateStatus.REVIEWED,
+        True,
     )
 
     class Candidates:
@@ -187,6 +189,7 @@ def test_list_requirement_candidate_reviews_returns_decision_history(monkeypatch
     assert response[0].decision == "REVIEWED"
     assert response[0].scope_reviewed is True
     assert response[0].reviewer_reference == "reviewer-1"
+    assert response[0].scope_is_general is True
 
 
 def test_list_requirement_candidate_reviews_returns_404_for_unknown_candidate(monkeypatch):

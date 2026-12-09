@@ -183,6 +183,12 @@ jobs:
           packages/application/source/constants.py
           packages/application/source/source_acquisition.py
           infrastructure/acquisition/http.py
+          infrastructure/intelligence/config.py
+          infrastructure/intelligence/openai_compatible.py
+          packages/application/intelligence/document_analysis.py
+          tests/unit/application/test_document_analysis.py
+          tests/unit/infrastructure/test_openai_compatible_provider.py
+          tests/unit/infrastructure/test_ai_provider_config.py
           tests/unit/application/test_source_acquisition.py
           tests/unit/application/test_provision_review.py
           tests/unit/application/test_revision_evaluation.py
@@ -233,5 +239,8 @@ jobs:
           apps/api/documents.py
           apps/api/provisions.py
           apps/api/evidence.py
+          infrastructure/intelligence/config.py
+          infrastructure/intelligence/openai_compatible.py
+          packages/application/intelligence/document_analysis.py
       - name: Test
         run: pytest

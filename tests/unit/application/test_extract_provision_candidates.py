@@ -73,7 +73,7 @@ class Candidates:
         raise NotImplementedError
 
 
-def fixture(artifact_state=ArtifactProcessingState.EXTRACTED):
+def fixture(artifact_state=ArtifactProcessingState.EXTRACTED, source_status=SourceStatus.EXTRACTED):
     now = datetime.now(UTC)
     artifact = SourceArtifact(
         "artifact-1", "source-1", "document-1", ArtifactKind.PDF,
@@ -83,7 +83,7 @@ def fixture(artifact_state=ArtifactProcessingState.EXTRACTED):
     document = Document("document-1", "source-1", "Export requirements", "GUIDANCE")
     source = Source(
         "source-1", "Authority source", "Authority", "OFFICIAL",
-        "ng", "https://example.gov", SourceStatus.EXTRACTED,
+        "ng", "https://example.gov", source_status,
     )
     old_run = ExtractionRun(
         "run-old", "artifact-1", None, "a" * 64, "pdf", "1",
@@ -106,8 +106,8 @@ def fixture(artifact_state=ArtifactProcessingState.EXTRACTED):
     return artifact, document, source, old_run, latest_run, segments
 
 
-def workflow(state=ArtifactProcessingState.EXTRACTED):
-    artifact, document, source, old_run, latest_run, segments = fixture(state)
+def workflow(state=ArtifactProcessingState.EXTRACTED, source_status=SourceStatus.EXTRACTED):
+    artifact, document, source, old_run, latest_run, segments = fixture(state, source_status)
     candidates = Candidates()
     service = ExtractProvisionCandidates(
         Artifacts(artifact),
@@ -193,3 +193,14 @@ def test_candidate_extraction_rejects_segments_from_another_artifact_or_run():
 
     with pytest.raises(ValueError, match="do not match"):
         service.execute("artifact-1")
+
+
+
+def test_candidate_extraction_requires_source_in_extracted_or_candidate_state():
+    service, candidates, source = workflow(source_status=SourceStatus.ACQUIRED)
+
+    with pytest.raises(ValueError, match="not ready for provision candidate extraction"):
+        service.execute("artifact-1")
+
+    assert candidates.items == {}
+    assert source.updated is None

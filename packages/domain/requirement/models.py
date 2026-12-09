@@ -30,6 +30,8 @@ class Requirement:
             (self.origin_countries, origin_country),
             (self.destination_markets, destination_market),
         ]
+        if self.scope_is_general:
+            return True
         if not any(values for values, _ in checks):
             return None
         return all(not values or value in values for values, value in checks)

@@ -71,3 +71,69 @@ def test_list_requirement_candidates_returns_404_for_unknown_provision(monkeypat
         )
 
     assert error.value.status_code == 404
+
+
+def test_get_requirement_candidate_scope_returns_normalized_scope(monkeypatch):
+    from datetime import date
+
+    from packages.domain.requirement.scope_candidates import RequirementScopeCandidate
+
+    scope = RequirementScopeCandidate(
+        "candidate-1",
+        product_ids=("product-1",),
+        hs_codes=(("HS2022", "1801"),),
+        origin_country_codes=("NG",),
+        destination_market_codes=("EU",),
+        effective_from=date(2026, 1, 1),
+        conditions=("certificate required",),
+    )
+
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            assert candidate_id == "candidate-1"
+            return object()
+
+    class Scopes:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            assert candidate_id == "candidate-1"
+            return scope
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyRequirementScopeCandidateRepository", Scopes)
+
+    response = api.get_requirement_candidate_scope("candidate-1", object())
+
+    assert response.product_ids == ["product-1"]
+    assert response.hs_codes == [("HS2022", "1801")]
+    assert response.origin_country_codes == ["NG"]
+    assert response.conditions == ["certificate required"]
+
+
+def test_get_requirement_candidate_scope_returns_404_when_scope_missing(monkeypatch):
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            return object()
+
+    class Scopes:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            return None
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyRequirementScopeCandidateRepository", Scopes)
+
+    with pytest.raises(HTTPException) as error:
+        api.get_requirement_candidate_scope("candidate-1", object())
+
+    assert error.value.status_code == 404

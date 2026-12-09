@@ -59,6 +59,7 @@ class DocumentProvisionResponse(BaseModel):
     locator: str
     text: str
     provision_type: str
+    candidate_id: str | None = None
 
 
 @router.get("/{document_id}/provisions", response_model=list[DocumentProvisionResponse])
@@ -82,6 +83,7 @@ def list_document_provisions(
             locator=provision.locator,
             text=provision.text,
             provision_type=provision.provision_type,
+            candidate_id=provision.candidate_id,
         )
         for provision in provisions
     ]

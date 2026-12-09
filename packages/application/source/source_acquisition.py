@@ -11,11 +11,11 @@ from packages.application.source.authority_endpoint_repositories import (
     AuthorityEndpointRepository,
 )
 from packages.application.source.constants import DEFAULT_MAX_SOURCE_RESPONSE_BYTES
-from packages.domain.source.authority_endpoint import EndpointVerificationStatus
 from packages.domain.source.acquisition import (
     AcquisitionEvent,
     AcquisitionEventStatus,
 )
+from packages.domain.source.authority_endpoint import EndpointVerificationStatus
 from packages.domain.source.models import Source
 
 

@@ -12,3 +12,4 @@ class RequirementScopeCandidate:
     effective_from: date | None = None
     effective_to: date | None = None
     conditions: tuple[str, ...] = ()
+    scope_is_general: bool = False

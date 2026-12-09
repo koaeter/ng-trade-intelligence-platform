@@ -59,12 +59,13 @@ def candidate(status=RequirementCandidateStatus.EXTRACTED):
     )
 
 
-def decision(status=RequirementCandidateStatus.REVIEWED, scope_reviewed=True):
+def decision(status=RequirementCandidateStatus.REVIEWED, scope_reviewed=True, conditions_reviewed=True):
     return RequirementCandidateReviewDecision(
         "candidate-1",
         "reviewer-1",
         status,
         scope_reviewed,
+        conditions_reviewed,
     )
 
 
@@ -186,6 +187,18 @@ def test_rejection_cannot_claim_scope_review_without_a_scope_proposal():
         workflow.review(
             decision(RequirementCandidateStatus.REJECTED, scope_reviewed=True)
         )
+
+    assert candidates.item.status is RequirementCandidateStatus.EXTRACTED
+    assert reviews.items == []
+
+
+def test_requirement_candidate_review_requires_explicit_condition_review():
+    workflow, candidates, reviews = service(
+        scope=RequirementScopeCandidate("candidate-1", scope_is_general=True)
+    )
+
+    with pytest.raises(ValueError, match="conditions must be explicitly reviewed"):
+        workflow.review(decision(conditions_reviewed=False))
 
     assert candidates.item.status is RequirementCandidateStatus.EXTRACTED
     assert reviews.items == []

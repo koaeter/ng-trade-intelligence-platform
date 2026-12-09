@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from packages.application.source.authority_endpoint_repositories import AuthorityEndpointRepository
 from packages.application.source.constants import DEFAULT_MAX_SOURCE_RESPONSE_BYTES
@@ -14,7 +14,7 @@ class VerifyAuthorityEndpoint:
         endpoint = self.endpoints.get(endpoint_id)
         if endpoint is None:
             raise ValueError("Authority endpoint does not exist")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         try:
             response = fetcher.fetch(endpoint.url)
             if len(response.body) > DEFAULT_MAX_SOURCE_RESPONSE_BYTES:

@@ -11,6 +11,7 @@ from packages.application.source.authority_endpoint_repositories import (
     AuthorityEndpointRepository,
 )
 from packages.application.source.constants import DEFAULT_MAX_SOURCE_RESPONSE_BYTES
+from packages.application.source.repositories import SourceRepository
 from packages.domain.source.acquisition import (
     AcquisitionEvent,
     AcquisitionEventStatus,
@@ -45,7 +46,7 @@ class RegisteredSourceAcquisitionService:
 
     def __init__(
         self,
-        sources,
+        sources: SourceRepository,
         endpoints: AuthorityEndpointRepository,
         events: AcquisitionEventRepository,
         max_response_bytes: int = DEFAULT_MAX_SOURCE_RESPONSE_BYTES,

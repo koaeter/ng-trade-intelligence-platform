@@ -86,6 +86,7 @@ def make_review(scope_is_general=False, decision=RequirementCandidateStatus.REVI
         datetime(2026, 12, 9, tzinfo=UTC),
         decision,
         scope_is_general,
+        True,
     )
 
 

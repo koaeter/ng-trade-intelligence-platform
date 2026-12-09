@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from infrastructure.database.repositories import (
     SqlAlchemyProvisionRepository,
     SqlAlchemyRequirementCandidateRepository,
-    SqlAlchemyRequirementCandidateReviewRepository,
+    SqlAlchemyRequirementCandidateReviewRepository,\n    SqlAlchemyRequirementConditionCandidateRepository,
     SqlAlchemyRequirementScopeCandidateRepository,
 )
 from infrastructure.database.session import get_session
@@ -130,4 +130,35 @@ def list_requirement_candidate_reviews(
             scope_is_general=review.scope_is_general,
         )
         for review in reviews
+    ]
+
+
+class RequirementConditionCandidateResponse(BaseModel):
+    candidate_id: str
+    field: str
+    operator: str
+    value: str | None
+
+
+@router.get(
+    "/{candidate_id}/conditions",
+    response_model=list[RequirementConditionCandidateResponse],
+)
+def list_requirement_candidate_conditions(
+    candidate_id: str,
+    session: Annotated[Session, Depends(get_session)],
+) -> list[RequirementConditionCandidateResponse]:
+    if SqlAlchemyRequirementCandidateRepository(session).get(candidate_id) is None:
+        raise HTTPException(status_code=404, detail="Requirement candidate not found")
+    conditions = SqlAlchemyRequirementConditionCandidateRepository(session).list_for_candidate(
+        candidate_id
+    )
+    return [
+        RequirementConditionCandidateResponse(
+            candidate_id=item.candidate_id,
+            field=item.field.value,
+            operator=item.operator.value,
+            value=item.value,
+        )
+        for item in conditions
     ]

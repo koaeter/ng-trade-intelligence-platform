@@ -22,6 +22,7 @@ class ProvisionCatalogueResponse(BaseModel):
     locator: str
     text: str
     provision_type: str
+    candidate_id: str | None = None
 
 
 @router.get("", response_model=list[ProvisionCatalogueResponse])
@@ -41,6 +42,7 @@ def list_provisions(
             locator=provision.locator,
             text=provision.text,
             provision_type=provision.provision_type,
+            candidate_id=provision.candidate_id,
         )
         for provision in provisions
     ]

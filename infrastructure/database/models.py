@@ -316,6 +316,7 @@ class RequirementScopeCandidateModel(Base):
     effective_from: Mapped[date | None] = mapped_column(Date)
     effective_to: Mapped[date | None] = mapped_column(Date)
     conditions: Mapped[list] = mapped_column(JSON, nullable=False)
+    scope_is_general: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
  
 class RequirementCandidateReviewModel(Base):
@@ -332,6 +333,7 @@ class RequirementCandidateReviewModel(Base):
     scope_reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     decision: Mapped[str | None] = mapped_column(String(32))
+    scope_is_general: Mapped[bool | None] = mapped_column(Boolean)
 
  
 class RequirementConditionCandidateModel(Base):

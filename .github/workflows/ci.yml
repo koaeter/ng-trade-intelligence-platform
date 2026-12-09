@@ -200,6 +200,7 @@ jobs:
           apps/api/evidence.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
+          scripts/seed_nigerian_source_registry.py
           scripts/run_revision_evaluation_demo.py
           tests/api/test_mutation_route_inventory.py
           tests/api/test_export_scenarios.py
@@ -217,6 +218,7 @@ jobs:
           tests/unit/infrastructure/test_security_audit_repository.py
           tests/unit/infrastructure/test_keycloak_realm_export.py
           tests/unit/test_development_seed_scripts.py
+          tests/unit/test_nigerian_source_registry_seed.py
           tests/integration/test_keycloak_live.py
           tests/integration/test_security_audit_migration.py
           tests/integration/test_provision_candidate_review_migration.py

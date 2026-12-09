@@ -63,6 +63,7 @@ def test_list_document_provisions_checks_document_and_paginates(monkeypatch) -> 
                     "section-1",
                     "Fictional provision text.",
                     "REQUIREMENT",
+                    "candidate-1",
                 )
             ]
 
@@ -78,3 +79,4 @@ def test_list_document_provisions_checks_document_and_paginates(monkeypatch) -> 
 
     assert response[0].id == "provision-1"
     assert response[0].text == "Fictional provision text."
+    assert response[0].candidate_id == "candidate-1"

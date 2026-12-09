@@ -59,7 +59,11 @@ def candidate(status=RequirementCandidateStatus.EXTRACTED):
     )
 
 
-def decision(status=RequirementCandidateStatus.REVIEWED, scope_reviewed=True, conditions_reviewed=True):
+def decision(
+    status=RequirementCandidateStatus.REVIEWED,
+    scope_reviewed=True,
+    conditions_reviewed=True,
+):
     return RequirementCandidateReviewDecision(
         "candidate-1",
         "reviewer-1",

@@ -8,7 +8,7 @@ from packages.application.source.acquisition_repositories import (
     AcquisitionEventRepository,
 )
 from packages.application.source.constants import DEFAULT_MAX_SOURCE_RESPONSE_BYTES
-from packages.domain.source.acquisition import (
+from packages.domain.source.authority_endpoint import EndpointVerificationStatus\nfrom packages.domain.source.acquisition import (
     AcquisitionEvent,
     AcquisitionEventStatus,
 )

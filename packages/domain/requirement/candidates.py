@@ -29,3 +29,4 @@ class RequirementCandidateReview:
     reviewed_at: datetime
     decision: RequirementCandidateStatus | None
     scope_is_general: bool | None = None
+    conditions_reviewed: bool = False

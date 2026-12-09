@@ -77,7 +77,7 @@ def make_candidate(status=RequirementCandidateStatus.REVIEWED):
     )
 
 
-def make_review(scope_is_general=False, decision=RequirementCandidateStatus.REVIEWED):
+def make_review(scope_is_general=False, decision=RequirementCandidateStatus.REVIEWED, conditions_reviewed=True):
     return RequirementCandidateReview(
         "review-1",
         "candidate-1",
@@ -86,7 +86,7 @@ def make_review(scope_is_general=False, decision=RequirementCandidateStatus.REVI
         datetime(2026, 12, 9, tzinfo=UTC),
         decision,
         scope_is_general,
-        True,
+        conditions_reviewed,
     )
 
 
@@ -283,6 +283,18 @@ def test_publication_rejects_duplicate_evidence_references():
 
     with pytest.raises(ValueError, match="must be unique"):
         service.publish(decision(evidence_ids=("e1", "e1")))
+
+    assert candidates.status is RequirementCandidateStatus.REVIEWED
+    assert requirements.items == []
+
+
+def test_publication_requires_latest_condition_review():
+    service, candidates, requirements = build_service(
+        latest_review=make_review(conditions_reviewed=False)
+    )
+
+    with pytest.raises(ValueError, match="condition review"):
+        service.publish(decision())
 
     assert candidates.status is RequirementCandidateStatus.REVIEWED
     assert requirements.items == []

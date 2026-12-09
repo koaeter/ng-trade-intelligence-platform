@@ -88,6 +88,7 @@ def test_attach_requirement_scope_is_idempotent():
         effective_from=None,
         effective_to=None,
         conditions=(),
+        scope_is_general=True,
     )
     scopes = Scopes(existing)
 

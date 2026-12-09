@@ -79,3 +79,4 @@ The guide starts PostgreSQL without requiring Keycloak, applies the database mig
 4. Treat AI output as assistance, not legal authority.
 5. Keep mutation access disabled until authentication, authorization, and audit controls are verified.
 6. Validate the system incrementally with automated tests and realistic development fixtures.
+\n- Pass 209 hardens the application-layer promotion of requirement candidates. Promotion requires the latest human review to match the current scope classification, explicit general-scope reconfirmation where applicable, resolved catalogue references, and verified evidence linked to the source document or provision. Free-text scope conditions block promotion until represented structurally. No public mutation endpoint is enabled.\n

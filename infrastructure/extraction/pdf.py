@@ -3,13 +3,13 @@ from io import BytesIO
 from packages.application.source.document_extraction import (
     ExtractionFragment, ExtractionPolicy, ExtractionResult,
 )
-from packages.domain.source.artifacts import ArtifactKind
+from packages.domain.source.artifacts import ArtifactKind, SourceArtifact
 
 
 class PDFExtractor:
     supported_kinds = frozenset({ArtifactKind.PDF})
 
-    def extract(self, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
+    def extract(self, artifact: SourceArtifact, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
         data = content.read(policy.max_input_bytes + 1)
         if len(data) > policy.max_input_bytes:
             raise ValueError("Source artifact exceeds configured input limit")
@@ -30,7 +30,7 @@ class PDFExtractor:
             if len(output) > policy.max_output_characters:
                 raise ValueError("Extracted text exceeds configured maximum")
             return ExtractionResult(
-                "", output, "pypdf-extractor", "1", False, page_count, tuple(fragments)
+                artifact.id, output, "pypdf-extractor", "1", False, page_count, tuple(fragments)
             )
         except ValueError:
             raise

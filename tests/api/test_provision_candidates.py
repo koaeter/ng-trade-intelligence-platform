@@ -99,7 +99,7 @@ def test_list_provision_candidate_reviews_returns_paginated_history(monkeypatch)
 
         def get(self, candidate_id):
             assert candidate_id == "candidate-1"
-            return candidate()
+            return object()
 
     class Reviews:
         def __init__(self, session):

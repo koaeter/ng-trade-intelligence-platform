@@ -29,6 +29,7 @@ class AnalysisCitation(BaseModel):
 
     fragment_id: str = Field(min_length=1, max_length=256)
     quoted_text: str = Field(min_length=8, max_length=2000)
+    source_locator: str | None = Field(default=None, max_length=1000)
 
 
 class ProposedObligation(BaseModel):
@@ -106,13 +107,21 @@ class DocumentAnalysisService:
             raise ValueError("AI provider returned an invalid structured analysis") from exc
 
         fragments = {fragment.id: fragment for fragment in source.fragments}
+        grounded_obligations: list[ProposedObligation] = []
         for obligation in draft.proposed_obligations:
+            grounded_citations: list[AnalysisCitation] = []
             for citation in obligation.citations:
                 fragment = fragments.get(citation.fragment_id)
                 if fragment is None or citation.quoted_text not in fragment.text:
                     raise ValueError(
                         "AI analysis contains a citation that does not match source text"
                     )
+                grounded_citations.append(
+                    citation.model_copy(update={"source_locator": fragment.locator})
+                )
+            grounded_obligations.append(
+                obligation.model_copy(update={"citations": grounded_citations})
+            )
 
         return DocumentAnalysisResult(
             document_id=source.document_id,
@@ -125,6 +134,6 @@ class DocumentAnalysisService:
             document_type=draft.document_type,
             summary=draft.summary,
             topics=draft.topics,
-            proposed_obligations=draft.proposed_obligations,
+            proposed_obligations=grounded_obligations,
             uncertainty_notes=draft.uncertainty_notes,
         )

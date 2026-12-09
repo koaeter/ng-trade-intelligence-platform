@@ -36,7 +36,15 @@ The workflow:
 
 ## Verification
 
-GitHub Actions verification is pending for this pass.
+GitHub Actions run [48282632964](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48282632964) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain through revision 0042: passed.
+- Nigerian source registry and development seed checks: passed.
+- Canonical revision-aware evaluation harness: passed.
+- Read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed with no issues in 26 source files.
+- Pytest: **407 passed, 1 skipped, 31 warnings**.
 
 ## Result
 

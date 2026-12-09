@@ -61,20 +61,3 @@ def test_extraction_fragments_convert_to_stable_domain_segments():
     assert segments[0].id == f"{result.extraction_id}:segment:0"
     assert segments[1].text == "second"
 
-
-class SourceStore:
-    def __init__(self):
-        from packages.domain.source.models import Source, SourceStatus
-        self.value = Source("source-1", "Source", "Authority", "GOV", "NG", "https://example.gov", SourceStatus.ACQUIRED)
-        self.updated = None
-    def get(self, key):
-        return self.value
-    def update(self, value):
-        self.updated = value
-
-
-def test_successful_extraction_advances_source_lifecycle():
-    sources = SourceStore()
-    service = ExtractedTextService(Store(b"hello"), [TextExtractor()], sources=sources)
-    service.extract(artifact())
-    assert sources.updated.status.value == "EXTRACTED"

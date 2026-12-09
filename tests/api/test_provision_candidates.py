@@ -75,3 +75,78 @@ def test_list_provision_candidates_returns_404_for_unknown_document(monkeypatch)
         )
 
     assert error.value.status_code == 404
+
+
+def test_list_provision_candidate_reviews_returns_paginated_history(monkeypatch):
+    from datetime import UTC, datetime
+
+    review = type(
+        "Review",
+        (),
+        {
+            "id": "review-1",
+            "candidate_id": "candidate-1",
+            "reviewer_reference": "reviewer-1",
+            "decision": type("Decision", (), {"value": "REVIEWED"})(),
+            "reason": "Checked source wording",
+            "reviewed_at": datetime(2026, 12, 9, tzinfo=UTC),
+        },
+    )()
+
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            assert candidate_id == "candidate-1"
+            return candidate()
+
+    class Reviews:
+        def __init__(self, session):
+            pass
+
+        def list_for_candidate(self, candidate_id, limit=None, offset=0):
+            assert candidate_id == "candidate-1"
+            assert limit == 1
+            assert offset == 2
+            return [review]
+
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateReviewRepository", Reviews)
+
+    response = api.list_provision_candidate_reviews(
+        candidate_id="candidate-1",
+        session=object(),
+        limit=1,
+        offset=2,
+    )
+
+    assert response[0].id == "review-1"
+    assert response[0].decision == "REVIEWED"
+    assert response[0].reason == "Checked source wording"
+
+
+def test_list_provision_candidate_reviews_returns_404_for_unknown_candidate(monkeypatch):
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            return None
+
+    class Reviews:
+        def __init__(self, session):
+            raise AssertionError("Review repository should not be queried")
+
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateReviewRepository", Reviews)
+
+    with pytest.raises(HTTPException) as error:
+        api.list_provision_candidate_reviews(
+            candidate_id="missing-candidate",
+            session=object(),
+            limit=100,
+            offset=0,
+        )
+
+    assert error.value.status_code == 404

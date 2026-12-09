@@ -1114,6 +1114,7 @@ class SqlAlchemyProvisionCandidateReviewRepository:
             candidate_id=candidate_id,
             reviewer_reference=reviewer_reference,
             decision=decision.value,
+            scope_is_general=scope_is_general,
             reason=reason,
             reviewed_at=reviewed_at,
         ))
@@ -1253,6 +1254,7 @@ class SqlAlchemyRequirementCandidateReviewRepository:
         scope_reviewed: bool,
         reviewed_at,
         decision: RequirementCandidateStatus,
+        scope_is_general: bool | None,
     ) -> None:
         self._session.add(RequirementCandidateReviewModel(
             id=str(uuid4()),
@@ -1290,6 +1292,7 @@ class SqlAlchemyRequirementCandidateReviewRepository:
                 row.scope_reviewed,
                 row.reviewed_at,
                 RequirementCandidateStatus(row.decision) if row.decision else None,
+                row.scope_is_general,
             )
             for row in rows
         ]

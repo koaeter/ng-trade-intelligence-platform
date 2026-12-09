@@ -212,6 +212,7 @@ jobs:
           apps/api/documents.py
           apps/api/provisions.py
           apps/api/provision_candidates.py
+          packages/domain/source/provision_candidates.py
           apps/api/evidence.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py

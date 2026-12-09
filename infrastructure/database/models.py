@@ -149,6 +149,11 @@ class ProvisionModel(Base):
     locator: Mapped[str] = mapped_column(String(500), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     provision_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    candidate_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("provision_candidates.id", ondelete="RESTRICT"),
+        unique=True,
+    )
 
 
 class EvidenceModel(Base):

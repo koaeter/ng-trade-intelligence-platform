@@ -1244,15 +1244,53 @@ class SqlAlchemyRequirementCandidateReviewRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def add(self, candidate_id: str, reviewer_reference: str, scope_reviewed: bool, reviewed_at) -> None:
+    def add(
+        self,
+        candidate_id: str,
+        reviewer_reference: str,
+        scope_reviewed: bool,
+        reviewed_at,
+        decision: RequirementCandidateStatus,
+    ) -> None:
         self._session.add(RequirementCandidateReviewModel(
             id=str(uuid4()),
             candidate_id=candidate_id,
             reviewer_reference=reviewer_reference,
             scope_reviewed=scope_reviewed,
             reviewed_at=reviewed_at,
+            decision=decision.value,
         ))
         self._session.flush()
+
+    def list_for_candidate(
+        self, candidate_id: str, limit: int | None = None, offset: int = 0
+    ):
+        from packages.domain.requirement.candidates import RequirementCandidateReview
+
+        query = (
+            select(RequirementCandidateReviewModel)
+            .where(RequirementCandidateReviewModel.candidate_id == candidate_id)
+            .order_by(
+                RequirementCandidateReviewModel.reviewed_at,
+                RequirementCandidateReviewModel.id,
+            )
+        )
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            RequirementCandidateReview(
+                row.id,
+                row.candidate_id,
+                row.reviewer_reference,
+                row.scope_reviewed,
+                row.reviewed_at,
+                RequirementCandidateStatus(row.decision) if row.decision else None,
+            )
+            for row in rows
+        ]
 
  
 class SqlAlchemyRequirementConditionCandidateRepository:

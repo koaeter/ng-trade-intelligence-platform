@@ -33,7 +33,14 @@ The endpoint:
 
 ## Verification
 
-GitHub Actions verification is pending for this pass.
+GitHub Actions run [48284310946](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48284310946) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain through revision 0043: passed.
+- Requirement review decision constraints and append-only migration integration tests: passed.
+- Nigerian source registry, evaluation, and read-only API smoke checks: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **419 passed, 1 skipped, 31 warnings**.
 
 ## Result
 

@@ -182,6 +182,7 @@ jobs:
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py
           packages/application/requirement/revision_candidate_search.py
+          packages/application/requirement/create_candidate_from_provision.py
           packages/application/scenarios/deterministic_applicability.py
           packages/application/source/provision_review.py
           packages/application/source/constants.py
@@ -205,6 +206,7 @@ jobs:
           tests/unit/application/test_provision_extraction.py
           tests/unit/application/test_extract_provision_candidates.py
           tests/unit/application/test_provision_review.py
+          tests/unit/application/test_create_requirement_candidate_from_provision.py
           tests/unit/application/test_revision_evaluation.py
           tests/unit/domain/test_requirement.py
           apps/api/requirements.py
@@ -254,6 +256,7 @@ jobs:
           packages/application/requirement/rule_set_service.py
           packages/application/requirement/rule_set_authoring.py
           packages/application/requirement/revision_candidate_search.py
+          packages/application/requirement/create_candidate_from_provision.py
           packages/application/source/source_acquisition.py
           packages/application/source/verify_authority_endpoint.py
           packages/application/source/registered_document_ingestion.py

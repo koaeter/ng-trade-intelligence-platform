@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 from infrastructure.database.repositories import (
     SqlAlchemyProvisionRepository,
     SqlAlchemyRequirementCandidateRepository,
-    SqlAlchemyRequirementCandidateReviewRepository,\n    SqlAlchemyRequirementConditionCandidateRepository,
+    SqlAlchemyRequirementCandidateReviewRepository,
+    SqlAlchemyRequirementConditionCandidateRepository,
     SqlAlchemyRequirementScopeCandidateRepository,
 )
 from infrastructure.database.session import get_session

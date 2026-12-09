@@ -165,3 +165,27 @@ def test_reviewer_reference_is_required():
         workflow.review(invalid)
 
     assert reviews.items == []
+
+
+def test_review_blocks_legacy_empty_scope_without_explicit_general_declaration():
+    workflow, candidates, reviews = service(
+        scope=RequirementScopeCandidate("candidate-1")
+    )
+
+    with pytest.raises(ValueError, match="incomplete"):
+        workflow.review(decision())
+
+    assert candidates.item.status is RequirementCandidateStatus.EXTRACTED
+    assert reviews.items == []
+
+
+def test_rejection_cannot_claim_scope_review_without_a_scope_proposal():
+    workflow, candidates, reviews = service()
+
+    with pytest.raises(ValueError, match="must exist when scope is marked reviewed"):
+        workflow.review(
+            decision(RequirementCandidateStatus.REJECTED, scope_reviewed=True)
+        )
+
+    assert candidates.item.status is RequirementCandidateStatus.EXTRACTED
+    assert reviews.items == []

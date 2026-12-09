@@ -7,8 +7,12 @@ from uuid import uuid4
 from packages.application.source.acquisition_repositories import (
     AcquisitionEventRepository,
 )
+from packages.application.source.authority_endpoint_repositories import (
+    AuthorityEndpointRepository,
+)
 from packages.application.source.constants import DEFAULT_MAX_SOURCE_RESPONSE_BYTES
-from packages.domain.source.authority_endpoint import EndpointVerificationStatus\nfrom packages.domain.source.acquisition import (
+from packages.domain.source.authority_endpoint import EndpointVerificationStatus
+from packages.domain.source.acquisition import (
     AcquisitionEvent,
     AcquisitionEventStatus,
 )
@@ -42,12 +46,14 @@ class RegisteredSourceAcquisitionService:
     def __init__(
         self,
         sources,
+        endpoints: AuthorityEndpointRepository,
         events: AcquisitionEventRepository,
         max_response_bytes: int = DEFAULT_MAX_SOURCE_RESPONSE_BYTES,
     ) -> None:
         if max_response_bytes <= 0:
             raise ValueError("Maximum source response size must be positive")
         self.sources = sources
+        self.endpoints = endpoints
         self.events = events
         self.max_response_bytes = max_response_bytes
 
@@ -64,6 +70,13 @@ class RegisteredSourceAcquisitionService:
             raise ValueError("Source is not linked to an authority endpoint")
         if not source.official_url:
             raise ValueError("Registered source has no acquisition URL")
+        endpoint = self.endpoints.get(source.endpoint_id)
+        if endpoint is None or not endpoint.active:
+            raise ValueError("Registered source authority endpoint does not exist or is inactive")
+        if endpoint.verification_status is not EndpointVerificationStatus.VERIFIED:
+            raise ValueError("Registered source authority endpoint has not been verified")
+        if endpoint.url != source.official_url:
+            raise ValueError("Registered source URL does not match its authority endpoint")
         response, event_id = TrackedSourceAcquisitionService(
             self.events, self.max_response_bytes
         ).acquire(

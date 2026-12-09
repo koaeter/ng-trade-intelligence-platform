@@ -64,7 +64,9 @@ class ReviewRequirementCandidate:
         if decision.scope_reviewed and decision.decision is RequirementCandidateStatus.REJECTED:
             scope = self.scopes.get(candidate.id)
             if scope is None:
-                raise ValueError("Requirement scope proposal must exist when scope is marked reviewed")
+                raise ValueError(
+                    "Requirement scope proposal must exist when scope is marked reviewed"
+                )
             reviewed_scope_is_general = scope.scope_is_general
         if decision.decision is RequirementCandidateStatus.REVIEWED:
             if not decision.scope_reviewed:
@@ -72,7 +74,15 @@ class ReviewRequirementCandidate:
             scope = self.scopes.get(candidate.id)
             if scope is None:
                 raise ValueError("Requirement scope proposal must exist before review")
-            if not scope.scope_is_general and not any((scope.product_ids, scope.hs_codes, scope.origin_country_codes, scope.destination_market_codes)):
+            has_specific_dimensions = any(
+                (
+                    scope.product_ids,
+                    scope.hs_codes,
+                    scope.origin_country_codes,
+                    scope.destination_market_codes,
+                )
+            )
+            if not scope.scope_is_general and not has_specific_dimensions:
                 raise ValueError("Requirement scope is incomplete and cannot be reviewed")
             reviewed_scope_is_general = scope.scope_is_general
 

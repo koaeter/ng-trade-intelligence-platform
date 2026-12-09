@@ -81,7 +81,7 @@ def test_attach_requirement_scope_is_idempotent():
     candidate = make_candidate()
     existing = RequirementScopeCandidate(
         candidate.id,
-        product_ids=("p1",),
+        product_ids=(),
         hs_codes=(),
         origin_country_codes=(),
         destination_market_codes=(),
@@ -94,7 +94,7 @@ def test_attach_requirement_scope_is_idempotent():
 
     result = make_service(candidate, scopes).execute(
         candidate.id,
-        product_ids=("p1",),
+        scope_is_general=True,
     )
 
     assert result == existing

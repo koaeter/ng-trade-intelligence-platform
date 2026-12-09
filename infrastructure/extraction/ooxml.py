@@ -6,7 +6,7 @@ from infrastructure.extraction.security import validate_zip_container
 from packages.application.source.document_extraction import (
     ExtractionFragment, ExtractionPolicy, ExtractionResult,
 )
-from packages.domain.source.artifacts import ArtifactKind
+from packages.domain.source.artifacts import ArtifactKind, SourceArtifact
 
 _W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 _SS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -25,7 +25,7 @@ def _zip(data: bytes, policy: ExtractionPolicy) -> ZipFile:
 class DOCXExtractor:
     supported_kinds = frozenset({ArtifactKind.DOCX})
 
-    def extract(self, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
+    def extract(self, artifact: SourceArtifact, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
         data = content.read(policy.max_input_bytes + 1)
         if len(data) > policy.max_input_bytes:
             raise ValueError("Source artifact exceeds configured input limit")
@@ -45,7 +45,7 @@ class DOCXExtractor:
         if len(output) > policy.max_output_characters:
             raise ValueError("Extracted text exceeds configured maximum")
         return ExtractionResult(
-            "", output, "ooxml-docx-extractor", "1", False, None, tuple(paragraphs)
+            artifact.id, output, "ooxml-docx-extractor", "1", False, None, tuple(paragraphs)
         )
 
 
@@ -104,5 +104,5 @@ class XLSXExtractor:
         if len(output) > policy.max_output_characters:
             raise ValueError("Extracted text exceeds configured maximum")
         return ExtractionResult(
-            "", output, "ooxml-xlsx-extractor", "1", False, None, tuple(fragments)
+            artifact.id, output, "ooxml-xlsx-extractor", "1", False, None, tuple(fragments)
         )

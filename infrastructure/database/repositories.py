@@ -26,6 +26,7 @@ from packages.application.source.extraction_repositories import (
 from packages.application.source.repositories import DocumentRepository, ProvisionRepository, SourceRepository
 from packages.domain.catalog.models import Country, HSCode, Market, Product
 from packages.domain.evidence.models import Evidence
+from packages.domain.requirement.candidates import RequirementCandidateStatus
 from packages.domain.requirement.models import Requirement
 from packages.domain.scenario.models import ApplicabilityEvaluation, EvaluationResult, ExportScenario
 from packages.domain.source.artifacts import ArtifactKind, ArtifactProcessingState, ExtractedText, SourceArtifact
@@ -1195,7 +1196,9 @@ class SqlAlchemyRequirementCandidateRepository:
             for row in rows
         ]
 
-    def set_status(self, candidate_id: str, status) -> None:
+    def set_status(
+        self, candidate_id: str, status: RequirementCandidateStatus
+    ) -> None:
         row = self._session.get(RequirementCandidateModel, candidate_id)
         if row is None:
             raise ValueError("Requirement candidate does not exist")

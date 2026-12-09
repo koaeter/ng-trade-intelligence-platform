@@ -71,7 +71,9 @@ class ReviewRequirementCandidate:
             reviewed_scope_is_general = scope.scope_is_general
         if decision.decision is RequirementCandidateStatus.REVIEWED:
             if not decision.conditions_reviewed:
-                raise ValueError("Requirement conditions must be explicitly reviewed or confirmed absent")
+                raise ValueError(
+                    "Requirement conditions must be explicitly reviewed or confirmed absent"
+                )
             if not decision.scope_reviewed:
                 raise ValueError("Requirement scope must be explicitly reviewed")
             scope = self.scopes.get(candidate.id)

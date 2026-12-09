@@ -8,7 +8,6 @@ from packages.application.source.extract_provision_candidates import (
 from packages.domain.source.artifacts import ArtifactKind, ArtifactProcessingState, SourceArtifact
 from packages.domain.source.extraction import ExtractionRun, ExtractionSegment
 from packages.domain.source.models import Document, Source, SourceStatus
-from packages.domain.source.provision_candidates import ProvisionCandidate
 
 
 class Artifacts:

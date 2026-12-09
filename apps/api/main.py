@@ -1116,3 +1116,8 @@ def get_evidence(evidence_id: str, session: Session = Depends(get_session)) -> E
     evidence = SqlAlchemyEvidenceRepository(session).get(evidence_id)
     if evidence is None: raise HTTPException(status_code=404, detail="Evidence not found")
     return EvidenceResponse(id=evidence.id, evidence_type=evidence.evidence_type, source_id=evidence.source_id, locator=evidence.locator, excerpt=evidence.excerpt, verified=evidence.verified, document_id=evidence.document_id, provision_id=evidence.provision_id)
+
+
+from apps.api.requirement_candidates import router as requirement_candidates_router
+
+app.include_router(requirement_candidates_router)

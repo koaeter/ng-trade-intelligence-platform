@@ -22,3 +22,7 @@ Make the malware-scanning prerequisite for immutable source-artifact storage exp
 This adds the scanner adapter and configuration factory; it does not deploy a ClamAV daemon or claim that a scanner is reachable. Runtime wiring must construct `ArtifactAcquisitionService` with `ContentValidationService(configured_malware_scanner())`. No source is acquired, verified, extracted, reviewed, or promoted by this pass.
 
 The six legacy mutation endpoints remain disabled pending verified Keycloak authentication and authorization.
+
+## Validation result
+
+CI run [48302439798](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48302439798) passed on PostgreSQL 17 with Ruff and mypy checks and **455 passed, 1 skipped**. The scanner tests use a protocol-level fake daemon; they do not claim that a real ClamAV service has been deployed or reached.

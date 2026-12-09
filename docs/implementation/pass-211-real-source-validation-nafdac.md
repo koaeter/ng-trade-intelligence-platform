@@ -1,59 +1,61 @@
-# Pass 211 — Real-source validation: NAFDAC health-certificate guideline
+# Pass 211 — Real-source validation: NAFDAC food export guideline
 
-**Validation status:** Source identified and its public document content inspected; application-level acquisition and processing are not yet verified.
+**Status:** Distinct source, endpoint and document metadata registered in the controlled seed. Live binary acquisition and application extraction remain blocked/unverified; no review or promotion is claimed.
 
 ## Selected source
 
 - Authority: National Agency for Food and Drug Administration and Control (NAFDAC)
-- Registry source ID: `nafdac-food-export-health-certificate`
-- Endpoint ID: `nafdac-food-export-health-certificate`
-- Document ID: `doc-nafdac-food-health-certificate`
-- Title: Guidelines for Issuance of Health Certificate for Exportation of Processed & Semi-Processed Food Commodities
-- Document reference: `PID-GDL-013-00`
-- Official URL: https://www.nafdac.gov.ng/wp-content/uploads/Files/Resources/Guidelines/PORTINSPECTION_GUIDELINES/Guidelines-for-the-Issuance-of-Health-Certificate-for-Exportation-of-Processed-and-Semi-Processed-Food-Commodities.pdf
-- Stated effective date: 1 June 2018
-- Stated review date: 31 May 2023
-- Length: four pages
+- Title: *Guidelines for Export of Food Commodities (Processed or Semi-Processed Foods)*
+- Official PDF: https://nafdac.gov.ng/wp-content/uploads/Files/Resources/Guidelines/FOOD/Guidelines-For-Export-Of-Food-Commodities-Processed-Or-Semi-Processed-Foods_Export-Permit.pdf
+- Source ID: `nafdac-food-export-permit-guideline`
+- Authority endpoint ID: `nafdac-food-export-permit-guideline`
+- Document ID: `doc-nafdac-food-export-permit-guideline`
+- Version/publication/effective dates: not stated in the available copy; deliberately not inferred.
+- Current regulatory status: unresolved. NAFDAC's current application-forms/guidelines index lists a related health-certificate guideline as Published, but does not establish that this separately titled uploaded guideline is current. The two documents are registered separately.
 
-## What the published document contains
+## Source identity correction
 
-The official document states, among other things:
+The earlier Pass 211 record incorrectly selected the separate NAFDAC *Guidelines for the Issuance of Health Certificate for Exportation of Processed and Semi-Processed Food Commodities* (PID-GDL-013-00). That document remains a separate registry item. This pass adds the user's uploaded *Guidelines for Export of Food Commodities* as a new source/document/endpoint rather than overwriting the prior records.
 
-1. Processed and semi-processed food commodities should not be exported without obtaining an Export/Health Certificate from NAFDAC.
-2. The application should identify the manufacturer/warehouse, products, quantities, pack sizes, batch numbers, manufacturing and expiry dates, destination country, and consignee.
-3. Supporting documents include NEPC registration evidence, NXP forms for commercial export, a proforma invoice, packing list, product samples, certificate of analysis, and phytosanitary certificate.
-4. The process includes application review, warehouse inspection, sampling and laboratory analysis, followed by issuance of a Health Certificate when the required checks are satisfactory.
-5. The stated processing timeline is 21 working days, subject to satisfactory review, inspection and laboratory analysis.
-6. The document also says issuance of export approval does not guarantee admission into the destination country.
+The new records are seeded as:
+- Source status: `DISCOVERED`
+- Endpoint verification: `UNVERIFIED`
+- Document version label: `UNSPECIFIED`
 
-These are extraction targets, not platform-approved legal conclusions. Each item must be checked against its exact page/section locator and the current legal status of the document.
+This is intentional. A seed registration is not endpoint verification, acquisition, or a legal-status determination.
 
-## Registry and acquisition state
+## Public-source inspection
 
-The source, endpoint and document metadata are already present in the Nigerian registry seed. The seed deliberately leaves the endpoint UNVERIFIED and the source DISCOVERED.
+The official NAFDAC PDF is publicly indexed and its parsed contents are available from the official URL. The visible document includes:
+1. Application for a Health or Export Certificate, with submission three weeks before intended export.
+2. Exporter/manufacturer/warehouse details, product quantity/net weight, batch, expiry and manufacturing dates, pack size, consignee name and address.
+3. Supporting documents including Export Promotion Council registration, NXP form, proforma invoice, phytosanitary certificate, export order, importing-country quality specifications, agrochemical information and packing list.
+4. Agency inspection and sampling for laboratory analysis.
+5. Establishment inspection parameters including premises, personnel, equipment/facilities, raw materials, quality systems, water supply and documentation.
+6. Health Certificate issuance conditional on satisfactory inspection and laboratory results.
 
-A live PDF binary download was attempted from the official URL in this validation session but did not succeed. The official web document could be inspected as parsed PDF content, but that is not equivalent to the platform's own source acquisition: no original binary artifact, acquisition event, checksum, or object-storage record was produced by the application.
+These are source-derived extraction targets only. They are not yet application-generated candidates, approved provisions, or authoritative requirements.
 
-Accordingly, this validation does **not** claim that the application has acquired or extracted the real source.
+## Application work completed
 
-## Required execution sequence
+- Added a distinct authority endpoint for the exact official PDF URL.
+- Added a distinct source record linked to that endpoint.
+- Added a distinct document record linked to that source.
+- Added a regression test ensuring the new records remain distinct from the PID-GDL-013-00 health-certificate guideline and remain unverified/discovered.
+- Existing six public mutation endpoints remain disabled pending verified Keycloak authentication and authorization.
 
-1. Confirm the exact registered URL and authority endpoint; verify it with the platform's bounded HTTPS fetcher. Do not treat web search visibility as endpoint verification.
-2. Acquire the original PDF through `RegisteredSourceAcquisitionService` and `IngestRegisteredDocument`; preserve the acquisition event, response hash, artifact hash, MIME type and storage key.
-3. Run the registered PDF extraction path. Confirm page count, text, extractor version, extraction run, segment locators and artifact processing state.
-4. Generate provision candidates from persisted extraction segments. Inspect candidate text and page locators against the original PDF.
-5. A qualified human reviewer must decide which candidates represent provisions and assign controlled provision types. Do not auto-accept candidates or use an invented reviewer identity.
-6. Create requirement candidates from accepted provisions. Review product/HS-code/country/market scope, explicit general applicability, dates and structured conditions.
-7. Promote only after the required human reviews, evidence linkage and immutable revision/rule-set governance checks. Do not publish the document as current law solely because it was downloaded successfully.
-8. Read the final requirement, its evidence and full provenance chain. Record extraction misses, manual corrections, unresolved legal interpretation and any source-version uncertainty.
+## Execution results and limitations
 
-## Stop conditions
+A direct binary download attempt from the official PDF URL failed in this execution environment. The parsed public PDF text could be inspected, but it is not a substitute for the original binary artifact. Consequently, this pass does not claim:
+- successful endpoint verification by the platform fetcher;
+- a persisted acquisition event, response checksum or immutable source artifact;
+- an application extraction run or persisted page-level extraction segments;
+- generated provision candidates;
+- human review/acceptance;
+- requirement promotion or publication.
 
-- If the endpoint redirects, returns an error, exceeds size limits, or does not return the exact registered URL, acquisition must fail.
-- If extraction is empty, materially incomplete, or has no usable page locators, do not create authoritative provisions.
-- If the source's current status or amendment history cannot be established, retain a review warning and do not present its requirements as confirmed current law.
-- Do not bypass the six disabled legacy mutation endpoints or the Keycloak gate to perform this validation.
+The current registry seed is metadata-only. The next technical step is to run the existing `RegisteredSourceAcquisitionService` and `IngestRegisteredDocument` against the newly seeded records in a controlled PostgreSQL/object-storage integration environment, then invoke the PDF extraction and candidate-generation services. The environment must be able to fetch the exact URL and persist the artifact. Do not bypass the endpoint verification gate or use the user's uploaded copy to fabricate a successful remote acquisition event.
 
-## Current conclusion
+## Human review boundary
 
-The document is a strong candidate for the first real-source exercise and its official text provides concrete expected extraction targets. However, the full verify → acquire → extract → review → promote sequence remains pending because the original PDF has not yet been acquired through the application's own pipeline. The next execution must begin with a successful exact-URL endpoint verification and original-binary acquisition, not with manually copied web text.
+The document contains procedural statements with possible legal and operational implications. A reviewer must verify the exact page/section text, the scope of each obligation, current status, and any later replacement or amendment before accepting provisions or promoting requirements. No reviewer identity or approval is fabricated by this pass.

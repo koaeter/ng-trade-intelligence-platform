@@ -15,6 +15,7 @@ class RequirementCandidateReviewRepository(Protocol):
         scope_reviewed: bool,
         reviewed_at: datetime,
         decision: RequirementCandidateStatus,
+        scope_is_general: bool | None,
     ) -> None: ...
 
     def list_for_candidate(

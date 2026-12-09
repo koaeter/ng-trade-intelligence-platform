@@ -108,15 +108,16 @@ def fixture(artifact_state=ArtifactProcessingState.EXTRACTED, source_status=Sour
 def workflow(state=ArtifactProcessingState.EXTRACTED, source_status=SourceStatus.EXTRACTED):
     artifact, document, source, old_run, latest_run, segments = fixture(state, source_status)
     candidates = Candidates()
+    source_repository = Sources(source)
     service = ExtractProvisionCandidates(
         Artifacts(artifact),
         Documents(document),
-        Sources(source),
+        source_repository,
         Runs([old_run, latest_run]),
         Segments(segments),
         candidates,
     )
-    return service, candidates, source
+    return service, candidates, source_repository
 
 
 def test_provision_candidates_are_persisted_from_latest_extraction_run():

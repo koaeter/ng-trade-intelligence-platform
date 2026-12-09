@@ -1,5 +1,6 @@
 """Read-only requirement-candidate catalogue query routes."""
 
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 from infrastructure.database.repositories import (
     SqlAlchemyProvisionRepository,
     SqlAlchemyRequirementCandidateRepository,
+    SqlAlchemyRequirementScopeCandidateRepository,
 )
 from infrastructure.database.session import get_session
 
@@ -49,3 +51,39 @@ def list_requirement_candidates(
         )
         for candidate in candidates
     ]
+
+
+class RequirementScopeCandidateResponse(BaseModel):
+    candidate_id: str
+    product_ids: list[str]
+    hs_codes: list[tuple[str, str]]
+    origin_country_codes: list[str]
+    destination_market_codes: list[str]
+    effective_from: date | None
+    effective_to: date | None
+    conditions: list[str]
+
+
+@router.get(
+    "/{candidate_id}/scope",
+    response_model=RequirementScopeCandidateResponse,
+)
+def get_requirement_candidate_scope(
+    candidate_id: str,
+    session: Annotated[Session, Depends(get_session)],
+) -> RequirementScopeCandidateResponse:
+    if SqlAlchemyRequirementCandidateRepository(session).get(candidate_id) is None:
+        raise HTTPException(status_code=404, detail="Requirement candidate not found")
+    scope = SqlAlchemyRequirementScopeCandidateRepository(session).get(candidate_id)
+    if scope is None:
+        raise HTTPException(status_code=404, detail="Requirement candidate scope not found")
+    return RequirementScopeCandidateResponse(
+        candidate_id=scope.candidate_id,
+        product_ids=list(scope.product_ids),
+        hs_codes=list(scope.hs_codes),
+        origin_country_codes=list(scope.origin_country_codes),
+        destination_market_codes=list(scope.destination_market_codes),
+        effective_from=scope.effective_from,
+        effective_to=scope.effective_to,
+        conditions=list(scope.conditions),
+    )

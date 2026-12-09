@@ -1172,13 +1172,21 @@ class SqlAlchemyRequirementCandidateRepository:
             row.text, RequirementCandidateStatus(row.status),
         )
 
-    def list_for_provision(self, provision_id: str):
+    def list_for_provision(
+        self, provision_id: str, limit: int | None = None, offset: int = 0
+    ):
         from packages.domain.requirement.candidates import RequirementCandidate, RequirementCandidateStatus
-        rows = self._session.scalars(
+
+        query = (
             select(RequirementCandidateModel)
             .where(RequirementCandidateModel.provision_id == provision_id)
             .order_by(RequirementCandidateModel.id)
-        ).all()
+        )
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             RequirementCandidate(
                 row.id, row.provision_id, row.document_id, row.proposed_name,

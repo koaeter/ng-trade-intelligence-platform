@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-
 from packages.domain.source.extraction import ExtractionSegment
 from packages.domain.source.provision_candidates import ProvisionCandidate
 

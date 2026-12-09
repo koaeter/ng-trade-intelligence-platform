@@ -334,6 +334,7 @@ class RequirementCandidateReviewModel(Base):
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     decision: Mapped[str | None] = mapped_column(String(32))
     scope_is_general: Mapped[bool | None] = mapped_column(Boolean)
+    conditions_reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
  
 class RequirementConditionCandidateModel(Base):

@@ -32,6 +32,7 @@ This repository has progressed beyond the initial architecture stage:
 - Keycloak realm/client configuration and token-verification components are present.
 - Security audit events have a durable PostgreSQL store and production identity guard.
 - A controlled, fictional cocoa-export fixture is available for development setup.
+- Pass 191 introduces a provider-independent AI document-analysis service and configurable OpenAI-compatible adapter. It validates structured summaries and proposed obligations, requires exact quotations linked to extracted source fragments, and labels all results as unreviewed and non-authoritative. Live inference remains opt-in and requires deployment credentials; the tests use a fake provider and do not require a model account.
 - Read-only, database-paginated catalogues are available for sources, documents, provisions, evidence, and requirements.
 - Provenance can be traversed from source to documents, document to provisions, and provision to evidence.
 - The requirement candidate-search endpoint now reads only from the active rule-set's immutable requirement-revision memberships, using the same revision snapshot as canonical evaluation. It returns the rule-set ID/version and requirement revision ID with each candidate; explicit scope mismatches and out-of-date revisions are excluded, while incomplete scope remains visible for review. It does not make a compliance determination.
@@ -42,6 +43,8 @@ This repository has progressed beyond the initial architecture stage:
 - The latest verified suite reports 357 passed tests, 1 expected opt-in live-Keycloak test skipped, and 31 warnings. Pass 186 covers exclusive requirement end dates and missing or mismatched referenced evidence. Pass 187 validates human-review decisions before recording them. Pass 188 adds database constraints and append-only PostgreSQL protection for provision review history. Pass 189 requires successful HTTP responses and exact registered retrieval URLs, and tightens HTTPS host/port/IP checks. Pass 190 enforces response-size limits across standard and custom fetchers. Ruff and mypy checks cover the actively maintained security, API, evaluation, review, and acquisition boundaries.
 
 **Security limitation:** the six legacy data-mutation API endpoints remain deliberately disabled with HTTP 503 until live Keycloak authentication and per-operation authorization have been verified. Read-only API exploration and health checks are available; the CI demonstration is not a production-ready compliance workflow or legal determination service.
+
+The first AI service is an application-layer capability, not yet exposed as a public API workflow or persisted in the database. The next implementation step is a controlled read-only query path over existing extracted text. No AI-generated output can create or activate regulatory rules.
 
 The web application is not implemented yet. The current testable milestone is the backend API and database-backed domain services. The canonical evaluation path has a CI-only PostgreSQL demonstration, but no public scenario-creation or evaluation endpoint is enabled.
 

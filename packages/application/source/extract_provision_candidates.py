@@ -73,6 +73,12 @@ class ExtractProvisionCandidates:
         ):
             raise ValueError("Extraction segments do not match the selected artifact run")
 
+        source = self.sources.get(document.source_id)
+        if source is None:
+            raise ValueError("Document source does not exist")
+        if source.status not in {SourceStatus.EXTRACTED, SourceStatus.CANDIDATE}:
+            raise ValueError("Source is not ready for provision candidate extraction")
+
         proposed = self.extractor.extract(document.id, segments)
         persisted: list[ProvisionCandidate] = []
         for candidate in proposed:
@@ -85,9 +91,7 @@ class ExtractProvisionCandidates:
             self.candidates.add(candidate)
             persisted.append(candidate)
 
-        if persisted:
-            source = self.sources.get(document.source_id)
-            if source is not None and source.status is SourceStatus.EXTRACTED:
+        if persisted and source.status is SourceStatus.EXTRACTED:
                 self.sources.update(
                     SourceLifecycleService().transition(source, SourceStatus.CANDIDATE)
                 )

@@ -22,3 +22,7 @@ No public mutation route was added, and the six legacy mutation endpoints remain
 ## Validation
 
 CI verifies the full PostgreSQL migration chain, repeatable seeds, canonical evaluation, read-only API smoke tests, lint, type checking, and the complete test suite.
+
+## Validation result
+
+CI run [48301481385](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48301481385) passed on PostgreSQL 17. It verified the full migration chain through revision 0045, repeatable seed counts (11 sources, 11 documents, 16 endpoints), canonical revision-aware evaluation, read-only API smoke tests, Ruff, mypy, and the complete test suite: **447 passed, 1 skipped**.

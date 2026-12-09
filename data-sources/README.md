@@ -35,4 +35,11 @@ Each source should eventually have documented:
 
 ## First real-source validation target
 
-The first candidate is the NAFDAC guideline `PID-GDL-013-00`, “Guidelines for Issuance of Health Certificate for Exportation of Processed & Semi-Processed Food Commodities”. It is already represented by source ID `nafdac-food-export-health-certificate` and document ID `doc-nafdac-food-health-certificate`. Its stated effective date is 1 June 2018 and review date is 31 May 2023. The official PDF was inspected for expected extraction targets, but its original binary was not acquired through the application in this validation session. Therefore no application acquisition, extraction, review or publication is claimed yet. See [Pass 211 validation record](../docs/implementation/pass-211-real-source-validation-nafdac.md).
+The first real-source exercise uses the user's uploaded NAFDAC guideline, **“Guidelines for Export of Food Commodities (Processed or Semi-Processed Foods)”**:
+
+- Official PDF: https://nafdac.gov.ng/wp-content/uploads/Files/Resources/Guidelines/FOOD/Guidelines-For-Export-Of-Food-Commodities-Processed-Or-Semi-Processed-Foods_Export-Permit.pdf
+- Source ID: `nafdac-food-export-permit-guideline`
+- Endpoint ID: `nafdac-food-export-permit-guideline`
+- Document ID: `doc-nafdac-food-export-permit-guideline`
+
+It is registered separately from the NAFDAC health-certificate guideline PID-GDL-013-00. The new source remains DISCOVERED and its endpoint UNVERIFIED. The available copy does not state a reliable publication/effective date, and current legal status is unresolved. The official PDF's parsed text has been inspected for extraction targets, but direct binary acquisition failed in the validation environment. No application acquisition, extraction, human review, or promotion is claimed yet. See [Pass 211 validation record](../docs/implementation/pass-211-real-source-validation-nafdac.md).

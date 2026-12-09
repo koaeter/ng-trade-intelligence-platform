@@ -80,6 +80,7 @@ class ProvisionReviewService:
             locator=candidate.locator,
             text=candidate.text,
             provision_type=provision_type,
+            candidate_id=candidate.id,
         )
         self.provisions.add(provision)
         self.candidates.set_status(candidate.id, ProvisionCandidateStatus.ACCEPTED)

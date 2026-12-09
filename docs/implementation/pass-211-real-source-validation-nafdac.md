@@ -59,3 +59,8 @@ The current registry seed is metadata-only. The next technical step is to run th
 ## Human review boundary
 
 The document contains procedural statements with possible legal and operational implications. A reviewer must verify the exact page/section text, the scope of each obligation, current status, and any later replacement or amendment before accepting provisions or promoting requirements. No reviewer identity or approval is fabricated by this pass.
+
+
+## Automated validation
+
+The corrected source-registry seed and regression test passed CI run [48299916137](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48299916137). The run verified the complete PostgreSQL migration chain through revision 0044, repeatable seed counts (including the additional NAFDAC source, endpoint and document), canonical revision-aware evaluation, read-only API smoke tests, Ruff, mypy, and the test suite (444 passed, 1 skipped). This confirms registry integration and seed repeatability only; it does not change the real-source acquisition limitations above.

@@ -736,6 +736,17 @@ class SqlAlchemySourceArtifactRepository(SourceArtifactRepository):
             row.acquisition_event_id, row.document_version_id,
         )
 
+    def set_processing_state(
+        self,
+        artifact_id: str,
+        state: ArtifactProcessingState,
+    ) -> None:
+        row = self._session.get(SourceArtifactModel, artifact_id)
+        if row is None:
+            raise ValueError("Source artifact does not exist")
+        row.processing_state = state.value
+        self._session.flush()
+
     def list_for_document_version(self, document_version_id: str, limit: int | None = None) -> list[SourceArtifact]:
         rows = self._session.scalars(
             select(SourceArtifactModel).where(

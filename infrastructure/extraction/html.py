@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from packages.application.source.document_extraction import (
     ExtractionFragment, ExtractionPolicy, ExtractionResult,
 )
-from packages.domain.source.artifacts import ArtifactKind
+from packages.domain.source.artifacts import ArtifactKind, SourceArtifact
 
 
 class _SafeHTMLParser(HTMLParser):
@@ -42,7 +42,7 @@ class _SafeHTMLParser(HTMLParser):
 class HTMLExtractor:
     supported_kinds = frozenset({ArtifactKind.HTML})
 
-    def extract(self, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
+    def extract(self, artifact: SourceArtifact, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
         data = content.read(policy.max_input_bytes + 1)
         if len(data) > policy.max_input_bytes:
             raise ValueError("Source artifact exceeds configured input limit")
@@ -57,4 +57,4 @@ class HTMLExtractor:
         text = "\n".join(fragment.text for fragment in parser.fragments)
         if len(text) > policy.max_output_characters:
             raise ValueError("Extracted text exceeds configured maximum")
-        return ExtractionResult("", text, "safe-html-extractor", "1", False, None, tuple(parser.fragments))
+        return ExtractionResult(artifact.id, text, "safe-html-extractor", "1", False, None, tuple(parser.fragments))

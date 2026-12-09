@@ -38,6 +38,7 @@ This repository has progressed beyond the initial architecture stage:
 - Pass 200 adds a paginated read-only provision-candidate catalogue at `GET /api/v1/provision-candidates?document_id=...`. It exposes candidate text, classification state, and document/artifact/extraction-segment provenance without enabling candidate review mutations.
 - Pass 201 adds paginated read-only review history at `GET /api/v1/provision-candidates/{candidate_id}/reviews`. It exposes the reviewer reference, decision, reason, and timestamp for an existing candidate, while leaving all review actions in the governed application service and keeping mutation routes disabled.
 - Pass 202 adds an application workflow that creates a persisted requirement candidate from an existing accepted Provision. Creation is idempotent, preserves any existing candidate review state, rejects conflicting provenance/content, and does not infer scope or create an authoritative Requirement.
+- Pass 203 adds a paginated read-only requirement-candidate catalogue at `GET /api/v1/requirement-candidates?provision_id=...`, allowing clients to inspect the candidate linked to an accepted Provision without exposing mutation operations.
 - Domain and persistence layers cover source documents, provisions, evidence, products, HS codes, requirements, export scenarios, and regulatory rule-set lifecycle.
 - Alembic migrations manage the relational schema.
 - Keycloak realm/client configuration and token-verification components are present.

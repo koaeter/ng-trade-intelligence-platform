@@ -180,6 +180,7 @@ jobs:
           migrations/versions/0042_provision_candidate_provenance.py
           migrations/versions/0043_requirement_candidate_review_integrity.py
           migrations/versions/0044_explicit_requirement_scope_classification.py
+          migrations/versions/0045_requirement_candidate_condition_review.py
           infrastructure/database/security_audit_repositories.py
           infrastructure/database/security_audit_writer.py
           packages/application/requirement/rule_set_authoring.py
@@ -259,6 +260,7 @@ jobs:
           tests/integration/test_provision_candidate_provenance_migration.py
           tests/integration/test_requirement_candidate_review_integrity_migration.py
           tests/integration/test_explicit_requirement_scope_migration.py
+          tests/integration/test_requirement_candidate_condition_review_migration.py
       - name: Type check security and lifecycle boundary
         run: >-
           mypy --follow-imports=silent

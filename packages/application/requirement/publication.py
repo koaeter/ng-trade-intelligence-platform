@@ -90,9 +90,10 @@ class RequirementPublicationService:
             or latest_review.decision is not RequirementCandidateStatus.REVIEWED
             or not latest_review.scope_reviewed
             or latest_review.scope_is_general != scope.scope_is_general
+            or not latest_review.conditions_reviewed
         ):
             raise ValueError(
-                "The latest candidate review must confirm the current scope classification"
+                "The latest candidate review must confirm the current scope classification and condition review"
             )
 
         specific_dimensions = any(

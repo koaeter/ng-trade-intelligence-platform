@@ -53,7 +53,9 @@ def draft():
                 "citations": [
                     {
                         "fragment_id": "fragment-1",
-                        "quoted_text": "An exporter must obtain a certificate of origin before export.",
+                        "quoted_text": (
+                            "An exporter must obtain a certificate of origin before export."
+                        ),
                     }
                 ],
             }

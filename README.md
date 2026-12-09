@@ -27,6 +27,7 @@ Authoritative source documents and structured data must remain separately stored
 This repository has progressed beyond the initial architecture stage:
 
 - A FastAPI backend is implemented, with health and API documentation endpoints.
+- Pass 192 aligns the PDF, HTML, DOCX, XLSX, and text/CSV extraction adapters with the shared artifact-aware extraction contract. A default extractor registry is available, and service-level coverage verifies that extracted output retains the originating artifact ID. This is text extraction, not OCR; scanned-document OCR remains a separate capability to integrate and validate.
 - Domain and persistence layers cover source documents, provisions, evidence, products, HS codes, requirements, export scenarios, and regulatory rule-set lifecycle.
 - Alembic migrations manage the relational schema.
 - Keycloak realm/client configuration and token-verification components are present.

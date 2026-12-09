@@ -16,11 +16,15 @@ class RequirementScopeCandidateService:
         conditions: tuple[str, ...] = (),
         scope_is_general: bool = False,
     ) -> RequirementScopeCandidate:
-        has_specific_dimensions = any((product_ids, hs_codes, origin_country_codes, destination_market_codes))
+        has_specific_dimensions = any(
+            (product_ids, hs_codes, origin_country_codes, destination_market_codes)
+        )
         if scope_is_general and has_specific_dimensions:
             raise ValueError("General scope cannot include specific applicability dimensions")
         if not scope_is_general and not has_specific_dimensions:
-            raise ValueError("Scope must specify applicability dimensions or explicitly declare general applicability")
+            raise ValueError(
+                "Scope must specify applicability dimensions or explicitly declare general applicability"
+            )
         if effective_from and effective_to and effective_to <= effective_from:
             raise ValueError("Requirement scope effective_to must be after effective_from")
         return RequirementScopeCandidate(

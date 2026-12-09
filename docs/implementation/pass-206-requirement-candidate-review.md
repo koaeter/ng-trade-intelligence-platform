@@ -20,6 +20,8 @@ The service:
 
 The requirement-candidate repository now supports a typed status transition operation.
 
+The existing review-history table did not store the decision itself. Migration `0043` adds a nullable decision field (legacy rows remain `NULL` because their historical decisions cannot be reconstructed), constrains new decisions to REVIEWED or REJECTED, and makes the review table append-only in PostgreSQL with UPDATE, DELETE, and TRUNCATE protection. New review events persist the actual decision.
+
 ## Deliberate acceptance boundary
 
 The service does not accept a candidate. ACCEPTED is reserved for a separate promotion workflow that must create and persist the authoritative Requirement, resolve its structured scope against canonical product/HS-code/country/market records, and preserve source evidence. This avoids an ACCEPTED candidate state that has no corresponding Requirement.
@@ -34,7 +36,8 @@ The service does not accept a candidate. ACCEPTED is reserved for a separate pro
 
 ## Regression coverage
 
-- Successful review records reviewer reference, scope-review flag, timestamp, and candidate status.
+- Successful review records reviewer reference, scope-review flag, timestamp, and explicit decision.
+- PostgreSQL migration coverage preserves legacy unknown decisions, validates new decisions, and blocks review-history mutation or candidate deletion that would cascade into review history.
 - REVIEWED requires an existing scope proposal and explicit scope-review confirmation.
 - REJECTED can be recorded without scope.
 - ACCEPTED is rejected by this preliminary review service.
@@ -42,7 +45,7 @@ The service does not accept a candidate. ACCEPTED is reserved for a separate pro
 
 ## Verification
 
-GitHub Actions verification is pending for this pass.
+GitHub Actions verification is pending for this pass and includes the new migration through revision 0043.
 
 ## Result
 

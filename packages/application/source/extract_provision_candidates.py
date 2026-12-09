@@ -2,21 +2,20 @@
 
 from dataclasses import dataclass
 
+from packages.application.source.artifact_repositories import SourceArtifactRepository
 from packages.application.source.extraction_repositories import (
     ExtractionRunRepository,
     ExtractionSegmentRepository,
 )
+from packages.application.source.lifecycle import SourceLifecycleService
 from packages.application.source.provision_candidate_repositories import (
     ProvisionCandidateRepository,
 )
 from packages.application.source.provision_extraction import ProvisionCandidateExtractor
-from packages.application.source.artifact_repositories import SourceArtifactRepository
 from packages.application.source.repositories import (
     DocumentRepository,
     SourceRepository,
 )
-from packages.application.source.lifecycle import SourceLifecycleService
-from packages.application.source.artifact_repositories import SourceArtifactRepository
 from packages.domain.source.artifacts import ArtifactProcessingState
 from packages.domain.source.extraction import ExtractionRun
 from packages.domain.source.models import SourceStatus

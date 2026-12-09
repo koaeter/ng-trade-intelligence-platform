@@ -89,6 +89,7 @@ def test_requirement_candidate_review_records_scope_review_and_status():
         "reviewer-1",
         True,
     )
+    assert reviews.items[0][4] is RequirementCandidateStatus.REVIEWED
 
 
 def test_requirement_candidate_review_requires_existing_scope_proposal():

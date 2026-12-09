@@ -320,11 +320,18 @@ class RequirementScopeCandidateModel(Base):
  
 class RequirementCandidateReviewModel(Base):
     __tablename__ = "requirement_candidate_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "decision IS NULL OR decision IN ('REVIEWED', 'REJECTED')",
+            name="ck_requirement_candidate_review_decision",
+        ),
+    )
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     candidate_id: Mapped[str] = mapped_column(String(64), ForeignKey("requirement_candidates.id", ondelete="CASCADE"), nullable=False, index=True)
     reviewer_reference: Mapped[str] = mapped_column(String(255), nullable=False)
     scope_reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    decision: Mapped[str | None] = mapped_column(String(32))
 
  
 class RequirementConditionCandidateModel(Base):

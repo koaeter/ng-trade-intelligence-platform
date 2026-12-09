@@ -1,6 +1,11 @@
 from datetime import datetime
 from typing import Protocol
 
+from packages.domain.requirement.candidates import (
+    RequirementCandidateReview,
+    RequirementCandidateStatus,
+)
+
 
 class RequirementCandidateReviewRepository(Protocol):
     def add(
@@ -9,4 +14,9 @@ class RequirementCandidateReviewRepository(Protocol):
         reviewer_reference: str,
         scope_reviewed: bool,
         reviewed_at: datetime,
+        decision: RequirementCandidateStatus,
     ) -> None: ...
+
+    def list_for_candidate(
+        self, candidate_id: str, limit: int | None = None, offset: int = 0
+    ) -> list[RequirementCandidateReview]: ...

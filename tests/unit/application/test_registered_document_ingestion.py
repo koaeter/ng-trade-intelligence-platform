@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -88,7 +88,7 @@ def artifact():
         ArtifactKind.HTML,
         "nepc-export-documents/doc-nepc-export-documents.html",
         "a" * 64,
-        datetime.now(timezone.utc),
+        datetime.now(UTC),
         "text/html",
     )
 

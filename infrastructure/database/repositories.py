@@ -1220,6 +1220,7 @@ class SqlAlchemyRequirementScopeCandidateRepository:
             effective_from=scope.effective_from,
             effective_to=scope.effective_to,
             conditions=list(scope.conditions),
+            scope_is_general=scope.scope_is_general,
         ))
         self._session.flush()
 
@@ -1237,6 +1238,7 @@ class SqlAlchemyRequirementScopeCandidateRepository:
             effective_from=row.effective_from,
             effective_to=row.effective_to,
             conditions=tuple(row.conditions),
+            scope_is_general=row.scope_is_general,
         )
 
  

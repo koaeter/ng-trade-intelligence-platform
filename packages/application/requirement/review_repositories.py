@@ -16,6 +16,7 @@ class RequirementCandidateReviewRepository(Protocol):
         reviewed_at: datetime,
         decision: RequirementCandidateStatus,
         scope_is_general: bool | None,
+        conditions_reviewed: bool,
     ) -> None: ...
 
     def get_latest_for_candidate(

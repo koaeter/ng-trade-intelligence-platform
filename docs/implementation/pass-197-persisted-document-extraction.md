@@ -2,7 +2,7 @@
 
 **Status:** Verified in GitHub Actions  
 **Date:** 2026-12-09  
-**Workflow run:** https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48277252472
+**Workflow run:** https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48278636461
 
 ## Objective
 
@@ -20,7 +20,7 @@ For an artifact in `ACQUIRED` state, the workflow:
 4. Converts the result into an `ExtractedText` record and immutable `ExtractionRun`.
 5. Converts extraction fragments into stable `ExtractionSegment` records.
 6. Persists extracted text, the extraction run, and all segments.
-7. Advances the artifact processing state to `EXTRACTED` only after those records have been added.
+7. Advances the artifact processing state to `EXTRACTED` and the source lifecycle from `ACQUIRED` to `EXTRACTED` only after those records have been added.
 
 The source-artifact repository now exposes a narrow `set_processing_state` operation. Artifact identity, checksum, storage key, and acquisition provenance remain immutable through this operation.
 
@@ -50,8 +50,8 @@ GitHub Actions run [48277252472](https://github.com/koaeter/ng-trade-intelligenc
 - Canonical revision-aware evaluation: passed.
 - Read-only API smoke tests: passed.
 - Ruff: passed.
-- Mypy: passed with no issues in 23 source files.
-- Pytest: **386 passed, 1 skipped, 31 warnings**.
+- Mypy: passed with no issues in 25 source files.
+- Pytest: **390 passed, 1 skipped, 31 warnings**.
 
 ## Result
 

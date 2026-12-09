@@ -45,3 +45,4 @@ class Provision:
     locator: str
     text: str
     provision_type: str
+    candidate_id: str | None = None

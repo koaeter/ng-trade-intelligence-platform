@@ -61,6 +61,11 @@ class ReviewRequirementCandidate:
         if decision.decision not in self._ALLOWED_DECISIONS:
             raise ValueError("Unsupported preliminary review decision")
         reviewed_scope_is_general: bool | None = None
+        if decision.scope_reviewed and decision.decision is RequirementCandidateStatus.REJECTED:
+            scope = self.scopes.get(candidate.id)
+            if scope is None:
+                raise ValueError("Requirement scope proposal must exist when scope is marked reviewed")
+            reviewed_scope_is_general = scope.scope_is_general
         if decision.decision is RequirementCandidateStatus.REVIEWED:
             if not decision.scope_reviewed:
                 raise ValueError("Requirement scope must be explicitly reviewed")

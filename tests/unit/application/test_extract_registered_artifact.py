@@ -17,6 +17,7 @@ from packages.domain.source.artifacts import (
     SourceArtifact,
 )
 from packages.domain.source.extraction import ExtractionRun
+from packages.domain.source.models import Source, SourceStatus
 
 
 class Storage:
@@ -25,6 +26,19 @@ class Storage:
 
     def get(self, key):
         return BytesIO(self.content)
+
+
+class Sources:
+    def __init__(self):
+        self.value = Source("source-1", "Source", "Authority", "OFFICIAL", status=SourceStatus.ACQUIRED)
+        self.updated = None
+
+    def get(self, source_id):
+        return self.value if self.value.id == source_id else None
+
+    def update(self, source):
+        self.value = source
+        self.updated = source
 
 
 class Artifacts:
@@ -95,18 +109,20 @@ def service(artifact_value=None, extracted=None, run=None):
         Storage(b"First requirement.\nSecond requirement."),
         [TextExtractor()],
     )
+    sources = Sources()
     workflow = ExtractRegisteredArtifact(
         artifacts,
+        sources,
         extracted_texts,
         runs,
         segments,
         extraction,
     )
-    return workflow, artifacts, extracted_texts, runs, segments
+    return workflow, artifacts, extracted_texts, runs, segments, sources
 
 
 def test_initial_extraction_persists_text_run_segments_and_artifact_state():
-    workflow, artifacts, texts, runs, segments = service()
+    workflow, artifacts, texts, runs, segments, sources = service()
 
     result = workflow.execute("artifact-1")
 
@@ -120,6 +136,7 @@ def test_initial_extraction_persists_text_run_segments_and_artifact_state():
     assert texts.items == [result.extracted_text]
     assert runs.items == [result.extraction_run]
     assert artifacts.updated_state is ArtifactProcessingState.EXTRACTED
+    assert sources.updated.status is SourceStatus.EXTRACTED
 
 
 def test_initial_extraction_rejects_missing_or_already_processed_artifacts():

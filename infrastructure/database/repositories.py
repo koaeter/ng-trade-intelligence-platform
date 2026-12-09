@@ -1263,6 +1263,7 @@ class SqlAlchemyRequirementCandidateReviewRepository:
             scope_reviewed=scope_reviewed,
             reviewed_at=reviewed_at,
             decision=decision.value,
+            scope_is_general=scope_is_general,
         ))
         self._session.flush()
 

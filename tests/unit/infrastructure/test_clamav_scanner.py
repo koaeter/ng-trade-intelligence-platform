@@ -46,7 +46,7 @@ def test_clamav_scanner_streams_content_and_accepts_clean_response(monkeypatch):
     assert result.status is ScanStatus.CLEAN
     assert fake.sent[0] == b"zINSTREAM\\0"
     assert b"%PDF" in fake.sent
-    assert fake.sent[-1] == b"\\x00\\x00\\x00\\x00"
+    assert fake.sent[-1] == bytes(4)
 
 
 def test_clamav_scanner_rejects_infected_content(monkeypatch):

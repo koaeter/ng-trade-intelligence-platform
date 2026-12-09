@@ -42,7 +42,14 @@ Tests cover specific scopes, explicit general scopes, conflicting classification
 
 ## Verification
 
-GitHub Actions verification is pending for this pass.
+GitHub Actions run [48289862098](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48289862098) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain through revision 0044: passed.
+- Existing Nigerian source registry and development seed checks: passed.
+- Canonical revision-aware evaluation and read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **427 passed, 1 skipped, 31 warnings**.
 
 ## Result
 

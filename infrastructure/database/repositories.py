@@ -596,7 +596,16 @@ class SqlAlchemyDocumentVersionRepository:
 class SqlAlchemyProvisionRepository(ProvisionRepository):
     def __init__(self, session: Session) -> None: self._session = session
     def add(self, provision: Provision) -> None:
-        self._session.add(ProvisionModel(id=provision.id, document_id=provision.document_id, locator=provision.locator, text=provision.text, provision_type=provision.provision_type, candidate_id=provision.candidate_id))
+        self._session.add(
+            ProvisionModel(
+                id=provision.id,
+                document_id=provision.document_id,
+                locator=provision.locator,
+                text=provision.text,
+                provision_type=provision.provision_type,
+                candidate_id=provision.candidate_id,
+            )
+        )
         self._session.flush()
     def get(self, provision_id: str) -> Provision | None:
         row = self._session.get(ProvisionModel, provision_id)
@@ -648,6 +657,7 @@ class SqlAlchemyProvisionRepository(ProvisionRepository):
                 row.locator,
                 row.text,
                 row.provision_type,
+                row.candidate_id,
             )
             for row in rows
         ]

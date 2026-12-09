@@ -216,3 +216,63 @@ def test_list_requirement_candidate_reviews_returns_404_for_unknown_candidate(mo
         )
 
     assert error.value.status_code == 404
+
+
+def test_list_requirement_candidate_conditions_returns_structured_proposals(monkeypatch):
+    from packages.domain.requirement.conditions import (
+        RequirementConditionCandidate,
+        RequirementConditionField,
+        RequirementConditionOperator,
+    )
+
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            return object()
+
+    class Conditions:
+        def __init__(self, session):
+            pass
+
+        def list_for_candidate(self, candidate_id):
+            assert candidate_id == "candidate-1"
+            return [
+                RequirementConditionCandidate(
+                    candidate_id,
+                    RequirementConditionField.CERTIFICATE_AVAILABLE,
+                    RequirementConditionOperator.EQUALS,
+                    "true",
+                )
+            ]
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyRequirementConditionCandidateRepository", Conditions)
+
+    response = api.list_requirement_candidate_conditions("candidate-1", object())
+
+    assert response[0].field == "CERTIFICATE_AVAILABLE"
+    assert response[0].operator == "EQUALS"
+    assert response[0].value == "true"
+
+
+def test_list_requirement_candidate_conditions_returns_404_for_unknown_candidate(monkeypatch):
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            return None
+
+    class Conditions:
+        def __init__(self, session):
+            raise AssertionError("Condition repository should not be queried")
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyRequirementConditionCandidateRepository", Conditions)
+
+    with pytest.raises(HTTPException) as error:
+        api.list_requirement_candidate_conditions("missing-candidate", object())
+
+    assert error.value.status_code == 404

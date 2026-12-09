@@ -18,6 +18,10 @@ class RequirementCandidateReviewRepository(Protocol):
         scope_is_general: bool | None,
     ) -> None: ...
 
+    def get_latest_for_candidate(
+        self, candidate_id: str
+    ) -> RequirementCandidateReview | None: ...
+
     def list_for_candidate(
         self, candidate_id: str, limit: int | None = None, offset: int = 0
     ) -> list[RequirementCandidateReview]: ...

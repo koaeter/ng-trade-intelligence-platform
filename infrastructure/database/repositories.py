@@ -1195,6 +1195,13 @@ class SqlAlchemyRequirementCandidateRepository:
             for row in rows
         ]
 
+    def set_status(self, candidate_id: str, status) -> None:
+        row = self._session.get(RequirementCandidateModel, candidate_id)
+        if row is None:
+            raise ValueError("Requirement candidate does not exist")
+        row.status = status.value
+        self._session.flush()
+
  
 class SqlAlchemyRequirementScopeCandidateRepository:
     def __init__(self, session: Session) -> None:

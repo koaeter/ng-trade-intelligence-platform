@@ -1118,6 +1118,34 @@ class SqlAlchemyProvisionCandidateReviewRepository:
         ))
         self._session.flush()
 
+    def list_for_candidate(self, candidate_id: str, limit: int | None = None, offset: int = 0):
+        from packages.domain.source.provision_candidates import ProvisionCandidateReview
+
+        query = (
+            select(ProvisionCandidateReviewModel)
+            .where(ProvisionCandidateReviewModel.candidate_id == candidate_id)
+            .order_by(
+                ProvisionCandidateReviewModel.reviewed_at,
+                ProvisionCandidateReviewModel.id,
+            )
+        )
+        if offset:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [
+            ProvisionCandidateReview(
+                row.id,
+                row.candidate_id,
+                row.reviewer_reference,
+                ProvisionCandidateStatus(row.decision),
+                row.reason,
+                row.reviewed_at,
+            )
+            for row in rows
+        ]
+
  
 class SqlAlchemyRequirementCandidateRepository:
     def __init__(self, session: Session) -> None:

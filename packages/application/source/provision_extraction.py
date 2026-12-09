@@ -11,10 +11,6 @@ class ProvisionCandidateExtractor:
     Classification and publication remain separate governance steps.
     """
 
-    def __init__(self, documents=None, sources=None) -> None:
-        self.documents = documents
-        self.sources = sources
-
     def extract(
         self,
         document_id: str,
@@ -28,7 +24,7 @@ class ProvisionCandidateExtractor:
             locator = segment.locator or self._fallback_locator(segment)
             candidates.append(
                 ProvisionCandidate(
-                    id=f"{document_id}:candidate:{segment.sequence}",
+                    id=f"{segment.id}:candidate",
                     document_id=document_id,
                     artifact_id=segment.artifact_id,
                     extraction_segment_id=segment.id,
@@ -36,17 +32,6 @@ class ProvisionCandidateExtractor:
                     locator=locator,
                 )
             )
-        if candidates and self.documents is not None and self.sources is not None:
-            document = self.documents.get(document_id)
-            if document is not None:
-                source = self.sources.get(document.source_id)
-                if source is not None:
-                    from packages.application.source.lifecycle import SourceLifecycleService
-                    from packages.domain.source.models import SourceStatus
-                    if source.status == SourceStatus.EXTRACTED:
-                        self.sources.update(
-                            SourceLifecycleService().transition(source, SourceStatus.CANDIDATE)
-                        )
         return candidates
 
     @staticmethod

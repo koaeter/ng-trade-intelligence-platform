@@ -156,6 +156,7 @@ def test_list_requirement_candidate_reviews_returns_decision_history(monkeypatch
         datetime(2026, 12, 9, tzinfo=UTC),
         RequirementCandidateStatus.REVIEWED,
         True,
+        True,
     )
 
     class Candidates:
@@ -190,6 +191,7 @@ def test_list_requirement_candidate_reviews_returns_decision_history(monkeypatch
     assert response[0].scope_reviewed is True
     assert response[0].reviewer_reference == "reviewer-1"
     assert response[0].scope_is_general is True
+    assert response[0].conditions_reviewed is True
 
 
 def test_list_requirement_candidate_reviews_returns_404_for_unknown_candidate(monkeypatch):

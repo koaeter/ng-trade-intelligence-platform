@@ -76,7 +76,7 @@ def service(candidate_value=None, scope=None):
 
 
 def test_requirement_candidate_review_records_scope_review_and_status():
-    scope = RequirementScopeCandidate("candidate-1")
+    scope = RequirementScopeCandidate("candidate-1", scope_is_general=True)
     workflow, candidates, reviews = service(scope=scope)
 
     result = workflow.review(decision())
@@ -90,6 +90,7 @@ def test_requirement_candidate_review_records_scope_review_and_status():
         True,
     )
     assert reviews.items[0][4] is RequirementCandidateStatus.REVIEWED
+    assert reviews.items[0][5] is True
 
 
 def test_requirement_candidate_review_requires_existing_scope_proposal():
@@ -104,7 +105,7 @@ def test_requirement_candidate_review_requires_existing_scope_proposal():
 
 def test_requirement_candidate_review_requires_scope_review_confirmation():
     workflow, candidates, reviews = service(
-        scope=RequirementScopeCandidate("candidate-1")
+        scope=RequirementScopeCandidate("candidate-1", scope_is_general=True)
     )
 
     with pytest.raises(ValueError, match="explicitly reviewed"):

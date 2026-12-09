@@ -101,6 +101,7 @@ class RequirementCandidateReviewResponse(BaseModel):
     reviewed_at: datetime
     decision: str | None
     scope_is_general: bool | None
+    conditions_reviewed: bool
 
 
 @router.get(
@@ -129,6 +130,7 @@ def list_requirement_candidate_reviews(
             reviewed_at=review.reviewed_at,
             decision=review.decision.value if review.decision is not None else None,
             scope_is_general=review.scope_is_general,
+            conditions_reviewed=review.conditions_reviewed,
         )
         for review in reviews
     ]

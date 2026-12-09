@@ -188,6 +188,8 @@ jobs:
           packages/application/source/verify_authority_endpoint.py
           packages/application/source/registered_document_ingestion.py
           packages/application/source/extract_registered_artifact.py
+          packages/application/source/provision_extraction.py
+          packages/application/source/extract_provision_candidates.py
           infrastructure/acquisition/http.py
           infrastructure/intelligence/config.py
           infrastructure/intelligence/openai_compatible.py
@@ -199,6 +201,8 @@ jobs:
           tests/unit/application/test_registered_source_acquisition.py
           tests/unit/application/test_registered_document_ingestion.py
           tests/unit/application/test_extract_registered_artifact.py
+          tests/unit/application/test_provision_extraction.py
+          tests/unit/application/test_extract_provision_candidates.py
           tests/unit/application/test_provision_review.py
           tests/unit/application/test_revision_evaluation.py
           tests/unit/domain/test_requirement.py
@@ -249,6 +253,8 @@ jobs:
           packages/application/source/verify_authority_endpoint.py
           packages/application/source/registered_document_ingestion.py
           packages/application/source/extract_registered_artifact.py
+          packages/application/source/provision_extraction.py
+          packages/application/source/extract_provision_candidates.py
           apps/api/requirements.py
           apps/api/sources.py
           apps/api/documents.py

@@ -4,6 +4,7 @@ import pytest
 
 from packages.application.source.document_extraction import ExtractionPolicy, ExtractedTextService, TextExtractor
 from packages.domain.source.artifacts import ArtifactKind, SourceArtifact
+from infrastructure.extraction.html import HTMLExtractor
 
 class Store:
     def __init__(self, data): self.data = data
@@ -22,6 +23,15 @@ def test_text_extraction_is_bounded_and_records_metadata():
     assert result.text == "hello"
     assert result.extractor == "utf8-text-extractor"
     assert result.ocr_used is False
+
+def test_html_adapter_runs_through_shared_extraction_service():
+    html = b"<html><script>ignore()</script><p>Export certificate required.</p></html>"
+    result = ExtractedTextService(Store(html), [HTMLExtractor()]).extract(
+        artifact(ArtifactKind.HTML)
+    )
+    assert result.artifact_id == "artifact-1"
+    assert "Export certificate required." in result.text
+
 
 def test_text_extraction_rejects_output_over_limit():
     service = ExtractedTextService(Store(b"12345"), [TextExtractor()], ExtractionPolicy(max_output_characters=4))

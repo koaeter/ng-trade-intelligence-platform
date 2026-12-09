@@ -65,6 +65,7 @@ def test_accepted_candidate_becomes_provision():
 
     assert provision is not None
     assert provision.document_id == "doc-1"
+    assert provision.candidate_id == "candidate-1"
     assert provision.locator == "page=4"
     assert candidates.status == ProvisionCandidateStatus.ACCEPTED
 

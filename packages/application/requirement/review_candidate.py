@@ -60,11 +60,16 @@ class ReviewRequirementCandidate:
             raise ValueError("Reviewer reference is required")
         if decision.decision not in self._ALLOWED_DECISIONS:
             raise ValueError("Unsupported preliminary review decision")
+        reviewed_scope_is_general: bool | None = None
         if decision.decision is RequirementCandidateStatus.REVIEWED:
             if not decision.scope_reviewed:
                 raise ValueError("Requirement scope must be explicitly reviewed")
-            if self.scopes.get(candidate.id) is None:
+            scope = self.scopes.get(candidate.id)
+            if scope is None:
                 raise ValueError("Requirement scope proposal must exist before review")
+            if not scope.scope_is_general and not any((scope.product_ids, scope.hs_codes, scope.origin_country_codes, scope.destination_market_codes)):
+                raise ValueError("Requirement scope is incomplete and cannot be reviewed")
+            reviewed_scope_is_general = scope.scope_is_general
 
         self.reviews.add(
             candidate.id,
@@ -72,6 +77,7 @@ class ReviewRequirementCandidate:
             decision.scope_reviewed,
             datetime.now(UTC),
             decision.decision,
+            reviewed_scope_is_general,
         )
         self.candidates.set_status(candidate.id, decision.decision)
         return RequirementCandidate(

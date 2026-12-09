@@ -45,7 +45,17 @@ The service does not accept a candidate. ACCEPTED is reserved for a separate pro
 
 ## Verification
 
-GitHub Actions verification is pending for this pass and includes the new migration through revision 0043.
+GitHub Actions run [48283828983](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48283828983) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain through revision 0043: passed.
+- Legacy review rows retained with unknown (`NULL`) decisions: passed.
+- New decision constraint and append-only UPDATE/DELETE/TRUNCATE protections: passed.
+- Nigerian source registry and development seed checks: passed.
+- Canonical revision-aware evaluation harness: passed.
+- Read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **417 passed, 1 skipped, 31 warnings**.
 
 ## Result
 

@@ -32,10 +32,17 @@ class AttachRequirementScopeToCandidate:
         effective_from: date | None = None,
         effective_to: date | None = None,
         conditions: tuple[str, ...] = (),
+        scope_is_general: bool = False,
     ) -> RequirementScopeCandidate:
         candidate = self.candidates.get(candidate_id)
         if candidate is None:
             raise ValueError("Requirement candidate does not exist")
+
+        if candidate.status not in {
+            RequirementCandidateStatus.EXTRACTED,
+            RequirementCandidateStatus.REVIEWED,
+        }:
+            raise ValueError("Terminal requirement candidates cannot receive new scope")
 
         proposed = self.scope_service.attach(
             candidate_id,
@@ -46,6 +53,7 @@ class AttachRequirementScopeToCandidate:
             effective_from=effective_from,
             effective_to=effective_to,
             conditions=conditions,
+            scope_is_general=scope_is_general,
         )
         existing = self.scopes.get(candidate_id)
         if existing is not None:
@@ -54,12 +62,6 @@ class AttachRequirementScopeToCandidate:
                     "Existing requirement scope conflicts with the proposed scope"
                 )
             return existing
-
-        if candidate.status not in {
-            RequirementCandidateStatus.EXTRACTED,
-            RequirementCandidateStatus.REVIEWED,
-        }:
-            raise ValueError("Terminal requirement candidates cannot receive new scope")
 
         self.scopes.add(proposed)
         return proposed

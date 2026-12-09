@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 
 
@@ -28,4 +29,4 @@ class ProvisionCandidateReview:
     reviewer_reference: str
     decision: ProvisionCandidateStatus
     reason: str | None
-    reviewed_at: object
+    reviewed_at: datetime

@@ -1,6 +1,6 @@
 """Read-only requirement-candidate catalogue query routes."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -95,7 +95,7 @@ class RequirementCandidateReviewResponse(BaseModel):
     candidate_id: str
     reviewer_reference: str
     scope_reviewed: bool
-    reviewed_at: date
+    reviewed_at: datetime
     decision: str | None
 
 

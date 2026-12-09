@@ -188,7 +188,8 @@ jobs:
           packages/application/requirement/attach_scope_to_candidate.py
           packages/application/requirement/scope_candidates.py
           packages/application/requirement/review_candidate.py
-          packages/application/requirement/publication.py\n          packages/application/requirement/author_candidate_conditions.py
+          packages/application/requirement/publication.py
+          packages/application/requirement/author_candidate_conditions.py
           packages/application/scenarios/deterministic_applicability.py
           packages/application/source/provision_review.py
           packages/application/source/constants.py
@@ -216,7 +217,8 @@ jobs:
           tests/unit/application/test_attach_scope_to_candidate.py
           tests/unit/application/test_requirement_scope_candidates.py
           tests/unit/application/test_review_requirement_candidate.py
-          tests/unit/application/test_requirement_publication.py\n          tests/unit/application/test_author_candidate_conditions.py
+          tests/unit/application/test_requirement_publication.py
+          tests/unit/application/test_author_candidate_conditions.py
           tests/unit/application/test_revision_evaluation.py
           tests/unit/domain/test_requirement.py
           apps/api/requirements.py
@@ -224,7 +226,8 @@ jobs:
           apps/api/documents.py
           apps/api/provisions.py
           apps/api/provision_candidates.py
-          apps/api/requirement_candidates.py\n          tests/api/test_requirement_candidates.py
+          apps/api/requirement_candidates.py
+          tests/api/test_requirement_candidates.py
           packages/domain/source/provision_candidates.py
           apps/api/evidence.py
           scripts/seed_master_data.py

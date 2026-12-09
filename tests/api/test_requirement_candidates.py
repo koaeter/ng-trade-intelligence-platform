@@ -137,3 +137,79 @@ def test_get_requirement_candidate_scope_returns_404_when_scope_missing(monkeypa
         api.get_requirement_candidate_scope("candidate-1", object())
 
     assert error.value.status_code == 404
+
+
+def test_list_requirement_candidate_reviews_returns_decision_history(monkeypatch):
+    from datetime import UTC, datetime
+
+    from packages.domain.requirement.candidates import (
+        RequirementCandidateReview,
+        RequirementCandidateStatus,
+    )
+
+    review = RequirementCandidateReview(
+        "review-1",
+        "candidate-1",
+        "reviewer-1",
+        True,
+        datetime(2026, 12, 9, tzinfo=UTC),
+        RequirementCandidateStatus.REVIEWED,
+    )
+
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            assert candidate_id == "candidate-1"
+            return object()
+
+    class Reviews:
+        def __init__(self, session):
+            pass
+
+        def list_for_candidate(self, candidate_id, limit=None, offset=0):
+            assert candidate_id == "candidate-1"
+            assert limit == 1
+            assert offset == 2
+            return [review]
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateReviewRepository", Reviews)
+
+    response = api.list_requirement_candidate_reviews(
+        candidate_id="candidate-1",
+        session=object(),
+        limit=1,
+        offset=2,
+    )
+
+    assert response[0].decision == "REVIEWED"
+    assert response[0].scope_reviewed is True
+    assert response[0].reviewer_reference == "reviewer-1"
+
+
+def test_list_requirement_candidate_reviews_returns_404_for_unknown_candidate(monkeypatch):
+    class Candidates:
+        def __init__(self, session):
+            pass
+
+        def get(self, candidate_id):
+            return None
+
+    class Reviews:
+        def __init__(self, session):
+            raise AssertionError("Review repository should not be queried")
+
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyRequirementCandidateReviewRepository", Reviews)
+
+    with pytest.raises(HTTPException) as error:
+        api.list_requirement_candidate_reviews(
+            candidate_id="missing-candidate",
+            session=object(),
+            limit=100,
+            offset=0,
+        )
+
+    assert error.value.status_code == 404

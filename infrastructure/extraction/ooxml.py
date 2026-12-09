@@ -1,4 +1,5 @@
 from io import BytesIO
+from typing import BinaryIO
 from zipfile import BadZipFile, ZipFile
 from xml.etree import ElementTree as ET
 
@@ -25,7 +26,7 @@ def _zip(data: bytes, policy: ExtractionPolicy) -> ZipFile:
 class DOCXExtractor:
     supported_kinds = frozenset({ArtifactKind.DOCX})
 
-    def extract(self, artifact: SourceArtifact, content: BytesIO, policy: ExtractionPolicy) -> ExtractionResult:
+    def extract(self, artifact: SourceArtifact, content: BinaryIO, policy: ExtractionPolicy) -> ExtractionResult:
         data = content.read(policy.max_input_bytes + 1)
         if len(data) > policy.max_input_bytes:
             raise ValueError("Source artifact exceeds configured input limit")

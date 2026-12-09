@@ -77,7 +77,11 @@ def make_candidate(status=RequirementCandidateStatus.REVIEWED):
     )
 
 
-def make_review(scope_is_general=False, decision=RequirementCandidateStatus.REVIEWED, conditions_reviewed=True):
+def make_review(
+    scope_is_general=False,
+    decision=RequirementCandidateStatus.REVIEWED,
+    conditions_reviewed=True,
+):
     return RequirementCandidateReview(
         "review-1",
         "candidate-1",

@@ -93,7 +93,8 @@ class RequirementPublicationService:
             or not latest_review.conditions_reviewed
         ):
             raise ValueError(
-                "The latest candidate review must confirm the current scope classification and condition review"
+                "The latest candidate review must confirm the current scope classification "
+                "and condition review"
             )
 
         specific_dimensions = any(

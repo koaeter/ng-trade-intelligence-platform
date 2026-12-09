@@ -95,3 +95,36 @@ def test_registry_seed_refuses_to_overwrite_conflicting_existing_record(monkeypa
     with pytest.raises(RuntimeError, match="differs from the controlled seed"):
         seed_module.seed()
     assert session.commits == 0
+
+def test_food_export_permit_guideline_is_registered_separately_and_unverified():
+    from packages.application.source.authority_endpoint_seed import (
+        INITIAL_NIGERIAN_AUTHORITY_ENDPOINTS,
+    )
+    from packages.application.source.regulatory_document_seed import (
+        INITIAL_NIGERIAN_DOCUMENTS,
+    )
+    from packages.application.source.regulatory_source_seed import (
+        INITIAL_NIGERIAN_REGULATORY_SOURCES,
+    )
+
+    source = next(
+        item for item in INITIAL_NIGERIAN_REGULATORY_SOURCES
+        if item.id == "nafdac-food-export-permit-guideline"
+    )
+    endpoint = next(
+        item for item in INITIAL_NIGERIAN_AUTHORITY_ENDPOINTS
+        if item.id == "nafdac-food-export-permit-guideline"
+    )
+    document = next(
+        item for item in INITIAL_NIGERIAN_DOCUMENTS
+        if item.id == "doc-nafdac-food-export-permit-guideline"
+    )
+
+    assert source.endpoint_id == endpoint.id
+    assert source.official_url == endpoint.url
+    assert source.status.value == "DISCOVERED"
+    assert endpoint.verification_status.value == "UNVERIFIED"
+    assert document.source_id == source.id
+    assert document.version_label == "UNSPECIFIED"
+    assert source.id != "nafdac-food-export-health-certificate"
+    assert document.id != "doc-nafdac-food-health-certificate"

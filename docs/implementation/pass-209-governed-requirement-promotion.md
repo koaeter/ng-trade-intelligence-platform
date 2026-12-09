@@ -39,7 +39,14 @@ Tests cover candidate status, latest review consistency, specific and general sc
 
 ## Verification
 
-GitHub Actions verification is pending for this pass.
+GitHub Actions run [48290885131](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48290885131) completed successfully.
+
+- Fresh PostgreSQL 17 migration chain through revision 0044: passed.
+- Development seed repeatability and canonical revision-aware evaluation: passed.
+- Read-only API smoke tests: passed.
+- Ruff: passed.
+- Mypy: passed.
+- Pytest: **436 passed, 1 skipped, 31 warnings**.
 
 ## Result
 

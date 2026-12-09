@@ -59,8 +59,11 @@ class ClamAVScanner(MalwareScanner):
                     connection.sendall(struct.pack("!I", len(chunk)))
                     connection.sendall(chunk)
                 connection.sendall(struct.pack("!I", 0))
-                response = connection.recv(4096).decode("utf-8", errors="replace").strip(
-                    "\\0\\r\\n "
+                response = (
+                    connection.recv(4096)
+                    .decode("utf-8", errors="replace")
+                    .replace("\\0", "")
+                    .strip()
                 )
         except (OSError, TimeoutError) as exc:
             return ScanResult(ScanStatus.UNAVAILABLE, type(exc).__name__)

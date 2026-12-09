@@ -2,6 +2,9 @@
 
 from dataclasses import dataclass
 
+from packages.application.source.repositories import SourceRepository
+from packages.application.source.lifecycle import SourceLifecycleService
+from packages.domain.source.models import SourceStatus
 from packages.application.source.artifact_repositories import (
     ExtractedTextRepository,
     SourceArtifactRepository,
@@ -37,12 +40,14 @@ class ExtractRegisteredArtifact:
     def __init__(
         self,
         artifacts: SourceArtifactRepository,
+        sources: SourceRepository,
         extracted_texts: ExtractedTextRepository,
         extraction_runs: ExtractionRunRepository,
         extraction_segments: ExtractionSegmentRepository,
         extraction_service: ExtractedTextService,
     ) -> None:
         self.artifacts = artifacts
+        self.sources = sources
         self.extracted_texts = extracted_texts
         self.extraction_runs = extraction_runs
         self.extraction_segments = extraction_segments
@@ -59,6 +64,10 @@ class ExtractRegisteredArtifact:
         if self.extraction_runs.list_for_artifact(artifact_id, limit=1):
             raise ValueError("Source artifact already has an extraction run")
 
+        source = self.sources.get(artifact.source_id)
+        if source is None:
+            raise ValueError("Source artifact source does not exist")
+
         result = self.extraction_service.extract(artifact)
         extracted_text = self.extraction_service.to_domain(result)
         extraction_run = self.extraction_service.to_extraction_run(result, artifact)
@@ -72,6 +81,10 @@ class ExtractRegisteredArtifact:
             artifact_id,
             ArtifactProcessingState.EXTRACTED,
         )
+        if source.status is SourceStatus.ACQUIRED:
+            self.sources.update(
+                SourceLifecycleService().transition(source, SourceStatus.EXTRACTED)
+            )
 
         return PersistedExtraction(
             result=result,

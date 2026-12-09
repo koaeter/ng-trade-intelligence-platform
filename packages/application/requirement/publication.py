@@ -129,24 +129,24 @@ class RequirementPublicationService:
 
         hs_values = []
         for version_id, code in scope.hs_codes:
-            value = self.hs_codes.get(version_id, code)
-            if value is None:
+            hs_value = self.hs_codes.get(version_id, code)
+            if hs_value is None:
                 raise ValueError(f"Unknown HS code: {version_id}/{code}")
-            hs_values.append(value)
+            hs_values.append(hs_value)
 
         countries = []
         for code in scope.origin_country_codes:
-            value = self.countries.get(code)
-            if value is None:
+            country_value = self.countries.get(code)
+            if country_value is None:
                 raise ValueError(f"Unknown origin country: {code}")
-            countries.append(value)
+            countries.append(country_value)
 
         markets = []
         for code in scope.destination_market_codes:
-            value = self.markets.get(code)
-            if value is None:
+            market_value = self.markets.get(code)
+            if market_value is None:
                 raise ValueError(f"Unknown destination market: {code}")
-            markets.append(value)
+            markets.append(market_value)
 
         for evidence_id in decision.evidence_ids:
             item = self.evidence.get(evidence_id)

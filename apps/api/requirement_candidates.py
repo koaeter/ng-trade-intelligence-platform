@@ -63,6 +63,7 @@ class RequirementScopeCandidateResponse(BaseModel):
     effective_from: date | None
     effective_to: date | None
     conditions: list[str]
+    scope_is_general: bool
 
 
 @router.get(
@@ -87,6 +88,7 @@ def get_requirement_candidate_scope(
         effective_from=scope.effective_from,
         effective_to=scope.effective_to,
         conditions=list(scope.conditions),
+        scope_is_general=scope.scope_is_general,
     )
 
 
@@ -97,6 +99,7 @@ class RequirementCandidateReviewResponse(BaseModel):
     scope_reviewed: bool
     reviewed_at: datetime
     decision: str | None
+    scope_is_general: bool | None
 
 
 @router.get(
@@ -124,6 +127,7 @@ def list_requirement_candidate_reviews(
             scope_reviewed=review.scope_reviewed,
             reviewed_at=review.reviewed_at,
             decision=review.decision.value if review.decision is not None else None,
+            scope_is_general=review.scope_is_general,
         )
         for review in reviews
     ]

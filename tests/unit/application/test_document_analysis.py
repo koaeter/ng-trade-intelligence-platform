@@ -74,6 +74,7 @@ def test_analysis_returns_provenance_linked_review_draft():
     assert result.review_required is True
     assert result.authoritative is False
     assert result.proposed_obligations[0].citations[0].fragment_id == "fragment-1"
+    assert result.proposed_obligations[0].citations[0].source_locator == "page=2"
 
 
 def test_analysis_rejects_quote_not_found_in_source():

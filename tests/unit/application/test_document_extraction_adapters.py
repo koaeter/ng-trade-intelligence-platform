@@ -7,10 +7,20 @@ from infrastructure.extraction.html import HTMLExtractor
 from infrastructure.extraction.ooxml import DOCXExtractor
 from infrastructure.extraction.security import validate_zip_container
 from packages.application.source.document_extraction import ExtractionPolicy
+from packages.domain.source.artifacts import ArtifactKind, SourceArtifact
+
+def artifact(kind):
+    from datetime import datetime, timezone
+    return SourceArtifact(
+        id="artifact-adapter-1", source_id="source-1", document_id="doc-1",
+        kind=kind, storage_key="source/doc", checksum_sha256="abc",
+        acquired_at=datetime.now(timezone.utc),
+    )
 
 
 def test_html_extractor_removes_active_content_and_preserves_text():
     result = HTMLExtractor().extract(
+        artifact(ArtifactKind.HTML),
         BytesIO(b"<html><script>alert(1)</script><h1>Title</h1><p>Requirement text.</p></html>"),
         ExtractionPolicy(),
     )
@@ -25,7 +35,7 @@ def test_docx_extractor_reads_paragraphs():
     payload = BytesIO()
     with ZipFile(payload, "w", ZIP_DEFLATED) as archive:
         archive.writestr("word/document.xml", xml)
-    result = DOCXExtractor().extract(BytesIO(payload.getvalue()), ExtractionPolicy())
+    result = DOCXExtractor().extract(artifact(ArtifactKind.DOCX), BytesIO(payload.getvalue()), ExtractionPolicy())
     assert result.text == "Certificate required."
     assert result.fragments[0].locator == "paragraph=1"
 

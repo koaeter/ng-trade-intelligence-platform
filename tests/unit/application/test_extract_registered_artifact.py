@@ -16,7 +16,7 @@ from packages.domain.source.artifacts import (
     ExtractedText,
     SourceArtifact,
 )
-from packages.domain.source.extraction import ExtractionRun, ExtractionSegment
+from packages.domain.source.extraction import ExtractionRun
 
 
 class Storage:
@@ -91,7 +91,10 @@ def service(artifact_value=None, extracted=None, run=None):
     extracted_texts = ExtractedTexts(extracted)
     runs = ExtractionRuns(run)
     segments = ExtractionSegments()
-    extraction = ExtractedTextService(Storage(b"First requirement.\nSecond requirement."), [TextExtractor()])
+    extraction = ExtractedTextService(
+        Storage(b"First requirement.\nSecond requirement."),
+        [TextExtractor()],
+    )
     workflow = ExtractRegisteredArtifact(
         artifacts,
         extracted_texts,

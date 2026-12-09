@@ -32,3 +32,7 @@ Each source should eventually have documented:
 - Ingestion method
 - Provenance requirements
 - Reliability/validation approach
+
+## First real-source validation target
+
+The first candidate is the NAFDAC guideline `PID-GDL-013-00`, “Guidelines for Issuance of Health Certificate for Exportation of Processed & Semi-Processed Food Commodities”. It is already represented by source ID `nafdac-food-export-health-certificate` and document ID `doc-nafdac-food-health-certificate`. Its stated effective date is 1 June 2018 and review date is 31 May 2023. The official PDF was inspected for expected extraction targets, but its original binary was not acquired through the application in this validation session. Therefore no application acquisition, extraction, review or publication is claimed yet. See [Pass 211 validation record](../docs/implementation/pass-211-real-source-validation-nafdac.md).

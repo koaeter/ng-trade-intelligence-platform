@@ -1322,6 +1322,7 @@ class SqlAlchemyRequirementCandidateReviewRepository:
                 row.reviewed_at,
                 RequirementCandidateStatus(row.decision) if row.decision else None,
                 row.scope_is_general,
+                row.conditions_reviewed,
             )
             for row in rows
         ]

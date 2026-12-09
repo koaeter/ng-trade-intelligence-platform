@@ -18,6 +18,7 @@ def test_list_provisions_applies_limit_and_offset(monkeypatch) -> None:
             locator="section-2",
             text="Second provision text.",
             provision_type="PROCEDURE",
+            candidate_id="candidate-1",
         ),
     ]
 
@@ -35,6 +36,7 @@ def test_list_provisions_applies_limit_and_offset(monkeypatch) -> None:
     assert [item.id for item in response] == ["provision-b"]
     assert response[0].locator == "section-2"
     assert response[0].text == "Second provision text."
+    assert response[0].candidate_id == "candidate-1"
 
 
 

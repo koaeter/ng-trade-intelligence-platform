@@ -92,9 +92,9 @@ class ExtractProvisionCandidates:
             persisted.append(candidate)
 
         if persisted and source.status is SourceStatus.EXTRACTED:
-                self.sources.update(
-                    SourceLifecycleService().transition(source, SourceStatus.CANDIDATE)
-                )
+            self.sources.update(
+                SourceLifecycleService().transition(source, SourceStatus.CANDIDATE)
+            )
 
         return PersistedProvisionCandidates(
             extraction_run_id=latest_run.id,

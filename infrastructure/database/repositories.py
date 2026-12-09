@@ -209,7 +209,6 @@ class SqlAlchemyRequirementRepository(RequirementRepository):
                 frozenset(markets_by_requirement[row.id]),
                 tuple(sorted(evidence_by_requirement[row.id])),
                 row.scope_is_general,
-                row.conditions_reviewed,
             )
             for row in rows
         ]

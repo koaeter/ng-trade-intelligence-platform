@@ -11,6 +11,7 @@ from infrastructure.database.repositories import (
     SqlAlchemyProvisionRepository,
     SqlAlchemyRequirementCandidateRepository,
     SqlAlchemyRequirementScopeCandidateRepository,
+    SqlAlchemyRequirementCandidateReviewRepository,
 )
 from infrastructure.database.session import get_session
 
@@ -87,3 +88,42 @@ def get_requirement_candidate_scope(
         effective_to=scope.effective_to,
         conditions=list(scope.conditions),
     )
+
+
+class RequirementCandidateReviewResponse(BaseModel):
+    id: str
+    candidate_id: str
+    reviewer_reference: str
+    scope_reviewed: bool
+    reviewed_at: date
+    decision: str | None
+
+
+@router.get(
+    "/{candidate_id}/reviews",
+    response_model=list[RequirementCandidateReviewResponse],
+)
+def list_requirement_candidate_reviews(
+    candidate_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> list[RequirementCandidateReviewResponse]:
+    if SqlAlchemyRequirementCandidateRepository(session).get(candidate_id) is None:
+        raise HTTPException(status_code=404, detail="Requirement candidate not found")
+    reviews = SqlAlchemyRequirementCandidateReviewRepository(session).list_for_candidate(
+        candidate_id,
+        limit=limit,
+        offset=offset,
+    )
+    return [
+        RequirementCandidateReviewResponse(
+            id=review.id,
+            candidate_id=review.candidate_id,
+            reviewer_reference=review.reviewer_reference,
+            scope_reviewed=review.scope_reviewed,
+            reviewed_at=review.reviewed_at,
+            decision=review.decision.value if review.decision is not None else None,
+        )
+        for review in reviews
+    ]

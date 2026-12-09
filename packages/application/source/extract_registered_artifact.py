@@ -2,9 +2,6 @@
 
 from dataclasses import dataclass
 
-from packages.application.source.repositories import SourceRepository
-from packages.application.source.lifecycle import SourceLifecycleService
-from packages.domain.source.models import SourceStatus
 from packages.application.source.artifact_repositories import (
     ExtractedTextRepository,
     SourceArtifactRepository,
@@ -17,8 +14,11 @@ from packages.application.source.extraction_repositories import (
     ExtractionRunRepository,
     ExtractionSegmentRepository,
 )
+from packages.application.source.lifecycle import SourceLifecycleService
+from packages.application.source.repositories import SourceRepository
 from packages.domain.source.artifacts import ArtifactProcessingState, ExtractedText
 from packages.domain.source.extraction import ExtractionRun, ExtractionSegment
+from packages.domain.source.models import SourceStatus
 
 
 @dataclass(frozen=True)

@@ -214,6 +214,7 @@ jobs:
           apps/api/documents.py
           apps/api/provisions.py
           apps/api/provision_candidates.py
+          apps/api/requirement_candidates.py
           packages/domain/source/provision_candidates.py
           apps/api/evidence.py
           scripts/seed_master_data.py
@@ -228,6 +229,7 @@ jobs:
           tests/api/test_documents.py
           tests/api/test_provisions.py
           tests/api/test_provision_candidates.py
+          tests/api/test_requirement_candidates.py
           tests/api/test_evidence.py
           tests/conftest.py
           tests/unit/infrastructure/test_database_settings.py
@@ -268,6 +270,7 @@ jobs:
           apps/api/documents.py
           apps/api/provisions.py
           apps/api/provision_candidates.py
+          apps/api/requirement_candidates.py
           apps/api/evidence.py
           infrastructure/intelligence/config.py
           infrastructure/intelligence/openai_compatible.py

@@ -40,6 +40,7 @@ This repository has progressed beyond the initial architecture stage:
 - Pass 202 adds an application workflow that creates a persisted requirement candidate from an existing accepted Provision. Creation is idempotent, preserves any existing candidate review state, rejects conflicting provenance/content, and does not infer scope or create an authoritative Requirement.
 - Pass 203 adds a paginated read-only requirement-candidate catalogue at `GET /api/v1/requirement-candidates?provision_id=...`, allowing clients to inspect the candidate linked to an accepted Provision without exposing mutation operations.
 - Pass 204 adds an application workflow for attaching normalized product, HS-code, origin, destination, date, and condition scope proposals to requirement candidates. It is idempotent, rejects conflicts, and does not approve candidates or create authoritative requirements.
+- Pass 205 adds `GET /api/v1/requirement-candidates/{candidate_id}/scope` to expose attached normalized scope proposals to read-only clients without treating them as reviewed or approved applicability rules.
 - Domain and persistence layers cover source documents, provisions, evidence, products, HS codes, requirements, export scenarios, and regulatory rule-set lifecycle.
 - Alembic migrations manage the relational schema.
 - Keycloak realm/client configuration and token-verification components are present.

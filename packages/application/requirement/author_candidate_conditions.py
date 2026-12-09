@@ -11,7 +11,6 @@ from packages.application.requirement.rule_authoring import (
 )
 from packages.domain.requirement.candidates import RequirementCandidateStatus
 from packages.domain.requirement.rule_tree import (
-    ConditionGroup,
     ConditionLeaf,
     ConditionNode,
 )

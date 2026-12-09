@@ -71,6 +71,7 @@ class ReviewRequirementCandidate:
             decision.reviewer_reference,
             decision.scope_reviewed,
             datetime.now(UTC),
+            decision.decision,
         )
         self.candidates.set_status(candidate.id, decision.decision)
         return RequirementCandidate(

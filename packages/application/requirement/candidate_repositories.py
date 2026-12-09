@@ -1,6 +1,9 @@
 from typing import Protocol
 
-from packages.domain.requirement.candidates import RequirementCandidate
+from packages.domain.requirement.candidates import (
+    RequirementCandidate,
+    RequirementCandidateStatus,
+)
 
 
 class RequirementCandidateRepository(Protocol):

@@ -22,6 +22,7 @@ class RequirementCandidateReviewDecision:
     reviewer_reference: str
     decision: RequirementCandidateStatus
     scope_reviewed: bool
+    conditions_reviewed: bool = False
 
 
 class ReviewRequirementCandidate:
@@ -69,6 +70,8 @@ class ReviewRequirementCandidate:
                 )
             reviewed_scope_is_general = scope.scope_is_general
         if decision.decision is RequirementCandidateStatus.REVIEWED:
+            if not decision.conditions_reviewed:
+                raise ValueError("Requirement conditions must be explicitly reviewed or confirmed absent")
             if not decision.scope_reviewed:
                 raise ValueError("Requirement scope must be explicitly reviewed")
             scope = self.scopes.get(candidate.id)
@@ -93,6 +96,7 @@ class ReviewRequirementCandidate:
             datetime.now(UTC),
             decision.decision,
             reviewed_scope_is_general,
+            decision.conditions_reviewed,
         )
         self.candidates.set_status(candidate.id, decision.decision)
         return RequirementCandidate(

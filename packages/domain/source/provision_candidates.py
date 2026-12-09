@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import Enum
 
 
-class ProvisionCandidateStatus(str, Enum):
+class ProvisionCandidateStatus(str, Enum):  # noqa: UP042
     EXTRACTED = "EXTRACTED"
     REVIEWED = "REVIEWED"
     ACCEPTED = "ACCEPTED"

@@ -127,7 +127,9 @@ def build_service(
         ListRepo(),
         ListRepo(),
         ListRepo(),
-        EvidenceRepo(evidence_items or [make_evidence()]),
+        EvidenceRepo(
+            [make_evidence()] if evidence_items is None else evidence_items
+        ),
         ReviewRepo(latest_review or make_review(scope_value.scope_is_general)),
     )
     return service, candidate_repo, requirements

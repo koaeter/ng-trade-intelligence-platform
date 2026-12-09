@@ -30,7 +30,13 @@ class Storage:
 
 class Sources:
     def __init__(self):
-        self.value = Source("source-1", "Source", "Authority", "OFFICIAL", status=SourceStatus.ACQUIRED)
+        self.value = Source(
+            "source-1",
+            "Source",
+            "Authority",
+            "OFFICIAL",
+            status=SourceStatus.ACQUIRED,
+        )
         self.updated = None
 
     def get(self, source_id):

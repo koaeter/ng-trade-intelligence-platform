@@ -62,7 +62,7 @@ class ClamAVScanner(MalwareScanner):
                 response = (
                     connection.recv(4096)
                     .decode("utf-8", errors="replace")
-                    .replace("\\0", "")
+                    .replace("\\x00", "")
                     .strip()
                 )
         except (OSError, TimeoutError) as exc:

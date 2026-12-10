@@ -19,4 +19,4 @@ The scanner remains fail-closed. An unavailable daemon, malformed response, infe
 
 ## Validation
 
-The corrected protocol and live-daemon integration completed successfully in CI run [48531847680](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48531847680), on commit `d17db13e14f9fd01dd600502c03cd55111728463`. The run confirmed the daemon readiness handshake, clean-content acceptance, EICAR detection, and the complete backend suite (**456 passed, 1 skipped**).
+The corrected protocol and live-daemon integration completed successfully in CI run [48532653941](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48532653941), on commit `8e0a529ffe1489a9ff4947516009de865782a0cd`. The run confirmed the daemon readiness handshake, clean-content acceptance, EICAR detection, Ruff, mypy, and the complete backend suite (**456 passed, 1 skipped, 31 warnings**).

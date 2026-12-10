@@ -13,9 +13,9 @@ from infrastructure.database.authority_endpoint_repositories import (
 from infrastructure.database.document_repositories import SqlAlchemyDocumentRepository
 from infrastructure.database.repositories import (
     SqlAlchemyAcquisitionEventRepository,
+    SqlAlchemyExtractedTextRepository,
     SqlAlchemyExtractionRunRepository,
     SqlAlchemyExtractionSegmentRepository,
-    SqlAlchemyExtractedTextRepository,
     SqlAlchemySourceArtifactRepository,
     SqlAlchemySourceRepository,
 )

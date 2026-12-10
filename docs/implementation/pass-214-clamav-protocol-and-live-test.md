@@ -6,7 +6,7 @@ Review of the Pass 213 adapter found that the INSTREAM command and response hand
 
 ## Changes
 
-- Send the clamd command as a NUL-terminated \`zINSTREAM\` command.
+- Send the clamd command as a NUL-terminated `zINSTREAM` command.
 - Remove actual NUL terminators from the daemon response before classifying CLEAN, FOUND, or ERROR.
 - Update the fake-daemon tests to use actual NUL bytes and assert the wire command terminator.
 - Add a live-daemon integration test that checks clean content and the standard EICAR antivirus test signature.
@@ -19,4 +19,4 @@ The scanner remains fail-closed. An unavailable daemon, malformed response, infe
 
 ## Validation
 
-The corrected unit-test workflow completed successfully on commit \`d17db13e14f9fd01dd600502c03cd55111728463\`. The full CI run with a live ClamAV service is being verified separately; no live-daemon success is claimed until that run completes.
+The corrected protocol and live-daemon integration completed successfully in CI run [48531847680](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48531847680), on commit `d17db13e14f9fd01dd600502c03cd55111728463`. The run confirmed the daemon readiness handshake, clean-content acceptance, EICAR detection, and the complete backend suite (**456 passed, 1 skipped**).

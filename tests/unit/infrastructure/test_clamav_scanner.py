@@ -34,7 +34,7 @@ class FakeSocket:
         return self.response
 
 
-def test_clamav_scanner_streams_content_and_accepts_clean_response(monkeypatch):
+def test_clamav_scanner_uses_nul_terminated_instream_protocol(monkeypatch):
     fake = FakeSocket()
     monkeypatch.setattr(
         "infrastructure.security.clamav.socket.create_connection",
@@ -45,6 +45,7 @@ def test_clamav_scanner_streams_content_and_accepts_clean_response(monkeypatch):
 
     assert result.status is ScanStatus.CLEAN
     assert fake.sent[0] == b"zINSTREAM\\0"
+    assert b"\\\\0" not in fake.sent[0]
     assert b"%PDF" in fake.sent
     assert fake.sent[-1] == bytes(4)
 

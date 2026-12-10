@@ -13,7 +13,7 @@ from packages.application.source.content_validation import (
 
 
 class FakeSocket:
-    def __init__(self, response=b"stream: OK\\0"):
+    def __init__(self, response=b"stream: OK\0"):
         self.response = response
         self.sent = []
         self.timeout = None
@@ -44,14 +44,14 @@ def test_clamav_scanner_uses_nul_terminated_instream_protocol(monkeypatch):
     result = ClamAVScanner("clamav", chunk_size=4).scan(BytesIO(b"%PDF-1.7"))
 
     assert result.status is ScanStatus.CLEAN
-    assert fake.sent[0] == b"zINSTREAM\\0"
-    assert b"\\\\0" not in fake.sent[0]
+    assert fake.sent[0] == b"zINSTREAM\0"
+    assert fake.sent[0].endswith(bytes([0]))
     assert b"%PDF" in fake.sent
     assert fake.sent[-1] == bytes(4)
 
 
 def test_clamav_scanner_rejects_infected_content(monkeypatch):
-    fake = FakeSocket(b"stream: Eicar-Test-Signature FOUND\\0")
+    fake = FakeSocket(b"stream: Eicar-Test-Signature FOUND\0")
     monkeypatch.setattr(
         "infrastructure.security.clamav.socket.create_connection",
         lambda *args, **kwargs: fake,

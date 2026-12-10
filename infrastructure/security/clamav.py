@@ -44,7 +44,7 @@ class ClamAVScanner(MalwareScanner):
                 (self.host, self.port), timeout=self.timeout_seconds
             ) as connection:
                 connection.settimeout(self.timeout_seconds)
-                connection.sendall(b"zINSTREAM\\0")
+                connection.sendall(b"zINSTREAM\0")
                 total = 0
                 while True:
                     chunk = content.read(self.chunk_size)
@@ -62,7 +62,7 @@ class ClamAVScanner(MalwareScanner):
                 response = (
                     connection.recv(4096)
                     .decode("utf-8", errors="replace")
-                    .replace("\\x00", "")
+                    .replace("\x00", "")
                     .strip()
                 )
         except (OSError, TimeoutError) as exc:

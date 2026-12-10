@@ -1,0 +1,65 @@
+name: NAFDAC real-source validation
+
+on:
+  workflow_dispatch:
+
+jobs:
+  validate-nafdac-source:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: trade_intelligence
+          POSTGRES_USER: trade
+          POSTGRES_PASSWORD: trade
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U trade -d trade_intelligence"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      clamav:
+        image: clamav/clamav:1.4
+        ports:
+          - 3310:3310
+    env:
+      APP_ENV: development
+      TRADE_DATABASE_URL: postgresql+psycopg://trade:trade@localhost:5432/trade_intelligence
+      TRADE_CLAMAV_HOST: localhost
+      TRADE_CLAMAV_TIMEOUT_SECONDS: "30"
+      TRADE_OBJECT_STORAGE_ROOT: /tmp/nafdac-source-artifacts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Wait for ClamAV daemon
+        run: |
+          python - <<'PY'
+          import socket
+          import time
+
+          deadline = time.monotonic() + 240
+          while time.monotonic() < deadline:
+              try:
+                  with socket.create_connection(("127.0.0.1", 3310), timeout=2) as connection:
+                      connection.settimeout(2)
+                      connection.sendall(b"zPING\0")
+                      if b"PONG" in connection.recv(32):
+                          print("ClamAV daemon is ready")
+                          break
+              except OSError:
+                  time.sleep(2)
+          else:
+              raise SystemExit("ClamAV daemon did not become ready")
+          PY
+      - name: Apply database migrations
+        run: alembic upgrade head
+      - name: Seed Nigerian authority and source registry
+        run: python scripts/seed_nigerian_source_registry.py
+      - name: Verify, acquire, scan, store, and extract the official NAFDAC PDF
+        run: python scripts/validate_nafdac_real_source.py

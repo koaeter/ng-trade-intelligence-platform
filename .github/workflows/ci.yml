@@ -22,8 +22,14 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=10
+      clamav:
+        image: clamav/clamav:1.4
+        ports:
+          - 3310:3310
     env:
       TEST_DATABASE_URL: postgresql+psycopg://trade:trade@localhost:5432/trade_intelligence
+      TRADE_CLAMAV_HOST: localhost
+      TRADE_CLAMAV_TIMEOUT_SECONDS: "20"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -298,5 +304,25 @@ jobs:
           infrastructure/intelligence/config.py
           infrastructure/intelligence/openai_compatible.py
           packages/application/intelligence/document_analysis.py
+      - name: Wait for ClamAV service
+        run: |
+          python - <<'PY'
+          import socket
+          import time
+
+          deadline = time.monotonic() + 240
+          while time.monotonic() < deadline:
+              try:
+                  with socket.create_connection(("127.0.0.1", 3310), timeout=2) as connection:
+                      connection.settimeout(2)
+                      connection.sendall(b"zPING\\0")
+                      if b"PONG" in connection.recv(32):
+                          print("ClamAV daemon is ready")
+                          break
+              except OSError:
+                  time.sleep(2)
+          else:
+              raise SystemExit("ClamAV daemon did not become ready")
+          PY
       - name: Test
         run: pytest

@@ -315,7 +315,7 @@ jobs:
               try:
                   with socket.create_connection(("127.0.0.1", 3310), timeout=2) as connection:
                       connection.settimeout(2)
-                      connection.sendall(b"zPING\\0")
+                      connection.sendall(b"zPING\0")
                       if b"PONG" in connection.recv(32):
                           print("ClamAV daemon is ready")
                           break

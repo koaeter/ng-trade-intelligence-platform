@@ -23,7 +23,7 @@ def test_live_clamav_scans_clean_content_and_detects_eicar_signature():
     assert clean.status is ScanStatus.CLEAN, clean
 
     eicar = (
-        b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+        b"X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
     )
     infected = scanner.scan(BytesIO(eicar))
     assert infected.status is ScanStatus.INFECTED, infected

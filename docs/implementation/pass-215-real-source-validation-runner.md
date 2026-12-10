@@ -30,3 +30,16 @@ Provide a manually triggered, isolated workflow for the registered NAFDAC food-e
 A successful run prints the endpoint verification result, acquisition event ID, artifact ID and SHA-256, artifact size, extraction run ID, page count, extracted character count, and segment count. Review and requirement promotion are explicitly reported as not started/not performed.
 
 A failed network, redirect, content-type, malware scan, storage, or extraction check fails the workflow. No successful acquisition or extraction should be inferred from registry seeding alone.
+
+
+## Automated validation
+
+GitHub Actions run [48532653941](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/48532653941) passed on commit \`8e0a529ffe1489a9ff4947516009de865782a0cd\`:
+
+- Complete PostgreSQL migration and seed checks: passed.
+- Ruff: passed, including this runner and the live ClamAV integration test.
+- Mypy: passed, 32 source files.
+- Pytest: **456 passed, 1 skipped, 31 warnings**.
+- Live ClamAV integration: clean content accepted and EICAR test signature detected.
+
+This CI run validates the runner's static checks and the malware-scanning adapter against a real ClamAV daemon. It does **not** execute the manual NAFDAC source workflow. No live NAFDAC endpoint verification, acquisition, artifact storage, or PDF extraction is claimed until that workflow is dispatched and completes successfully.

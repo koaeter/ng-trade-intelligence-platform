@@ -27,8 +27,8 @@ from infrastructure.storage.local import LocalObjectStorage
 from packages.application.source.artifact_acquisition import ArtifactAcquisitionService
 from packages.application.source.content_validation import ContentValidationService
 from packages.application.source.document_extraction import ExtractedTextService
-from packages.application.source.extract_registered_artifact import ExtractRegisteredArtifact
 from packages.application.source.extract_provision_candidates import ExtractProvisionCandidates
+from packages.application.source.extract_registered_artifact import ExtractRegisteredArtifact
 from packages.application.source.registered_document_ingestion import IngestRegisteredDocument
 from packages.application.source.source_acquisition import (
     RegisteredSourceAcquisitionService,

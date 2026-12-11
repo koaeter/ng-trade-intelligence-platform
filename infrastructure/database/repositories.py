@@ -1144,7 +1144,6 @@ class SqlAlchemyProvisionCandidateReviewRepository:
             candidate_id=candidate_id,
             reviewer_reference=reviewer_reference,
             decision=decision.value,
-            scope_is_general=scope_is_general,
             reason=reason,
             reviewed_at=reviewed_at,
         ))

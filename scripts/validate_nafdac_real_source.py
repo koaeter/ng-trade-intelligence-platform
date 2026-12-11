@@ -16,6 +16,7 @@ from infrastructure.database.repositories import (
     SqlAlchemyExtractedTextRepository,
     SqlAlchemyExtractionRunRepository,
     SqlAlchemyExtractionSegmentRepository,
+    SqlAlchemyProvisionCandidateRepository,
     SqlAlchemySourceArtifactRepository,
     SqlAlchemySourceRepository,
 )
@@ -27,6 +28,7 @@ from packages.application.source.artifact_acquisition import ArtifactAcquisition
 from packages.application.source.content_validation import ContentValidationService
 from packages.application.source.document_extraction import ExtractedTextService
 from packages.application.source.extract_registered_artifact import ExtractRegisteredArtifact
+from packages.application.source.extract_provision_candidates import ExtractProvisionCandidates
 from packages.application.source.registered_document_ingestion import IngestRegisteredDocument
 from packages.application.source.source_acquisition import (
     RegisteredSourceAcquisitionService,
@@ -149,9 +151,28 @@ def main() -> None:
             session.rollback()
             raise
 
+        candidate_extraction = ExtractProvisionCandidates(
+            artifacts,
+            documents,
+            sources,
+            SqlAlchemyExtractionRunRepository(session),
+            SqlAlchemyExtractionSegmentRepository(session),
+            SqlAlchemyProvisionCandidateRepository(session),
+        )
+        try:
+            candidates = candidate_extraction.execute(acquired.artifact.id)
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
         acquisition_event = events.get(acquired.acquisition_event_id)
         if acquisition_event is None:
             raise RuntimeError("Persisted acquisition event could not be reloaded")
+
+        current_source = sources.get(SOURCE_ID)
+        if current_source is None:
+            raise RuntimeError("NAFDAC source could not be reloaded after candidate extraction")
 
         print(
             json.dumps(
@@ -168,6 +189,12 @@ def main() -> None:
                     "page_count": persisted.result.page_count,
                     "extracted_character_count": len(persisted.result.text),
                     "segment_count": len(persisted.segments),
+                    "provision_candidate_count": len(candidates.candidates),
+                    "provision_candidate_ids": [
+                        candidate.id for candidate in candidates.candidates
+                    ],
+                    "provision_candidates_status": "UNCLASSIFIED",
+                    "source_lifecycle_status": current_source.status.value,
                     "extractor": persisted.result.extractor,
                     "extractor_version": persisted.result.extractor_version,
                     "human_review": "NOT_STARTED",

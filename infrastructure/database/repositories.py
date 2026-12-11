@@ -530,14 +530,17 @@ class SqlAlchemyDocumentRelationshipRepository:
         )
 
     def list_for_version(self, version_id: str, limit: int | None = None) -> list[DocumentRelationship]:
-        rows = self._session.scalars(
+        query = (
             select(DocumentRelationshipModel)
             .where(
                 (DocumentRelationshipModel.from_version_id == version_id)
                 | (DocumentRelationshipModel.to_version_id == version_id)
             )
             .order_by(DocumentRelationshipModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             DocumentRelationship(
                 row.id,
@@ -579,11 +582,14 @@ class SqlAlchemyDocumentVersionRepository:
         )
 
     def list_for_document(self, document_id: str, limit: int | None = None) -> list[DocumentVersion]:
-        rows = self._session.scalars(
+        query = (
             select(DocumentVersionModel)
             .where(DocumentVersionModel.document_id == document_id)
             .order_by(DocumentVersionModel.effective_from, DocumentVersionModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             DocumentVersion(
                 row.id, row.document_id, row.version_label,
@@ -710,11 +716,14 @@ class SqlAlchemyAcquisitionEventRepository:
 
     def list_for_source(self, source_id: str, limit: int | None = None):
         from packages.domain.source.acquisition import AcquisitionEvent, AcquisitionEventStatus
-        rows = self._session.scalars(
+        query = (
             select(AcquisitionEventModel)
             .where(AcquisitionEventModel.source_id == source_id)
             .order_by(AcquisitionEventModel.started_at.desc(), AcquisitionEventModel.id.desc())
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             AcquisitionEvent(
                 row.id, row.source_id, row.endpoint_id, row.requested_url, row.retrieved_url,
@@ -760,11 +769,14 @@ class SqlAlchemySourceArtifactRepository(SourceArtifactRepository):
         self._session.flush()
 
     def list_for_document_version(self, document_version_id: str, limit: int | None = None) -> list[SourceArtifact]:
-        rows = self._session.scalars(
+        query = (
             select(SourceArtifactModel).where(
                 SourceArtifactModel.document_version_id == document_version_id
             ).order_by(SourceArtifactModel.acquired_at, SourceArtifactModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             SourceArtifact(
                 row.id, row.source_id, row.document_id, ArtifactKind(row.kind),
@@ -836,14 +848,17 @@ class SqlAlchemyExtractionComparisonRepository(ExtractionComparisonRepository):
             ExtractionComparisonResult(row.result), row.compared_at,
         )
     def list_for_extraction(self, extraction_id: str, limit: int | None = None) -> list[ExtractionComparison]:
-        rows = self._session.scalars(
+        query = (
             select(ExtractionComparisonModel)
             .where(
                 (ExtractionComparisonModel.baseline_extraction_id == extraction_id)
                 | (ExtractionComparisonModel.candidate_extraction_id == extraction_id)
             )
             .order_by(ExtractionComparisonModel.compared_at, ExtractionComparisonModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             ExtractionComparison(
                 row.id,
@@ -937,11 +952,14 @@ class SqlAlchemyExtractionSegmentRepository(ExtractionSegmentRepository):
         )
 
     def list_for_artifact(self, artifact_id: str, limit: int | None = None) -> list[ExtractionSegment]:
-        rows = self._session.scalars(
+        query = (
             select(ExtractionSegmentModel)
             .where(ExtractionSegmentModel.artifact_id == artifact_id)
             .order_by(ExtractionSegmentModel.sequence)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             ExtractionSegment(
                 row.id, row.artifact_id, row.sequence, row.text,
@@ -953,11 +971,14 @@ class SqlAlchemyExtractionSegmentRepository(ExtractionSegmentRepository):
 
 
     def list_for_extraction(self, extraction_id: str, limit: int | None = None) -> list[ExtractionSegment]:
-        rows = self._session.scalars(
+        query = (
             select(ExtractionSegmentModel)
             .where(ExtractionSegmentModel.extraction_id == extraction_id)
             .order_by(ExtractionSegmentModel.sequence)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             ExtractionSegment(
                 row.id, row.artifact_id, row.sequence, row.text,
@@ -995,11 +1016,14 @@ class SqlAlchemyExtractionDiffRepository(ExtractionDiffRepository):
             row.added_count, row.removed_count, row.modified_count, row.created_at)
 
     def list_for_comparison(self, comparison_id: str, limit: int | None = None) -> list[ExtractionDiff]:
-        rows = self._session.scalars(
+        query = (
             select(ExtractionDiffModel)
             .where(ExtractionDiffModel.comparison_id == comparison_id)
             .order_by(ExtractionDiffModel.created_at, ExtractionDiffModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [ExtractionDiff(row.id, row.comparison_id, row.baseline_extraction_id,
             row.candidate_extraction_id, row.entry_count, row.unchanged_count,
             row.added_count, row.removed_count, row.modified_count, row.created_at)
@@ -1028,11 +1052,14 @@ class SqlAlchemyExtractionDiffEntryRepository(ExtractionDiffEntryRepository):
         self._session.flush()
 
     def list_for_diff(self, diff_id: str, limit: int | None = None) -> list[ExtractionDiffEntry]:
-        rows = self._session.scalars(
+        query = (
             select(ExtractionDiffEntryModel)
             .where(ExtractionDiffEntryModel.diff_id == diff_id)
             .order_by(ExtractionDiffEntryModel.ordinal, ExtractionDiffEntryModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [ExtractionDiffEntry(
             row.id, row.diff_id, ExtractionDiffEntryType(row.entry_type), row.ordinal,
             row.baseline_segment_id, row.candidate_segment_id, row.baseline_sequence,

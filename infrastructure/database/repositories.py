@@ -889,11 +889,14 @@ class SqlAlchemyExtractionRunRepository(ExtractionRunRepository):
         )
 
     def list_for_artifact(self, artifact_id: str, limit: int | None = None) -> list[ExtractionRun]:
-        rows = self._session.scalars(
+        query = (
             select(ExtractionRunModel)
             .where(ExtractionRunModel.artifact_id == artifact_id)
             .order_by(ExtractionRunModel.extracted_at, ExtractionRunModel.id)
-        ).limit(limit).all()
+        )
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
         return [
             ExtractionRun(
                 row.id, row.artifact_id, row.document_version_id,

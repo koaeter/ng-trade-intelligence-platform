@@ -28,9 +28,10 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies `/api` and `/health` to `http://127.0.0.1:8000` by default. To use another backend URL, set `TRADE_API_PROXY_TARGET` before starting Vite.
 
-Build verification:
+Test and build verification:
 
 ```powershell
+npm test -- --run
 npm run build
 ```
 

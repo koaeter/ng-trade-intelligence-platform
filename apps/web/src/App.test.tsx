@@ -20,6 +20,8 @@ const candidate = {
   extraction_segment_id: "segment-001",
   text: "An exporter must obtain an export certificate.",
   locator: "page=2",
+  source_start: null,
+  source_end: null,
   candidate_type: "UNCLASSIFIED",
   status: "UNCLASSIFIED",
 };

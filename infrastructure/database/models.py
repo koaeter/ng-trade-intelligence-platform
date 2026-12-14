@@ -272,6 +272,8 @@ class ProvisionCandidateModel(Base):
     extraction_segment_id: Mapped[str] = mapped_column(String(64), ForeignKey("extraction_segments.id", ondelete="CASCADE"), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     locator: Mapped[str] = mapped_column(String(1000), nullable=False)
+    source_start: Mapped[int | None] = mapped_column(Integer)
+    source_end: Mapped[int | None] = mapped_column(Integer)
     candidate_type: Mapped[str] = mapped_column(String(64), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
 

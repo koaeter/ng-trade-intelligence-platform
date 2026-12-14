@@ -76,7 +76,23 @@ Open these addresses in a browser:
 
 The health response confirms that the API process is running. The interactive documentation lets you inspect the currently available endpoints. It does not mean all workflows are enabled.
 
-## 6. Run the automated tests
+## 6. Start the read-only web workspace
+
+Open a second PowerShell terminal and start the frontend:
+
+```powershell
+cd apps/web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The Vite development server proxies `/api` and `/health` requests to the backend at http://127.0.0.1:8000. Keep the API running in the first terminal.
+
+The initial page is prefilled with the registered NAFDAC guideline document ID. The local seed registers its metadata but does not acquire the PDF or create provision candidates. The candidate list will therefore remain empty until a document has completed the real-source acquisition, extraction and candidate-generation pipeline in the environment being queried. This is expected: the manual NAFDAC validation workflow uses temporary CI resources and does not populate your local database.
+
+To verify a production build, run `npm run build` from `apps/web`.
+
+## 7. Run the automated tests
 
 Stop the API with Ctrl+C, then run:
 
@@ -88,7 +104,7 @@ Some integration tests require PostgreSQL. The CI pipeline runs them against a d
 
 ## Current limitations
 
-- The web frontend is not implemented yet.
+- The React + Vite frontend currently provides a read-only provision-candidate review workspace.
 - Six legacy POST mutation endpoints intentionally return HTTP 503. Do not attempt to use them to create or evaluate scenarios.
 - Live Keycloak token validation and positive/negative authorization verification remain outstanding.
 - The fictional fixture is for software testing only, not legal or regulatory reliance.

@@ -188,16 +188,26 @@ def get_provision_candidate_review_package(
 
     document = SqlAlchemyDocumentRepository(session).get(candidate.document_id)
     if document is None:
-        raise HTTPException(status_code=409, detail="Candidate document provenance is missing")
+        raise HTTPException(
+            status_code=409, detail="Candidate document provenance is missing"
+        )
     source = SqlAlchemySourceRepository(session).get(document.source_id)
     if source is None:
-        raise HTTPException(status_code=409, detail="Candidate source provenance is missing")
+        raise HTTPException(
+            status_code=409, detail="Candidate source provenance is missing"
+        )
     artifact = SqlAlchemySourceArtifactRepository(session).get(candidate.artifact_id)
     if artifact is None:
-        raise HTTPException(status_code=409, detail="Candidate artifact provenance is missing")
-    segment = SqlAlchemyExtractionSegmentRepository(session).get(candidate.extraction_segment_id)
+        raise HTTPException(
+            status_code=409, detail="Candidate artifact provenance is missing"
+        )
+    segment = SqlAlchemyExtractionSegmentRepository(session).get(
+        candidate.extraction_segment_id
+    )
     if segment is None:
-        raise HTTPException(status_code=409, detail="Candidate extraction segment is missing")
+        raise HTTPException(
+            status_code=409, detail="Candidate extraction segment is missing"
+        )
 
     if artifact.document_id != document.id or artifact.source_id != source.id:
         raise HTTPException(
@@ -205,7 +215,8 @@ def get_provision_candidate_review_package(
         )
     if segment.artifact_id != artifact.id:
         raise HTTPException(
-            status_code=409, detail="Candidate segment artifact association is inconsistent"
+            status_code=409,
+            detail="Candidate segment artifact association is inconsistent",
         )
     if candidate.source_start is None and candidate.source_end is None:
         content_matches = segment.text == candidate.text
@@ -216,7 +227,8 @@ def get_provision_candidate_review_package(
     else:
         content_matches = (
             0 <= candidate.source_start < candidate.source_end <= len(segment.text)
-            and segment.text[candidate.source_start : candidate.source_end] == candidate.text
+            and segment.text[candidate.source_start : candidate.source_end]
+            == candidate.text
         )
         parent_locator = segment.locator
         if parent_locator is None:
@@ -226,11 +238,15 @@ def get_provision_candidate_review_package(
                 else f"sequence={segment.sequence}"
             )
         locator_matches = candidate.locator == (
-            f"{parent_locator};segment_chars={candidate.source_start}-{candidate.source_end}"
+            (
+                f"{parent_locator};segment_chars="
+                f"{candidate.source_start}-{candidate.source_end}"
+            )
         )
     if not content_matches or not locator_matches:
         raise HTTPException(
-            status_code=409, detail="Candidate content does not match its extraction segment"
+            status_code=409,
+            detail="Candidate content does not match its extraction segment",
         )
     if not segment.extraction_id:
         raise HTTPException(
@@ -240,7 +256,8 @@ def get_provision_candidate_review_package(
     extraction = SqlAlchemyExtractionRunRepository(session).get(segment.extraction_id)
     if extraction is None or extraction.artifact_id != artifact.id:
         raise HTTPException(
-            status_code=409, detail="Candidate extraction-run provenance is inconsistent"
+            status_code=409,
+            detail="Candidate extraction-run provenance is inconsistent",
         )
     if extraction.input_checksum_sha256 != artifact.checksum_sha256:
         raise HTTPException(

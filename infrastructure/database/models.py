@@ -267,6 +267,14 @@ class ExtractionSegmentModel(Base):
 
 class ProvisionCandidateModel(Base):
     __tablename__ = "provision_candidates"
+    __table_args__ = (
+        CheckConstraint(
+            "(source_start IS NULL AND source_end IS NULL) OR "
+            "(source_start IS NOT NULL AND source_end IS NOT NULL "
+            "AND source_start >= 0 AND source_end > source_start)",
+            name="ck_provision_candidate_source_span",
+        ),
+    )
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     document_id: Mapped[str] = mapped_column(String(64), ForeignKey("documents.id"), nullable=False, index=True)
     artifact_id: Mapped[str] = mapped_column(String(64), ForeignKey("source_artifacts.id", ondelete="CASCADE"), nullable=False, index=True)

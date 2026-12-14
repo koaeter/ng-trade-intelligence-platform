@@ -257,6 +257,8 @@ def get_provision_candidate_review_package(
             extraction_segment_id=candidate.extraction_segment_id,
             text=candidate.text,
             locator=candidate.locator,
+            source_start=candidate.source_start,
+            source_end=candidate.source_end,
             candidate_type=candidate.candidate_type,
             status=candidate.status.value,
         ),

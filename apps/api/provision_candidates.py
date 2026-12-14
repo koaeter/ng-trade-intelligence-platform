@@ -24,6 +24,8 @@ class ProvisionCandidateCatalogueResponse(BaseModel):
     extraction_segment_id: str
     text: str
     locator: str
+    source_start: int | None
+    source_end: int | None
     candidate_type: str
     status: str
 
@@ -50,6 +52,8 @@ def list_provision_candidates(
             extraction_segment_id=candidate.extraction_segment_id,
             text=candidate.text,
             locator=candidate.locator,
+            source_start=candidate.source_start,
+            source_end=candidate.source_end,
             candidate_type=candidate.candidate_type,
             status=candidate.status.value,
         )
@@ -205,7 +209,22 @@ def get_provision_candidate_review_package(
         raise HTTPException(
             status_code=409, detail="Candidate segment artifact association is inconsistent"
         )
-    if segment.text != candidate.text or (segment.locator or "") != candidate.locator:
+    if candidate.source_start is None and candidate.source_end is None:
+        content_matches = segment.text == candidate.text
+        locator_matches = (segment.locator or "") == candidate.locator
+    elif candidate.source_start is None or candidate.source_end is None:
+        content_matches = False
+        locator_matches = False
+    else:
+        content_matches = (
+            0 <= candidate.source_start < candidate.source_end <= len(segment.text)
+            and segment.text[candidate.source_start : candidate.source_end] == candidate.text
+        )
+        parent_locator = segment.locator or f"sequence={segment.sequence}"
+        locator_matches = candidate.locator == (
+            f"{parent_locator};segment_chars={candidate.source_start}-{candidate.source_end}"
+        )
+    if not content_matches or not locator_matches:
         raise HTTPException(
             status_code=409, detail="Candidate content does not match its extraction segment"
         )

@@ -10,7 +10,7 @@ from packages.domain.source.provision_candidates import ProvisionCandidate
 # Boundaries are deliberately structural: blank-line paragraphs and list markers
 # at the beginning of a physical line. Sentence punctuation is never a boundary.
 _LIST_ITEM_START = re.compile(
-    r"^[ \t]*(?:\(\d+\)|\d+[.)]|[ivxlcdm]+[.)]|[a-z][.)])[ \t]+",
+    r"^[ \t]*(?:\(\d+\)|\([ivxlcdm]+\)|\d+[.)]|[ivxlcdm]+[.)]|[a-z][.)])[ \t]+",
     re.IGNORECASE | re.MULTILINE,
 )
 _PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n+")

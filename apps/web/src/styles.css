@@ -48,7 +48,10 @@ h1 { margin: 10px 0 7px; font: 700 clamp(27px, 3vw, 36px) Manrope, sans-serif; l
 .search-label label { font: 10px "DM Mono", monospace; letter-spacing: 1px; color: #526b61; }
 .search-label span { color: #87918b; font-size: 11px; }
 .search-form { display: flex; gap: 8px; flex: 1; max-width: 690px; }
-.search-form input { min-width: 0; flex: 1; border: 1px solid #dfe6df; background: #fafbf9; padding: 11px 13px; color: var(--ink); outline: none; font: 12px "DM Mono", monospace; }
+.search-form { flex-wrap: wrap; }
+.search-form input { min-width: 190px; flex: 1; border: 1px solid #dfe6df; background: #fafbf9; padding: 11px 13px; color: var(--ink); outline: none; font: 12px "DM Mono", monospace; }
+.document-select { min-width: 190px; max-width: 42%; flex: 0 1 42%; border: 1px solid #dfe6df; background: #fafbf9; padding: 11px 10px; color: #52675d; outline: none; font-size: 11px; }
+.document-select:focus { border-color: #5a8b78; box-shadow: 0 0 0 3px #5a8b7818; }
 .search-form input:focus { border-color: #5a8b78; box-shadow: 0 0 0 3px #5a8b7818; }
 .search-form button { border: 0; background: #1a594b; color: white; padding: 0 18px; font-size: 11px; font-weight: 600; }
 .search-form button:disabled { opacity: .6; cursor: wait; }
@@ -151,6 +154,8 @@ blockquote { margin: 0; padding: 17px 19px; background: #f7f9f5; border-left: 3p
   .page-heading p { max-width: 320px; line-height: 1.5; }
   .search-panel { align-items: stretch; flex-direction: column; gap: 12px; padding: 15px; }
   .search-form { max-width: none; }
+  .document-select { max-width: 100%; flex: 1 1 100%; }
+  .search-form input { flex: 1 1 100%; }
   .search-form button { padding: 0 12px; }
   .content-grid { grid-template-columns: 1fr; }
   .candidate-panel { min-height: 250px; }

@@ -18,7 +18,10 @@ from infrastructure.database.repositories import (
     SqlAlchemyProvisionCandidateRepository,
     SqlAlchemyProvisionCandidateReviewRepository,
 )
-from packages.domain.source.provision_candidates import ProvisionCandidate, ProvisionCandidateStatus
+from packages.domain.source.provision_candidates import (
+    ProvisionCandidate,
+    ProvisionCandidateStatus,
+)
 
 
 @pytest.mark.integration
@@ -74,7 +77,9 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                 session.flush()
 
                 candidate_repository = SqlAlchemyProvisionCandidateRepository(session)
-                review_repository = SqlAlchemyProvisionCandidateReviewRepository(session)
+                review_repository = SqlAlchemyProvisionCandidateReviewRepository(
+                    session
+                )
                 for candidate_id in ("candidate-b", "candidate-a", "candidate-c"):
                     segment_id = f"segment-{candidate_id}"
                     session.execute(
@@ -239,9 +244,11 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                 ]
                 assert history[0].reason == "Source text checked"
                 assert review_repository.list_for_candidate("candidate-b") == []
-                assert (
-                    len(review_repository.list_for_candidate("candidate-a", limit=1, offset=1)) == 1
-                )
+                assert len(
+                    review_repository.list_for_candidate(
+                        "candidate-a", limit=1, offset=1
+                    )
+                ) == 1
     finally:
         with engine.begin() as connection:
             connection.execute(text(f"DROP SCHEMA IF EXISTS {quoted_schema} CASCADE"))

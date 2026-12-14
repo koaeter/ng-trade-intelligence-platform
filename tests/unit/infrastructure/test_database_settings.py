@@ -38,3 +38,31 @@ def test_production_accepts_dedicated_security_audit_database_url(monkeypatch):
     settings = DatabaseSettings(_env_file=None)
 
     assert settings.security_audit_database_url == audit_database_url
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        (
+            "postgresql://trade:secret@db.example:5432/trade",
+            "postgresql+psycopg://trade:secret@db.example:5432/trade",
+        ),
+        (
+            "postgres://trade:secret@db.example:5432/trade",
+            "postgresql+psycopg://trade:secret@db.example:5432/trade",
+        ),
+        (
+            "postgresql+psycopg://trade:secret@localhost:5432/trade",
+            "postgresql+psycopg://trade:secret@localhost:5432/trade",
+        ),
+    ],
+)
+def test_database_url_normalizes_managed_postgres_schemes(
+    monkeypatch, url, expected
+):
+    monkeypatch.setenv("APP_ENV", "staging")
+    monkeypatch.setenv("TRADE_DATABASE_URL", url)
+
+    settings = DatabaseSettings(_env_file=None)
+
+    assert settings.database_url == expected

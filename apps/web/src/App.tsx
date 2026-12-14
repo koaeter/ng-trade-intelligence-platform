@@ -18,6 +18,8 @@ type Candidate = {
   extraction_segment_id: string;
   text: string;
   locator: string;
+  source_start: number | null;
+  source_end: number | null;
   candidate_type: string;
   status: string;
 };
@@ -340,10 +342,15 @@ function App() {
                   <div className="section-title"><span>01</span><h3>Extracted provision candidate</h3></div>
                   <blockquote>{reviewPackage.candidate.text}</blockquote>
                   <div className="evidence-meta">
+                    <span><small>PARENT SEGMENT OFFSETS</small><strong>{reviewPackage.candidate.source_start !== null && reviewPackage.candidate.source_end !== null ? `${reviewPackage.candidate.source_start}–${reviewPackage.candidate.source_end}` : "Full segment / legacy record"}</strong></span>
                     <span><small>CLASSIFICATION</small><strong>{reviewPackage.candidate.candidate_type.replaceAll("_", " ")}</strong></span>
                     <span><small>SOURCE LOCATION</small><strong>{reviewPackage.segment.locator || reviewPackage.candidate.locator || "Not recorded"}</strong></span>
                     <span><small>PAGE</small><strong>{reviewPackage.segment.page_number ?? "Not recorded"}</strong></span>
                   </div>
+                  <details className="parent-segment-context">
+                    <summary>View complete parent extraction segment</summary>
+                    <pre>{reviewPackage.segment.text}</pre>
+                  </details>
                 </section>
 
                 <section className="evidence-section">

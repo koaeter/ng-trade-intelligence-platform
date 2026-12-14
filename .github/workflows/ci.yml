@@ -42,6 +42,14 @@ jobs:
           pre-commit run --files
           scripts/validate_nafdac_real_source.py
           tests/integration/test_postgres_provision_candidate_repositories.py
+          packages/application/source/provision_extraction.py
+          packages/domain/source/provision_candidates.py
+          infrastructure/database/models.py
+          infrastructure/database/repositories.py
+          apps/api/provision_candidates.py
+          migrations/versions/0046_provision_candidate_source_spans.py
+          tests/unit/application/test_extract_provision_candidates.py
+          tests/api/test_provision_candidates.py
           .github/workflows/ci.yml
           .github/workflows/nafdac-real-source-validation.yml
           render.yaml

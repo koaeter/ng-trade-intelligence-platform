@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 
+type DocumentRecord = {
+  id: string;
+  source_id: string;
+  title: string;
+  document_type: string;
+  publication_date: string | null;
+  effective_from: string | null;
+  effective_to: string | null;
+  version_label: string | null;
+};
+
 type Candidate = {
   id: string;
   document_id: string;
@@ -114,6 +125,7 @@ function shortId(value: string): string {
 function App() {
   const [documentId, setDocumentId] = useState(DEFAULT_DOCUMENT_ID);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [reviewPackage, setReviewPackage] = useState<ReviewPackage | null>(null);
   const [offset, setOffset] = useState(0);
@@ -128,6 +140,9 @@ function App() {
     api<{ status: string }>("/health")
       .then(() => active && setApiOnline(true))
       .catch(() => active && setApiOnline(false));
+    api<DocumentRecord[]>("/api/v1/documents?limit=500&offset=0")
+      .then((result) => active && setDocuments(result))
+      .catch(() => active && setDocuments([]));
     return () => {
       active = false;
     };
@@ -233,11 +248,24 @@ function App() {
               void loadCandidates(0);
             }}
           >
+            <select
+              className="document-select"
+              aria-label="Choose a registered document"
+              value={documents.some((document) => document.id === documentId) ? documentId : ""}
+              onChange={(event) => setDocumentId(event.target.value)}
+            >
+              <option value="">Choose from registered documents…</option>
+              {documents.map((document) => (
+                <option key={document.id} value={document.id}>
+                  {document.title} — {document.id}
+                </option>
+              ))}
+            </select>
             <input
               id="document-id"
               value={documentId}
               onChange={(event) => setDocumentId(event.target.value)}
-              placeholder="Enter document ID"
+              placeholder="Or enter a document ID"
               spellCheck={false}
             />
             <button type="submit" disabled={loadingList}>

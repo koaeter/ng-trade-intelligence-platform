@@ -1085,6 +1085,8 @@ class SqlAlchemyProvisionCandidateRepository:
             locator=candidate.locator,
             candidate_type=candidate.candidate_type,
             status=candidate.status.value,
+            source_start=candidate.source_start,
+            source_end=candidate.source_end,
         ))
         self._session.flush()
 
@@ -1093,6 +1095,7 @@ class SqlAlchemyProvisionCandidateRepository:
         return None if row is None else ProvisionCandidate(
             row.id, row.document_id, row.artifact_id, row.extraction_segment_id,
             row.text, row.locator, row.candidate_type, ProvisionCandidateStatus(row.status),
+            row.source_start, row.source_end,
         )
 
     def list_for_document(
@@ -1115,6 +1118,7 @@ class SqlAlchemyProvisionCandidateRepository:
             ProvisionCandidate(
                 row.id, row.document_id, row.artifact_id, row.extraction_segment_id,
                 row.text, row.locator, row.candidate_type, ProvisionCandidateStatus(row.status),
+                row.source_start, row.source_end,
             )
             for row in rows
         ]

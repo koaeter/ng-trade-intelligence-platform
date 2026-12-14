@@ -1,6 +1,6 @@
 """Read-only provision-candidate catalogue query routes."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -110,9 +110,9 @@ class ReviewPackageDocumentResponse(BaseModel):
     id: str
     title: str
     document_type: str
-    publication_date: datetime | None
-    effective_from: datetime | None
-    effective_to: datetime | None
+    publication_date: date | None
+    effective_from: date | None
+    effective_to: date | None
     version_label: str | None
 
 

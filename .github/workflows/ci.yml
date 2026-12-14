@@ -369,4 +369,3 @@ jobs:
         run: npm test -- --run
       - name: Build web application
         run: npm run build
-

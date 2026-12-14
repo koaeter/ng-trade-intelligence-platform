@@ -94,3 +94,196 @@ def list_provision_candidate_reviews(
         )
         for review in reviews
     ]
+
+
+class ReviewPackageSourceResponse(BaseModel):
+    id: str
+    name: str
+    organization: str
+    source_type: str
+    jurisdiction: str | None
+    official_url: str | None
+    status: str
+
+
+class ReviewPackageDocumentResponse(BaseModel):
+    id: str
+    title: str
+    document_type: str
+    publication_date: datetime | None
+    effective_from: datetime | None
+    effective_to: datetime | None
+    version_label: str | None
+
+
+class ReviewPackageArtifactResponse(BaseModel):
+    id: str
+    kind: str
+    checksum_sha256: str
+    acquired_at: datetime
+    mime_type: str | None
+    original_filename: str | None
+    processing_state: str
+    acquisition_event_id: str | None
+
+
+class ReviewPackageExtractionResponse(BaseModel):
+    id: str
+    artifact_id: str
+    input_checksum_sha256: str
+    extractor: str
+    extractor_version: str
+    extracted_at: datetime
+    ocr_used: bool
+
+
+class ReviewPackageSegmentResponse(BaseModel):
+    id: str
+    artifact_id: str
+    extraction_id: str | None
+    sequence: int
+    text: str
+    page_number: int | None
+    section: str | None
+    source_start: int | None
+    source_end: int | None
+    locator: str | None
+
+
+class ProvisionCandidateReviewPackageResponse(BaseModel):
+    candidate: ProvisionCandidateCatalogueResponse
+    source: ReviewPackageSourceResponse
+    document: ReviewPackageDocumentResponse
+    artifact: ReviewPackageArtifactResponse
+    extraction: ReviewPackageExtractionResponse
+    segment: ReviewPackageSegmentResponse
+    reviews: list[ProvisionCandidateReviewResponse]
+
+
+@router.get(
+    "/{candidate_id}/review-package",
+    response_model=ProvisionCandidateReviewPackageResponse,
+)
+def get_provision_candidate_review_package(
+    candidate_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    review_limit: int = Query(default=100, ge=1, le=500),
+    review_offset: int = Query(default=0, ge=0),
+) -> ProvisionCandidateReviewPackageResponse:
+    """Assemble read-only candidate context with verified provenance links."""
+    from infrastructure.database.repositories import (
+        SqlAlchemyExtractionRunRepository,
+        SqlAlchemyExtractionSegmentRepository,
+        SqlAlchemySourceArtifactRepository,
+        SqlAlchemySourceRepository,
+    )
+
+    candidate = SqlAlchemyProvisionCandidateRepository(session).get(candidate_id)
+    if candidate is None:
+        raise HTTPException(status_code=404, detail="Provision candidate not found")
+
+    document = SqlAlchemyDocumentRepository(session).get(candidate.document_id)
+    if document is None:
+        raise HTTPException(status_code=409, detail="Candidate document provenance is missing")
+    source = SqlAlchemySourceRepository(session).get(document.source_id)
+    if source is None:
+        raise HTTPException(status_code=409, detail="Candidate source provenance is missing")
+    artifact = SqlAlchemySourceArtifactRepository(session).get(candidate.artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=409, detail="Candidate artifact provenance is missing")
+    segment = SqlAlchemyExtractionSegmentRepository(session).get(
+        candidate.extraction_segment_id
+    )
+    if segment is None:
+        raise HTTPException(status_code=409, detail="Candidate extraction segment is missing")
+
+    if artifact.document_id != document.id or artifact.source_id != source.id:
+        raise HTTPException(status_code=409, detail="Candidate artifact associations are inconsistent")
+    if segment.artifact_id != artifact.id:
+        raise HTTPException(status_code=409, detail="Candidate segment artifact association is inconsistent")
+    if segment.text != candidate.text or (segment.locator or "") != candidate.locator:
+        raise HTTPException(status_code=409, detail="Candidate content does not match its extraction segment")
+    if not segment.extraction_id:
+        raise HTTPException(status_code=409, detail="Candidate segment has no extraction-run provenance")
+
+    extraction = SqlAlchemyExtractionRunRepository(session).get(segment.extraction_id)
+    if extraction is None or extraction.artifact_id != artifact.id:
+        raise HTTPException(status_code=409, detail="Candidate extraction-run provenance is inconsistent")
+
+    reviews = SqlAlchemyProvisionCandidateReviewRepository(session).list_for_candidate(
+        candidate_id,
+        limit=review_limit,
+        offset=review_offset,
+    )
+    return ProvisionCandidateReviewPackageResponse(
+        candidate=ProvisionCandidateCatalogueResponse(
+            id=candidate.id,
+            document_id=candidate.document_id,
+            artifact_id=candidate.artifact_id,
+            extraction_segment_id=candidate.extraction_segment_id,
+            text=candidate.text,
+            locator=candidate.locator,
+            candidate_type=candidate.candidate_type,
+            status=candidate.status.value,
+        ),
+        source=ReviewPackageSourceResponse(
+            id=source.id,
+            name=source.name,
+            organization=source.organization,
+            source_type=source.source_type,
+            jurisdiction=source.jurisdiction,
+            official_url=source.official_url,
+            status=source.status.value,
+        ),
+        document=ReviewPackageDocumentResponse(
+            id=document.id,
+            title=document.title,
+            document_type=document.document_type,
+            publication_date=document.publication_date,
+            effective_from=document.effective_from,
+            effective_to=document.effective_to,
+            version_label=document.version_label,
+        ),
+        artifact=ReviewPackageArtifactResponse(
+            id=artifact.id,
+            kind=artifact.kind.value,
+            checksum_sha256=artifact.checksum_sha256,
+            acquired_at=artifact.acquired_at,
+            mime_type=artifact.mime_type,
+            original_filename=artifact.original_filename,
+            processing_state=artifact.processing_state.value,
+            acquisition_event_id=artifact.acquisition_event_id,
+        ),
+        extraction=ReviewPackageExtractionResponse(
+            id=extraction.id,
+            artifact_id=extraction.artifact_id,
+            input_checksum_sha256=extraction.input_checksum_sha256,
+            extractor=extraction.extractor,
+            extractor_version=extraction.extractor_version,
+            extracted_at=extraction.extracted_at,
+            ocr_used=extraction.ocr_used,
+        ),
+        segment=ReviewPackageSegmentResponse(
+            id=segment.id,
+            artifact_id=segment.artifact_id,
+            extraction_id=segment.extraction_id,
+            sequence=segment.sequence,
+            text=segment.text,
+            page_number=segment.page_number,
+            section=segment.section,
+            source_start=segment.source_start,
+            source_end=segment.source_end,
+            locator=segment.locator,
+        ),
+        reviews=[
+            ProvisionCandidateReviewResponse(
+                id=review.id,
+                candidate_id=review.candidate_id,
+                reviewer_reference=review.reviewer_reference,
+                decision=review.decision.value,
+                reason=review.reason,
+                reviewed_at=review.reviewed_at,
+            )
+            for review in reviews
+        ],
+    )

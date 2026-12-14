@@ -200,6 +200,8 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                     "candidate-a",
                     "candidate-b",
                     "candidate-c",
+                    "candidate-shared-a",
+                    "candidate-shared-b",
                 ]
                 assert [
                     item.id

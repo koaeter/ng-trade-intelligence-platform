@@ -22,7 +22,7 @@ Candidate text is an exact substring of the parent extraction segment. Whitespac
 
 Each candidate retains its parent extraction segment ID, artifact ID, document ID, and page/segment locator. Candidate IDs are deterministic SHA-256-derived identifiers based on the parent segment ID and the segment-relative character span.
 
-Migration `0046_provision_candidate_source_spans` adds nullable `source_start` and `source_end` integer columns to `provision_candidates`. They are offsets into the exact parent extraction segment text. Nullable values preserve compatibility with candidates created before this pass.
+Migration `0046_provision_candidate_source_spans` adds nullable `source_start` and `source_end` integer columns to `provision_candidates`, plus a database constraint requiring both offsets to be null (legacy rows) or a valid non-negative, non-empty span. They are offsets into the exact parent extraction segment text. Nullable values preserve compatibility with candidates created before this pass.
 
 The read-only candidate catalogue and review-package API expose the offsets. The review-package endpoint verifies that the offsets are in bounds, the exact parent substring equals candidate text, and the candidate locator matches the parent locator and span. Legacy full-segment candidates retain the previous equality check.
 
@@ -44,7 +44,7 @@ Unit tests cover paragraph and list boundaries, exact substring preservation, se
 
 ## Verification
 
-CI run [#49268696319](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/49268696319) passed: full migration chain through revision 0046, repeatable PostgreSQL seeds, canonical evaluation, read-only API smoke tests, Ruff, mypy, frontend tests/build, and Docker image build. The Python suite reported 501 passed, 1 skipped, and 32 warnings.
+CI run [#49269197631](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/49269197631) passed: full migration chain through revision 0046, repeatable PostgreSQL seeds, canonical evaluation, read-only API smoke tests, Ruff, mypy, frontend tests/build, and Docker image build. The Python suite reported 501 passed, 1 skipped, and 32 warnings.
 
 ## Governance
 

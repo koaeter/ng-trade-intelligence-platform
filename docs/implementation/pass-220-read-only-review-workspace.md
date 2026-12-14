@@ -19,15 +19,16 @@ The application lives under `apps/web` and is built independently from the Pytho
 The first workspace is a provision-candidate review interface. It allows a user to:
 
 1. Check whether the API health endpoint is reachable.
-2. Search provision candidates by registered document ID.
-3. Navigate candidate pages in groups of 100.
-4. Select a candidate and load its provenance-validated review package.
-5. Inspect candidate text, classification and source locator.
-6. Inspect the registered authority and open its official URL.
-7. Inspect document metadata, acquisition metadata and artifact SHA-256.
-8. Inspect extraction engine/version, OCR status, exact segment and offsets.
-9. Inspect existing review history.
-10. Copy record identifiers for traceability.
+2. Discover registered documents through the read-only document catalogue.
+3. Search provision candidates by selecting a document or entering its ID.
+4. Navigate candidate pages in groups of 100.
+5. Select a candidate and load its provenance-validated review package.
+6. Inspect candidate text, classification and source locator.
+7. Inspect the registered authority and open its official URL.
+8. Inspect document metadata, acquisition metadata and artifact SHA-256.
+9. Inspect extraction engine/version, OCR status, exact segment and offsets.
+10. Inspect existing review history.
+11. Copy record identifiers for traceability.
 
 The initial search field is prefilled with the NAFDAC guideline document ID. Registration of that document in a local seed does not imply that the PDF has been acquired locally or that candidates exist in that database. The real-source manual workflow uses temporary CI infrastructure; its results are not automatically copied into a developer's local database.
 
@@ -36,6 +37,7 @@ The initial search field is prefilled with the NAFDAC guideline document ID. Reg
 The browser consumes only existing read-only routes:
 
 - `GET /health`
+- `GET /api/v1/documents?limit=500&offset=0`
 - `GET /api/v1/provision-candidates?document_id=...`
 - `GET /api/v1/provision-candidates/{candidate_id}/review-package`
 

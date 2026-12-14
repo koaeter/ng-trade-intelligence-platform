@@ -46,7 +46,7 @@ jobs:
           packages/domain/source/provision_candidates.py
           apps/api/provision_candidates.py
           migrations/versions/0046_provision_candidate_source_spans.py
-          migrations/versions/0047_provision_candidate_source_span_uniqueness.py
+          migrations/versions/0047_provision_candidate_segment_spans.py
           .github/workflows/ci.yml
           .github/workflows/nafdac-real-source-validation.yml
           render.yaml

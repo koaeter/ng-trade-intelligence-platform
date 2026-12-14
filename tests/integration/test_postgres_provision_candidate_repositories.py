@@ -125,7 +125,75 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                             locator="page 1",
                         )
                     )
+
+                # Multiple exact source spans from one extraction segment are valid.
+                session.execute(
+                    text(
+                        """
+                        INSERT INTO extraction_runs (
+                            id, artifact_id, input_checksum_sha256, extractor,
+                            extractor_version, extracted_at, ocr_used
+                        ) VALUES (
+                            'run-shared', 'artifact-1', :checksum, 'integration-extractor',
+                            '1', :extracted_at, false
+                        )
+                        """
+                    ),
+                    {
+                        "checksum": "c" * 64,
+                        "extracted_at": datetime(2026, 12, 1, tzinfo=UTC),
+                    },
+                )
+                session.execute(
+                    text(
+                        """
+                        INSERT INTO extraction_segments (
+                            id, artifact_id, extraction_id, sequence, text, page_number, locator
+                        ) VALUES (
+                            'segment-shared', 'artifact-1', 'run-shared', 99,
+                            'First provision. Second provision.', 1, 'page 1'
+                        )
+                        """
+                    )
+                )
+                candidate_repository.add(
+                    ProvisionCandidate(
+                        id="candidate-shared-a",
+                        document_id="document-1",
+                        artifact_id="artifact-1",
+                        extraction_segment_id="segment-shared",
+                        text="First provision.",
+                        locator="page 1",
+                        source_start=0,
+                        source_end=17,
+                    )
+                )
+                candidate_repository.add(
+                    ProvisionCandidate(
+                        id="candidate-shared-b",
+                        document_id="document-1",
+                        artifact_id="artifact-1",
+                        extraction_segment_id="segment-shared",
+                        text="Second provision.",
+                        locator="page 1",
+                        source_start=18,
+                        source_end=36,
+                    )
+                )
                 session.commit()
+
+                shared_candidates = [
+                    item
+                    for item in candidate_repository.list_for_document("document-1")
+                    if item.extraction_segment_id == "segment-shared"
+                ]
+                assert [item.id for item in shared_candidates] == [
+                    "candidate-shared-a",
+                    "candidate-shared-b",
+                ]
+                assert [
+                    (item.source_start, item.source_end) for item in shared_candidates
+                ] == [(0, 17), (18, 36)]
 
                 listed = candidate_repository.list_for_document("document-1")
                 assert [item.id for item in listed] == [

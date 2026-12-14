@@ -19,10 +19,10 @@ Install the development dependencies, then run:
 
 ```bash
 pre-commit install
-pre-commit run --all-files
+pre-commit run
 ```
 
-The default commit hook runs on staged files. CI currently runs the hooks on the actively maintained NAFDAC validation runner, the new PostgreSQL candidate repository integration test, and the deployment/workflow YAML files. This is deliberate: the repository has an acknowledged legacy Ruff backlog, so the new hook does not claim that every historical Python file is already lint-clean.
+The default commit hook runs on staged files. Do not run the Ruff hooks across every historical file until the legacy Ruff backlog has been separately reviewed. CI currently runs the hooks on the actively maintained NAFDAC validation runner, the new PostgreSQL candidate repository integration test, and the deployment/workflow YAML files. This is deliberate: the repository has an acknowledged legacy Ruff backlog, so the new hook does not claim that every historical Python file is already lint-clean.
 
 ## Verification
 

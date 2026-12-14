@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 from uuid import uuid4
 
 from infrastructure.acquisition.http import HTTPSourceFetcher
@@ -136,12 +137,15 @@ def main() -> None:
                 session.rollback()
             raise
 
+        extracted_texts = SqlAlchemyExtractedTextRepository(session)
+        extraction_runs = SqlAlchemyExtractionRunRepository(session)
+        extraction_segments = SqlAlchemyExtractionSegmentRepository(session)
         extracted = ExtractRegisteredArtifact(
             artifacts,
             sources,
-            SqlAlchemyExtractedTextRepository(session),
-            SqlAlchemyExtractionRunRepository(session),
-            SqlAlchemyExtractionSegmentRepository(session),
+            extracted_texts,
+            extraction_runs,
+            extraction_segments,
             ExtractedTextService(storage, [PDFExtractor()]),
         )
         try:
@@ -155,8 +159,8 @@ def main() -> None:
             artifacts,
             documents,
             sources,
-            SqlAlchemyExtractionRunRepository(session),
-            SqlAlchemyExtractionSegmentRepository(session),
+            extraction_runs,
+            extraction_segments,
             SqlAlchemyProvisionCandidateRepository(session),
         )
         try:
@@ -174,35 +178,98 @@ def main() -> None:
         if current_source is None:
             raise RuntimeError("NAFDAC source could not be reloaded after candidate extraction")
 
-        print(
-            json.dumps(
+        segment_by_id = {segment.id: segment for segment in persisted.segments}
+        candidate_records = []
+        for candidate in candidates.candidates:
+            segment = segment_by_id.get(candidate.extraction_segment_id)
+            if segment is None:
+                raise RuntimeError(
+                    f"Candidate {candidate.id} references a missing extraction segment"
+                )
+            candidate_records.append(
                 {
-                    "source_id": SOURCE_ID,
-                    "document_id": DOCUMENT_ID,
-                    "endpoint_verification": verified.verification_status.value,
-                    "acquisition_event_id": acquired.acquisition_event_id,
-                    "artifact_id": acquired.artifact.id,
-                    "artifact_sha256": acquired.artifact.checksum_sha256,
-                    "artifact_size_bytes": acquisition_event.content_length,
-                    "mime_type": acquired.artifact.mime_type,
-                    "extraction_run_id": persisted.extraction_run.id,
-                    "page_count": persisted.result.page_count,
-                    "extracted_character_count": len(persisted.result.text),
-                    "segment_count": len(persisted.segments),
-                    "provision_candidate_count": len(candidates.candidates),
-                    "provision_candidate_ids": [
-                        candidate.id for candidate in candidates.candidates
-                    ],
-                    "provision_candidates_status": "UNCLASSIFIED",
-                    "source_lifecycle_status": current_source.status.value,
-                    "extractor": persisted.result.extractor,
-                    "extractor_version": persisted.result.extractor_version,
-                    "human_review": "NOT_STARTED",
-                    "requirement_promotion": "NOT_PERFORMED",
-                },
-                indent=2,
+                    "candidate_id": candidate.id,
+                    "document_id": candidate.document_id,
+                    "artifact_id": candidate.artifact_id,
+                    "extraction_run_id": candidates.extraction_run_id,
+                    "extraction_segment_id": candidate.extraction_segment_id,
+                    "candidate_text": candidate.text,
+                    "candidate_locator": candidate.locator,
+                    "candidate_type": candidate.candidate_type,
+                    "candidate_status": candidate.status.value,
+                    "segment_sequence": segment.sequence,
+                    "segment_page_number": segment.page_number,
+                    "segment_section": segment.section,
+                    "segment_source_start": segment.source_start,
+                    "segment_source_end": segment.source_end,
+                    "segment_locator": segment.locator,
+                    "segment_text": segment.text,
+                }
             )
+
+        report = {
+            "report_schema_version": 1,
+            "workflow_status": "SUCCEEDED",
+            "validation_scope": {
+                "human_review": "NOT_STARTED",
+                "requirement_promotion": "NOT_PERFORMED",
+                "legal_status_assessment": "NOT_PERFORMED",
+                "candidate_interpretation": "NOT_PERFORMED",
+            },
+            "source": {
+                "source_id": SOURCE_ID,
+                "document_id": DOCUMENT_ID,
+                "document_title": document.title,
+                "official_url": OFFICIAL_URL,
+                "endpoint_verification": verified.verification_status.value,
+                "source_lifecycle_status": current_source.status.value,
+            },
+            "acquisition": {
+                "acquisition_event_id": acquired.acquisition_event_id,
+                "artifact_id": acquired.artifact.id,
+                "artifact_sha256": acquired.artifact.checksum_sha256,
+                "artifact_size_bytes": acquisition_event.content_length,
+                "mime_type": acquired.artifact.mime_type,
+                "requested_url": acquisition_event.requested_url,
+                "retrieved_url": acquisition_event.retrieved_url,
+                "http_status": acquisition_event.http_status,
+                "content_type": acquisition_event.content_type,
+            },
+            "extraction": {
+                "extraction_run_id": persisted.extraction_run.id,
+                "input_checksum_sha256": persisted.extraction_run.input_checksum_sha256,
+                "extractor": persisted.result.extractor,
+                "extractor_version": persisted.result.extractor_version,
+                "ocr_used": persisted.result.ocr_used,
+                "page_count": persisted.result.page_count,
+                "extracted_character_count": len(persisted.result.text),
+                "extracted_text": persisted.result.text,
+                "segments": [
+                    {
+                        "segment_id": segment.id,
+                        "sequence": segment.sequence,
+                        "page_number": segment.page_number,
+                        "section": segment.section,
+                        "source_start": segment.source_start,
+                        "source_end": segment.source_end,
+                        "locator": segment.locator,
+                        "text": segment.text,
+                    }
+                    for segment in persisted.segments
+                ],
+            },
+            "provision_candidates": candidate_records,
+            "provision_candidate_count": len(candidate_records),
+        }
+        report_path = Path(
+            os.getenv("NAFDAC_REPORT_PATH", "artifacts/nafdac-validation-report.json")
         )
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+            encoding="utf-8",
+        )
+        print(json.dumps(report, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

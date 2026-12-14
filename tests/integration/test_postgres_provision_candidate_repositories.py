@@ -64,7 +64,7 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                         id="artifact-1",
                         source_id="source-1",
                         document_id="document-1",
-                        kind="ORIGINAL",
+                        kind="PDF",
                         storage_key="integration/artifact.pdf",
                         checksum_sha256="a" * 64,
                         acquired_at=datetime(2026, 12, 1, tzinfo=UTC),

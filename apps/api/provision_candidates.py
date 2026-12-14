@@ -195,9 +195,7 @@ def get_provision_candidate_review_package(
     artifact = SqlAlchemySourceArtifactRepository(session).get(candidate.artifact_id)
     if artifact is None:
         raise HTTPException(status_code=409, detail="Candidate artifact provenance is missing")
-    segment = SqlAlchemyExtractionSegmentRepository(session).get(
-        candidate.extraction_segment_id
-    )
+    segment = SqlAlchemyExtractionSegmentRepository(session).get(candidate.extraction_segment_id)
     if segment is None:
         raise HTTPException(status_code=409, detail="Candidate extraction segment is missing")
 

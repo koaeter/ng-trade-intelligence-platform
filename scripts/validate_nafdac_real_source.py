@@ -51,9 +51,7 @@ def main() -> None:
     if not os.getenv("TRADE_CLAMAV_HOST"):
         raise RuntimeError("TRADE_CLAMAV_HOST is required for real-source validation")
 
-    storage_root = os.getenv(
-        "TRADE_OBJECT_STORAGE_ROOT", ".data/nafdac-source-artifacts"
-    )
+    storage_root = os.getenv("TRADE_OBJECT_STORAGE_ROOT", ".data/nafdac-source-artifacts")
     storage = LocalObjectStorage(storage_root)
     scanner = configured_malware_scanner()
     validator = ContentValidationService(scanner)

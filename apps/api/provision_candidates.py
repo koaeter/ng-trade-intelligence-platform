@@ -220,7 +220,7 @@ def get_provision_candidate_review_package(
             0 <= candidate.source_start < candidate.source_end <= len(segment.text)
             and segment.text[candidate.source_start : candidate.source_end] == candidate.text
         )
-        parent_locator = segment.locator or f"sequence={segment.sequence}"
+        parent_locator = segment.locator or (f"page={segment.page_number};sequence={segment.sequence}" if segment.page_number is not None else f"sequence={segment.sequence}")
         locator_matches = candidate.locator == (
             f"{parent_locator};segment_chars={candidate.source_start}-{candidate.source_end}"
         )

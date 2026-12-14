@@ -175,8 +175,10 @@ jobs:
           ruff check
           infrastructure/security/keycloak.py
           infrastructure/security/audit.py
+          infrastructure/security/staging_access.py
           infrastructure/security/keycloak_fastapi.py
           infrastructure/database/config.py
+          infrastructure/security/staging_access.py
           infrastructure/database/session.py
           infrastructure/database/rule_set_audit_writer.py
           infrastructure/database/security_audit_models.py
@@ -241,6 +243,9 @@ jobs:
           tests/api/test_requirement_candidates.py
           packages/domain/source/provision_candidates.py
           apps/api/evidence.py
+          apps/api/web.py
+          tests/unit/infrastructure/test_staging_access.py
+          tests/unit/api/test_web_delivery.py
           scripts/seed_master_data.py
           scripts/seed_regulatory_fixture.py
           scripts/seed_nigerian_source_registry.py
@@ -345,3 +350,13 @@ jobs:
         run: npm test -- --run
       - name: Build web application
         run: npm run build
+
+
+  deployment-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Render Blueprint YAML syntax
+        run: ruby -e "require 'yaml'; YAML.load_file('render.yaml', aliases: true); puts 'Render Blueprint YAML syntax is valid'"
+      - name: Build staging Docker image
+        run: docker build --tag ng-trade-intelligence-staging:ci .

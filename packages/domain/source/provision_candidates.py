@@ -20,6 +20,8 @@ class ProvisionCandidate:
     locator: str
     candidate_type: str = "UNCLASSIFIED"
     status: ProvisionCandidateStatus = ProvisionCandidateStatus.EXTRACTED
+    source_start: int | None = None
+    source_end: int | None = None
 
 
 @dataclass(frozen=True)

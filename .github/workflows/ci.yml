@@ -341,5 +341,7 @@ jobs:
           node-version: "22"
       - name: Install web dependencies
         run: npm install --no-audit --no-fund
+      - name: Test web review interactions
+        run: npm test -- --run
       - name: Build web application
         run: npm run build

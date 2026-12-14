@@ -42,6 +42,10 @@ The NAFDAC validation report now includes candidate span offsets alongside the e
 
 Unit tests cover paragraph and list boundaries, exact substring preservation, segment-relative offsets, deterministic IDs independent of input list order, page-local continuation handling, punctuation safety, and empty segments. API tests cover span-aware review-package verification and legacy full-segment compatibility. The migration chain and PostgreSQL integration suite verify the new persistence shape.
 
+## Verification
+
+CI run [#49268696319](https://github.com/koaeter/ng-trade-intelligence-platform/actions/runs/49268696319) passed: full migration chain through revision 0046, repeatable PostgreSQL seeds, canonical evaluation, read-only API smoke tests, Ruff, mypy, frontend tests/build, and Docker image build. The Python suite reported 501 passed, 1 skipped, and 32 warnings.
+
 ## Governance
 
 No candidate is accepted, rejected, classified as a legal provision, or promoted to a requirement by this segmentation pass. Human review and publication remain separate governed operations.

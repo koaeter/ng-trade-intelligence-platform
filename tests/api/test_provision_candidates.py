@@ -47,6 +47,8 @@ def test_list_provision_candidates_checks_document_and_paginates(monkeypatch):
     assert response[0].id == "candidate-1"
     assert response[0].artifact_id == "artifact-1"
     assert response[0].extraction_segment_id == "run-1:segment:0"
+    assert response[0].source_start is None
+    assert response[0].source_end is None
     assert response[0].candidate_type == "UNCLASSIFIED"
     assert response[0].status == "EXTRACTED"
 

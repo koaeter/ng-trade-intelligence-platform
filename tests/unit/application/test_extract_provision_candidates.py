@@ -212,10 +212,10 @@ def test_candidate_extraction_requires_source_in_extracted_or_candidate_state():
 
 def test_structural_segmentation_preserves_exact_paragraph_and_list_text():
     text = (
-        "Application procedure\\n\\n"
-        "1. Apply three weeks before export.\\n"
-        "Provide the exporter details.\\n\\n"
-        "(i) Submit the NXP.\\n"
+        "Application procedure\n\n"
+        "1. Apply three weeks before export.\n"
+        "Provide the exporter details.\n\n"
+        "(i) Submit the NXP.\n"
         "(ii) Submit the invoice."
     )
     segment = ExtractionSegment(
@@ -232,7 +232,7 @@ def test_structural_segmentation_preserves_exact_paragraph_and_list_text():
 
     assert [candidate.text for candidate in candidates] == [
         "Application procedure",
-        "1. Apply three weeks before export.\\nProvide the exporter details.",
+        "1. Apply three weeks before export.\nProvide the exporter details.",
         "(i) Submit the NXP.",
         "(ii) Submit the invoice.",
     ]
@@ -281,7 +281,7 @@ def test_sentence_punctuation_does_not_create_candidate_boundaries():
 
 def test_empty_or_whitespace_segments_produce_no_candidates():
     segments = [
-        ExtractionSegment("s0", "artifact-1", 0, "  \\n \\t", extraction_id="run"),
+        ExtractionSegment("s0", "artifact-1", 0, "  \n \t", extraction_id="run"),
         ExtractionSegment("s1", "artifact-1", 1, "", extraction_id="run"),
     ]
 

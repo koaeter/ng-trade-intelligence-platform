@@ -299,3 +299,116 @@ def test_get_provision_candidate_review_package_rejects_mismatched_segment(monke
 
     assert error.value.status_code == 409
     assert "content does not match" in error.value.detail
+
+
+def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database):
+    from datetime import UTC, datetime
+
+    from infrastructure.database.repositories import (
+        SqlAlchemyDocumentRepository,
+        SqlAlchemyExtractionRunRepository,
+        SqlAlchemyExtractionSegmentRepository,
+        SqlAlchemyProvisionCandidateRepository,
+        SqlAlchemyProvisionCandidateReviewRepository,
+        SqlAlchemySourceArtifactRepository,
+        SqlAlchemySourceRepository,
+    )
+    from packages.domain.source.artifacts import (
+        ArtifactKind,
+        ArtifactProcessingState,
+        SourceArtifact,
+    )
+    from packages.domain.source.extraction import ExtractionRun, ExtractionSegment
+    from packages.domain.source.models import Source, SourceStatus
+    from packages.domain.source.provision_candidates import (
+        ProvisionCandidateStatus,
+    )
+
+    session = security_audit_database()
+    acquired_at = datetime(2026, 12, 1, tzinfo=UTC)
+    source = Source(
+        "source-db",
+        "NAFDAC guideline",
+        "NAFDAC",
+        "OFFICIAL_GUIDELINE",
+        "ng",
+        "https://example.gov.ng/guideline.pdf",
+        SourceStatus.CANDIDATE,
+    )
+    document = Document(
+        "document-db",
+        source.id,
+        "Export guideline",
+        "GUIDELINE",
+    )
+    artifact = SourceArtifact(
+        "artifact-db",
+        source.id,
+        document.id,
+        ArtifactKind.PDF,
+        "private-storage-key",
+        "b" * 64,
+        acquired_at,
+        "application/pdf",
+        "guideline.pdf",
+        ArtifactProcessingState.EXTRACTED,
+        "acquisition-db",
+    )
+    extraction = ExtractionRun(
+        "run-db",
+        artifact.id,
+        None,
+        artifact.checksum_sha256,
+        "pypdf-extractor",
+        "1",
+        acquired_at,
+        False,
+    )
+    segment = ExtractionSegment(
+        "segment-db",
+        artifact.id,
+        0,
+        "The exporter shall obtain a certificate.",
+        2,
+        None,
+        0,
+        42,
+        "page=2",
+        extraction.id,
+    )
+    candidate = ProvisionCandidate(
+        "candidate-db",
+        document.id,
+        artifact.id,
+        segment.id,
+        segment.text,
+        segment.locator or "",
+    )
+
+    SqlAlchemySourceRepository(session).add(source)
+    SqlAlchemyDocumentRepository(session).add(document)
+    SqlAlchemySourceArtifactRepository(session).add(artifact)
+    SqlAlchemyExtractionRunRepository(session).add(extraction)
+    SqlAlchemyExtractionSegmentRepository(session).add(segment)
+    SqlAlchemyProvisionCandidateRepository(session).add(candidate)
+    SqlAlchemyProvisionCandidateReviewRepository(session).add(
+        candidate.id,
+        "reviewer-db",
+        ProvisionCandidateStatus.REVIEWED,
+        "Checked against source",
+        acquired_at,
+    )
+    session.commit()
+
+    response = api.get_provision_candidate_review_package(candidate.id, session)
+
+    assert response.candidate.id == candidate.id
+    assert response.source.name == source.name
+    assert response.document.title == document.title
+    assert response.artifact.checksum_sha256 == artifact.checksum_sha256
+    assert response.extraction.input_checksum_sha256 == artifact.checksum_sha256
+    assert response.segment.text == segment.text
+    assert response.reviews[0].reviewer_reference == "reviewer-db"
+    assert "private-storage-key" not in response.model_dump_json()
+
+    session.close()

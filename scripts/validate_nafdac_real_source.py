@@ -193,6 +193,8 @@ def main() -> None:
                     "extraction_segment_id": candidate.extraction_segment_id,
                     "candidate_text": candidate.text,
                     "candidate_locator": candidate.locator,
+                    "candidate_source_start": candidate.source_start,
+                    "candidate_source_end": candidate.source_end,
                     "candidate_type": candidate.candidate_type,
                     "candidate_status": candidate.status.value,
                     "segment_sequence": segment.sequence,

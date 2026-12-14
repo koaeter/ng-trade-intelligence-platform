@@ -51,6 +51,9 @@ jobs:
           .github/workflows/nafdac-real-source-validation.yml
           render.yaml
           .pre-commit-config.yaml
+      - name: Show formatter changes for diagnosis
+        if: always()
+        run: git diff --
       - name: Verify the complete migration chain on a fresh PostgreSQL database
         env:
           APP_ENV: development

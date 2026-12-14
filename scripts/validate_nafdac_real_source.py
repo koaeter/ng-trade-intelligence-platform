@@ -39,6 +39,7 @@ from packages.application.source.source_ingestion import SourceIngestionService
 from packages.application.source.verify_authority_endpoint import VerifyAuthorityEndpoint
 
 SOURCE_ID = "nafdac-food-export-permit-guideline"
+_CURRENT_PHASE = "initialization"
 DOCUMENT_ID = "doc-nafdac-food-export-permit-guideline"
 ENDPOINT_ID = "nafdac-food-export-permit-guideline"
 OFFICIAL_URL = (
@@ -47,7 +48,8 @@ OFFICIAL_URL = (
 )
 
 
-def main() -> None:
+def _run_validation() -> None:
+    global _CURRENT_PHASE
     if not os.getenv("TRADE_CLAMAV_HOST"):
         raise RuntimeError("TRADE_CLAMAV_HOST is required for real-source validation")
 
@@ -88,6 +90,7 @@ def main() -> None:
         ):
             raise RuntimeError("Seeded NAFDAC registry identity does not match the expected URL")
 
+        _CURRENT_PHASE = "endpoint_verification"
         verifier = VerifyAuthorityEndpoint(endpoints)
         try:
             verified = verifier.execute(ENDPOINT_ID, fetcher)
@@ -100,6 +103,7 @@ def main() -> None:
         if verified.verification_status.value != "VERIFIED":
             raise RuntimeError("NAFDAC endpoint did not reach VERIFIED state")
 
+        _CURRENT_PHASE = "source_acquisition_and_artifact_persistence"
         ingestion = SourceIngestionService(
             artifact_acquisition,
             artifacts,
@@ -135,6 +139,7 @@ def main() -> None:
                 session.rollback()
             raise
 
+        _CURRENT_PHASE = "document_extraction_and_segment_persistence"
         extracted_texts = SqlAlchemyExtractedTextRepository(session)
         extraction_runs = SqlAlchemyExtractionRunRepository(session)
         extraction_segments = SqlAlchemyExtractionSegmentRepository(session)
@@ -153,6 +158,7 @@ def main() -> None:
             session.rollback()
             raise
 
+        _CURRENT_PHASE = "provision_candidate_extraction_and_persistence"
         candidate_extraction = ExtractProvisionCandidates(
             artifacts,
             documents,
@@ -168,6 +174,7 @@ def main() -> None:
             session.rollback()
             raise
 
+        _CURRENT_PHASE = "report_assembly"
         acquisition_event = events.get(acquired.acquisition_event_id)
         if acquisition_event is None:
             raise RuntimeError("Persisted acquisition event could not be reloaded")
@@ -265,11 +272,41 @@ def main() -> None:
             os.getenv("NAFDAC_REPORT_PATH", "artifacts/nafdac-validation-report.json")
         )
         report_path.parent.mkdir(parents=True, exist_ok=True)
+        _CURRENT_PHASE = "report_write"
         report_path.write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         print(json.dumps(report, indent=2, ensure_ascii=False))
+
+
+def main() -> None:
+    """Run validation and always leave a machine-readable outcome report."""
+    report_path = Path(
+        os.getenv("NAFDAC_REPORT_PATH", "artifacts/nafdac-validation-report.json")
+    )
+    try:
+        _run_validation()
+    except Exception as exc:
+        report = {
+            "report_schema_version": 1,
+            "workflow_status": "FAILED",
+            "failed_phase": _CURRENT_PHASE,
+            "error_type": type(exc).__name__,
+            "error_message": str(exc),
+            "validation_scope": {
+                "human_review": "NOT_STARTED",
+                "requirement_promotion": "NOT_PERFORMED",
+                "legal_status_assessment": "NOT_PERFORMED",
+            },
+        }
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+            encoding="utf-8",
+        )
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        raise
 
 
 if __name__ == "__main__":

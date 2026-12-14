@@ -352,7 +352,7 @@ jobs:
         run: npm run build
 
 
-  deployment-image:
+  docker_build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

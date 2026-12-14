@@ -10,6 +10,7 @@ from sqlalchemy import (
     JSON,
     String,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -268,6 +269,13 @@ class ExtractionSegmentModel(Base):
 class ProvisionCandidateModel(Base):
     __tablename__ = "provision_candidates"
     __table_args__ = (
+        UniqueConstraint(
+            "document_id",
+            "extraction_segment_id",
+            "source_start",
+            "source_end",
+            name="uq_provision_candidates_document_segment_span",
+        ),
         CheckConstraint(
             "(source_start IS NULL AND source_end IS NULL) OR "
             "(source_start IS NOT NULL AND source_end IS NOT NULL "

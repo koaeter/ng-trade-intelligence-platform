@@ -374,15 +374,19 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
         acquired_at,
         False,
     )
+    candidate_text = "The exporter shall obtain a certificate."
+    parent_text = f"Application procedure. {candidate_text} Supporting documents follow."
+    candidate_start = len("Application procedure. ")
+    candidate_end = candidate_start + len(candidate_text)
     segment = ExtractionSegment(
         "segment-db",
         artifact.id,
         0,
-        "The exporter shall obtain a certificate.",
+        parent_text,
         2,
         None,
         0,
-        42,
+        len(parent_text),
         "page=2",
         extraction.id,
     )
@@ -391,8 +395,10 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
         document.id,
         artifact.id,
         segment.id,
-        segment.text,
-        segment.locator or "",
+        candidate_text,
+        f"page=2;segment_chars={candidate_start}-{candidate_end}",
+        source_start=candidate_start,
+        source_end=candidate_end,
     )
 
     SqlAlchemySourceRepository(session).add(source)
@@ -420,6 +426,9 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     assert response.artifact.checksum_sha256 == artifact.checksum_sha256
     assert response.extraction.input_checksum_sha256 == artifact.checksum_sha256
     assert response.segment.text == segment.text
+    assert response.candidate.text == candidate_text
+    assert response.candidate.source_start == candidate_start
+    assert response.candidate.source_end == candidate_end
     assert response.reviews[0].reviewer_reference == "reviewer-db"
     assert "private-storage-key" not in response.model_dump_json()
 

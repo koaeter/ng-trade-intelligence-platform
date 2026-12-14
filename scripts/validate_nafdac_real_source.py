@@ -28,15 +28,23 @@ from infrastructure.storage.local import LocalObjectStorage
 from packages.application.source.artifact_acquisition import ArtifactAcquisitionService
 from packages.application.source.content_validation import ContentValidationService
 from packages.application.source.document_extraction import ExtractedTextService
-from packages.application.source.extract_provision_candidates import ExtractProvisionCandidates
-from packages.application.source.extract_registered_artifact import ExtractRegisteredArtifact
-from packages.application.source.registered_document_ingestion import IngestRegisteredDocument
+from packages.application.source.extract_provision_candidates import (
+    ExtractProvisionCandidates,
+)
+from packages.application.source.extract_registered_artifact import (
+    ExtractRegisteredArtifact,
+)
+from packages.application.source.registered_document_ingestion import (
+    IngestRegisteredDocument,
+)
 from packages.application.source.source_acquisition import (
     RegisteredSourceAcquisitionService,
     SourceAcquisitionPolicy,
 )
 from packages.application.source.source_ingestion import SourceIngestionService
-from packages.application.source.verify_authority_endpoint import VerifyAuthorityEndpoint
+from packages.application.source.verify_authority_endpoint import (
+    VerifyAuthorityEndpoint,
+)
 
 SOURCE_ID = "nafdac-food-export-permit-guideline"
 _CURRENT_PHASE = "initialization"
@@ -53,7 +61,9 @@ def _run_validation() -> None:
     if not os.getenv("TRADE_CLAMAV_HOST"):
         raise RuntimeError("TRADE_CLAMAV_HOST is required for real-source validation")
 
-    storage_root = os.getenv("TRADE_OBJECT_STORAGE_ROOT", ".data/nafdac-source-artifacts")
+    storage_root = os.getenv(
+        "TRADE_OBJECT_STORAGE_ROOT", ".data/nafdac-source-artifacts"
+    )
     storage = LocalObjectStorage(storage_root)
     scanner = configured_malware_scanner()
     validator = ContentValidationService(scanner)
@@ -88,7 +98,9 @@ def _run_validation() -> None:
             or source.endpoint_id != ENDPOINT_ID
             or document.source_id != SOURCE_ID
         ):
-            raise RuntimeError("Seeded NAFDAC registry identity does not match the expected URL")
+            raise RuntimeError(
+                "Seeded NAFDAC registry identity does not match the expected URL"
+            )
 
         _CURRENT_PHASE = "endpoint_verification"
         verifier = VerifyAuthorityEndpoint(endpoints)
@@ -181,7 +193,9 @@ def _run_validation() -> None:
 
         current_source = sources.get(SOURCE_ID)
         if current_source is None:
-            raise RuntimeError("NAFDAC source could not be reloaded after candidate extraction")
+            raise RuntimeError(
+                "NAFDAC source could not be reloaded after candidate extraction"
+            )
 
         segment_by_id = {segment.id: segment for segment in persisted.segments}
         candidate_records = []

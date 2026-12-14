@@ -46,6 +46,9 @@ jobs:
           .github/workflows/nafdac-real-source-validation.yml
           render.yaml
           .pre-commit-config.yaml
+      - name: Show pre-commit formatter changes when hooks modify files
+        if: failure()
+        run: git diff -- .github/workflows/ci.yml scripts/validate_nafdac_real_source.py tests/integration/test_postgres_provision_candidate_repositories.py
       - name: Verify the complete migration chain on a fresh PostgreSQL database
         env:
           APP_ENV: development

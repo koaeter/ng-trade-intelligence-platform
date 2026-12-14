@@ -38,7 +38,7 @@ class ProvisionCandidateExtractor:
                     continue
                 locator = self._candidate_locator(segment, start, end)
                 digest = hashlib.sha256(
-                    f"{segment.id}:{start}:{end}".encode("utf-8")
+                    f"{segment.id}:{start}:{end}".encode()
                 ).hexdigest()[:32]
                 candidates.append(
                     ProvisionCandidate(
@@ -65,7 +65,7 @@ class ProvisionCandidateExtractor:
 
         ordered = sorted(boundaries)
         spans: list[tuple[int, int]] = []
-        for start, end in zip(ordered, ordered[1:]):
+        for start, end in zip(ordered, ordered[1:], strict=False):
             while start < end and text[start].isspace():
                 start += 1
             while end > start and text[end - 1].isspace():

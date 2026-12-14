@@ -133,9 +133,9 @@ def test_provision_candidates_are_persisted_from_latest_extraction_run():
     assert candidate.document_id == "document-1"
     assert candidate.artifact_id == "artifact-1"
     assert candidate.extraction_segment_id == "run-latest:segment:0"
-    assert candidate.locator == "page=3;segment_chars=0-39"
+    assert candidate.locator == "page=3;segment_chars=0-38"
     assert candidate.source_start == 0
-    assert candidate.source_end == 39
+    assert candidate.source_end == 38
     assert candidate.candidate_type == "UNCLASSIFIED"
     assert candidates.items == {candidate.id: candidate}
     assert source.updated.status is SourceStatus.CANDIDATE

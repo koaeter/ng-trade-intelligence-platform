@@ -1,3 +1,4 @@
+import os
 from urllib.parse import urlparse
 from datetime import date
 from uuid import uuid4
@@ -7,6 +8,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 from infrastructure.security.audit import record_blocked_mutation
+from infrastructure.security.staging_access import install_staging_access
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -67,6 +69,16 @@ from packages.domain.scenario.models import ExportScenario
 from packages.domain.source.models import Document, Provision, Source
 
 app = FastAPI(title="NG Trade Intelligence Platform API", version="0.1.0")
+
+_app_environment = os.getenv(
+    "APP_ENV", os.getenv("TRADE_APP_ENV", "development")
+).strip().casefold()
+if _app_environment == "staging":
+    install_staging_access(
+        app,
+        username=os.getenv("STAGING_BASIC_AUTH_USERNAME"),
+        password=os.getenv("STAGING_BASIC_AUTH_PASSWORD"),
+    )
 
 from apps.api.requirements import router as requirements_router
 
@@ -1121,3 +1133,8 @@ def get_evidence(evidence_id: str, session: Session = Depends(get_session)) -> E
 from apps.api.requirement_candidates import router as requirement_candidates_router
 
 app.include_router(requirement_candidates_router)
+
+
+from apps.api.web import router as web_router
+
+app.include_router(web_router)

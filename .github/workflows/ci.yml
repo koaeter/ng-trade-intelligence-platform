@@ -37,6 +37,15 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Run pre-commit on maintained source and deployment files
+        run: >-
+          pre-commit run --files
+          scripts/validate_nafdac_real_source.py
+          tests/integration/test_postgres_provision_candidate_repositories.py
+          .github/workflows/ci.yml
+          .github/workflows/nafdac-real-source-validation.yml
+          render.yaml
+          .pre-commit-config.yaml
       - name: Verify the complete migration chain on a fresh PostgreSQL database
         env:
           APP_ENV: development

@@ -65,6 +65,14 @@ The first AI service is an application-layer capability, not yet exposed as a pu
 
 The web application now has a first read-only review vertical slice. Broader exporter, analyst, administration and market-intelligence workflows remain future work. The web build is checked independently in CI. The canonical evaluation path has a CI-only PostgreSQL demonstration, but no public scenario-creation or evaluation endpoint is enabled.
 
+## Protected staging deployment
+
+A Render Blueprint, Docker image and HTTP Basic Auth staging gate are available for a
+short-lived, read-only review environment. See the
+[Render staging deployment guide](docs/deployment/render-staging.md) before creating
+resources. Free Render Postgres expires after 30 days and has no backups; this is not
+a production deployment.
+
 ## Local development
 
 Use Python 3.11 or newer, Docker Desktop with Docker Compose, and follow the [local backend demo guide](docs/development/local-backend-demo.md).

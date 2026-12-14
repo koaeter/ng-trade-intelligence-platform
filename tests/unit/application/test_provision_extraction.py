@@ -23,10 +23,13 @@ def test_extraction_segments_become_reviewable_candidates():
     candidates = ProvisionCandidateExtractor().extract("doc-1", segments)
 
     assert len(candidates) == 1
-    assert candidates[0].id == "artifact-1:segment:0:candidate"
+    assert candidates[0].id.startswith("cand:")
     assert candidates[0].document_id == "doc-1"
     assert candidates[0].extraction_segment_id == "artifact-1:segment:0"
     assert candidates[0].text == "Certificate of origin is required."
+    assert candidates[0].locator == "page=4;segment_chars=1-35"
+    assert candidates[0].source_start == 1
+    assert candidates[0].source_end == 35
     assert candidates[0].status == ProvisionCandidateStatus.EXTRACTED
     assert candidates[0].candidate_type == "UNCLASSIFIED"
 

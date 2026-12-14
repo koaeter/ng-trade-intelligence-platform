@@ -7,6 +7,7 @@ The first functional web application is a React 18 + TypeScript interface built 
 The workspace is read-only and consumes the existing FastAPI endpoints:
 
 - `GET /health` — API connectivity indicator.
+- `GET /api/v1/documents?limit=500&offset=0` — registered-document picker.
 - `GET /api/v1/provision-candidates?document_id=...` — candidate catalogue.
 - `GET /api/v1/provision-candidates/{candidate_id}/review-package` — candidate, registered source, document, artifact checksum, extraction run, exact segment and review history.
 

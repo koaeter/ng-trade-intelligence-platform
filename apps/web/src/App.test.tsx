@@ -111,7 +111,7 @@ describe("provision-candidate review workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /find candidates/i }));
 
     expect(await screen.findByText("NAFDAC export guideline")).toBeInTheDocument();
-    expect(await screen.findByText(candidate.text)).toBeInTheDocument();
+    expect((await screen.findAllByText(candidate.text)).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("pypdf-extractor")).toBeInTheDocument();
     expect(screen.getByText("ACQUIRED ARTIFACT SHA-256")).toBeInTheDocument();
     expect(screen.getByText("No review decisions have been recorded for this candidate.")).toBeInTheDocument();

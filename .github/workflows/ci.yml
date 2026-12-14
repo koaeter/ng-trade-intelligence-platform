@@ -276,6 +276,7 @@ jobs:
           tests/integration/test_requirement_candidate_review_integrity_migration.py
           tests/integration/test_explicit_requirement_scope_migration.py
           tests/integration/test_requirement_candidate_condition_review_migration.py
+          tests/integration/test_postgres_provision_candidate_repositories.py
       - name: Type check security and lifecycle boundary
         run: >-
           mypy --follow-imports=silent

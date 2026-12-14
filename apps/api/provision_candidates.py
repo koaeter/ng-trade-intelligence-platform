@@ -221,7 +221,8 @@ def get_provision_candidate_review_package(
         )
     if extraction.input_checksum_sha256 != artifact.checksum_sha256:
         raise HTTPException(
-            status_code=409, detail="Extraction input checksum does not match the acquired artifact"
+            status_code=409,
+            detail="Extraction input checksum does not match the acquired artifact",
         )
 
     reviews = SqlAlchemyProvisionCandidateReviewRepository(session).list_for_candidate(

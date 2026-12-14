@@ -150,3 +150,152 @@ def test_list_provision_candidate_reviews_returns_404_for_unknown_candidate(monk
         )
 
     assert error.value.status_code == 404
+
+
+def test_get_provision_candidate_review_package_assembles_verified_provenance(monkeypatch):
+    from datetime import UTC, date, datetime
+    from types import SimpleNamespace
+
+    import infrastructure.database.repositories as repositories
+    from packages.domain.source.artifacts import ArtifactKind, ArtifactProcessingState
+    from packages.domain.source.models import SourceStatus
+    from packages.domain.source.provision_candidates import ProvisionCandidateStatus
+
+    candidate = ProvisionCandidate(
+        "candidate-1", "document-1", "artifact-1", "segment-1",
+        "An exporter must obtain a certificate.", "page=2",
+    )
+    source = SimpleNamespace(
+        id="source-1", name="NAFDAC guidance", organization="NAFDAC",
+        source_type="OFFICIAL_GUIDELINE", jurisdiction="ng",
+        official_url="https://example.gov.ng/guideline.pdf",
+        status=SourceStatus.CANDIDATE,
+    )
+    document = Document(
+        "document-1", "source-1", "Export guidance", "GUIDELINE",
+        date(2026, 1, 1), None, None, "UNSPECIFIED",
+    )
+    acquired_at = datetime(2026, 12, 1, tzinfo=UTC)
+    artifact = SimpleNamespace(
+        id="artifact-1", source_id="source-1", document_id="document-1",
+        kind=ArtifactKind.PDF, checksum_sha256="a" * 64, acquired_at=acquired_at,
+        mime_type="application/pdf", original_filename="guideline.pdf",
+        processing_state=ArtifactProcessingState.EXTRACTED,
+        acquisition_event_id="acquisition-1",
+    )
+    extraction = SimpleNamespace(
+        id="run-1", artifact_id="artifact-1", input_checksum_sha256="a" * 64,
+        extractor="pypdf-extractor", extractor_version="1",
+        extracted_at=acquired_at, ocr_used=False,
+    )
+    segment = SimpleNamespace(
+        id="segment-1", artifact_id="artifact-1", extraction_id="run-1",
+        sequence=0, text=candidate.text, page_number=2, section=None,
+        source_start=0, source_end=40, locator="page=2",
+    )
+    review = SimpleNamespace(
+        id="review-1", candidate_id="candidate-1", reviewer_reference="reviewer-1",
+        decision=ProvisionCandidateStatus.REVIEWED, reason="Checked",
+        reviewed_at=acquired_at,
+    )
+
+    class Candidates:
+        def __init__(self, session): pass
+        def get(self, candidate_id): return candidate
+
+    class Documents:
+        def __init__(self, session): pass
+        def get(self, document_id): return document
+
+    class Sources:
+        def __init__(self, session): pass
+        def get(self, source_id): return source
+
+    class Artifacts:
+        def __init__(self, session): pass
+        def get(self, artifact_id): return artifact
+
+    class Segments:
+        def __init__(self, session): pass
+        def get(self, segment_id): return segment
+
+    class Extractions:
+        def __init__(self, session): pass
+        def get(self, extraction_id): return extraction
+
+    class Reviews:
+        def __init__(self, session): pass
+        def list_for_candidate(self, candidate_id, limit=None, offset=0):
+            assert (candidate_id, limit, offset) == ("candidate-1", 10, 5)
+            return [review]
+
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyDocumentRepository", Documents)
+    monkeypatch.setattr(repositories, "SqlAlchemySourceRepository", Sources)
+    monkeypatch.setattr(repositories, "SqlAlchemySourceArtifactRepository", Artifacts)
+    monkeypatch.setattr(repositories, "SqlAlchemyExtractionSegmentRepository", Segments)
+    monkeypatch.setattr(repositories, "SqlAlchemyExtractionRunRepository", Extractions)
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateReviewRepository", Reviews)
+
+    response = api.get_provision_candidate_review_package(
+        "candidate-1", object(), review_limit=10, review_offset=5
+    )
+
+    assert response.candidate.id == "candidate-1"
+    assert response.source.id == "source-1"
+    assert response.document.publication_date == date(2026, 1, 1)
+    assert response.artifact.checksum_sha256 == "a" * 64
+    assert response.extraction.extractor == "pypdf-extractor"
+    assert response.segment.page_number == 2
+    assert response.reviews[0].decision == "REVIEWED"
+
+
+def test_get_provision_candidate_review_package_rejects_mismatched_segment(monkeypatch):
+    from types import SimpleNamespace
+
+    import infrastructure.database.repositories as repositories
+    from packages.domain.source.provision_candidates import ProvisionCandidate
+
+    candidate = ProvisionCandidate(
+        "candidate-1", "document-1", "artifact-1", "segment-1",
+        "Candidate text", "page=1",
+    )
+
+    class Candidates:
+        def __init__(self, session): pass
+        def get(self, candidate_id): return candidate
+
+    class Documents:
+        def __init__(self, session): pass
+        def get(self, document_id):
+            return Document("document-1", "source-1", "Guidance", "GUIDELINE")
+
+    class Sources:
+        def __init__(self, session): pass
+        def get(self, source_id):
+            return SimpleNamespace(id="source-1")
+
+    class Artifacts:
+        def __init__(self, session): pass
+        def get(self, artifact_id):
+            return SimpleNamespace(id="artifact-1", document_id="document-1", source_id="source-1")
+
+    class Segments:
+        def __init__(self, session): pass
+        def get(self, segment_id):
+            return SimpleNamespace(
+                id="segment-1", artifact_id="artifact-1", text="Different text",
+                locator="page=1", extraction_id="run-1",
+            )
+
+    monkeypatch.setattr(api, "SqlAlchemyProvisionCandidateRepository", Candidates)
+    monkeypatch.setattr(api, "SqlAlchemyDocumentRepository", Documents)
+    monkeypatch.setattr(repositories, "SqlAlchemySourceRepository", Sources)
+    monkeypatch.setattr(repositories, "SqlAlchemySourceArtifactRepository", Artifacts)
+    monkeypatch.setattr(repositories, "SqlAlchemyExtractionSegmentRepository", Segments)
+
+    with pytest.raises(HTTPException) as error:
+        api.get_provision_candidate_review_package("candidate-1", object())
+
+    assert error.value.status_code == 409
+    assert "content does not match" in error.value.detail

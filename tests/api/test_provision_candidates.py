@@ -400,7 +400,9 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     )
     session.commit()
 
-    response = api.get_provision_candidate_review_package(candidate.id, session)
+    response = api.get_provision_candidate_review_package(
+        candidate.id, session, review_limit=100, review_offset=0
+    )
 
     assert response.candidate.id == candidate.id
     assert response.source.name == source.name

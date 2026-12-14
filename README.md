@@ -63,7 +63,7 @@ This repository has progressed beyond the initial architecture stage:
 
 The first AI service is an application-layer capability, not yet exposed as a public API workflow or persisted in the database. The next implementation step is a controlled read-only query path over existing extracted text. No AI-generated output can create or activate regulatory rules.
 
-The web application is not implemented yet. The current testable milestone is the backend API and database-backed domain services. The canonical evaluation path has a CI-only PostgreSQL demonstration, but no public scenario-creation or evaluation endpoint is enabled.
+The web application now has a first read-only review vertical slice. Broader exporter, analyst, administration and market-intelligence workflows remain future work. The web build is checked independently in CI. The canonical evaluation path has a CI-only PostgreSQL demonstration, but no public scenario-creation or evaluation endpoint is enabled.
 
 ## Local development
 

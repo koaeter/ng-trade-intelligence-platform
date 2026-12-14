@@ -219,6 +219,10 @@ def get_provision_candidate_review_package(
         raise HTTPException(
             status_code=409, detail="Candidate extraction-run provenance is inconsistent"
         )
+    if extraction.input_checksum_sha256 != artifact.checksum_sha256:
+        raise HTTPException(
+            status_code=409, detail="Extraction input checksum does not match the acquired artifact"
+        )
 
     reviews = SqlAlchemyProvisionCandidateReviewRepository(session).list_for_candidate(
         candidate_id,

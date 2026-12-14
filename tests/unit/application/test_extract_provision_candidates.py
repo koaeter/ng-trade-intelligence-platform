@@ -7,6 +7,7 @@ from packages.application.source.extract_provision_candidates import (
 )
 from packages.domain.source.artifacts import ArtifactKind, ArtifactProcessingState, SourceArtifact
 from packages.domain.source.extraction import ExtractionRun, ExtractionSegment
+from packages.application.source.provision_extraction import ProvisionCandidateExtractor
 from packages.domain.source.models import Document, Source, SourceStatus
 
 
@@ -128,11 +129,13 @@ def test_provision_candidates_are_persisted_from_latest_extraction_run():
     assert result.extraction_run_id == "run-latest"
     assert len(result.candidates) == 1
     candidate = result.candidates[0]
-    assert candidate.id == "run-latest:segment:0:candidate"
+    assert candidate.id.startswith("cand:")
     assert candidate.document_id == "document-1"
     assert candidate.artifact_id == "artifact-1"
     assert candidate.extraction_segment_id == "run-latest:segment:0"
-    assert candidate.locator == "page=3"
+    assert candidate.locator == "page=3;segment_chars=0-39"
+    assert candidate.source_start == 0
+    assert candidate.source_end == 39
     assert candidate.candidate_type == "UNCLASSIFIED"
     assert candidates.items == {candidate.id: candidate}
     assert source.updated.status is SourceStatus.CANDIDATE
@@ -204,3 +207,82 @@ def test_candidate_extraction_requires_source_in_extracted_or_candidate_state():
 
     assert candidates.items == {}
     assert source.updated is None
+
+
+
+def test_structural_segmentation_preserves_exact_paragraph_and_list_text():
+    text = (
+        "Application procedure\\n\\n"
+        "1. Apply three weeks before export.\\n"
+        "Provide the exporter details.\\n\\n"
+        "(i) Submit the NXP.\\n"
+        "(ii) Submit the invoice."
+    )
+    segment = ExtractionSegment(
+        "run:segment:0",
+        "artifact-1",
+        0,
+        text,
+        page_number=1,
+        locator="page=1",
+        extraction_id="run",
+    )
+
+    candidates = ProvisionCandidateExtractor().extract("document-1", [segment])
+
+    assert [candidate.text for candidate in candidates] == [
+        "Application procedure",
+        "1. Apply three weeks before export.\\nProvide the exporter details.",
+        "(i) Submit the NXP.",
+        "(ii) Submit the invoice.",
+    ]
+    for candidate in candidates:
+        assert text[candidate.source_start : candidate.source_end] == candidate.text
+        assert candidate.extraction_segment_id == segment.id
+        assert candidate.locator.endswith(
+            f"segment_chars={candidate.source_start}-{candidate.source_end}"
+        )
+        assert candidate.candidate_type == "UNCLASSIFIED"
+
+
+def test_structural_candidate_ids_are_deterministic_and_page_local():
+    first = ExtractionSegment(
+        "run:segment:0", "artifact-1", 0,
+        "1. First page item.", page_number=1, locator="page=1", extraction_id="run",
+    )
+    second = ExtractionSegment(
+        "run:segment:1", "artifact-1", 1,
+        "(ii) Continued on next page.", page_number=2, locator="page=2", extraction_id="run",
+    )
+    extractor = ProvisionCandidateExtractor()
+
+    first_pass = extractor.extract("document-1", [first, second])
+    second_pass = extractor.extract("document-1", [second, first])
+
+    assert first_pass == second_pass
+    assert len(first_pass) == 2
+    assert first_pass[0].extraction_segment_id == first.id
+    assert first_pass[1].extraction_segment_id == second.id
+    assert first_pass[0].id != first_pass[1].id
+
+
+def test_sentence_punctuation_does_not_create_candidate_boundaries():
+    segment = ExtractionSegment(
+        "run:segment:0", "artifact-1", 0,
+        "The exporter shall apply. The authority may inspect. A certificate follows.",
+        extraction_id="run",
+    )
+
+    candidates = ProvisionCandidateExtractor().extract("document-1", [segment])
+
+    assert len(candidates) == 1
+    assert candidates[0].text == segment.text
+
+
+def test_empty_or_whitespace_segments_produce_no_candidates():
+    segments = [
+        ExtractionSegment("s0", "artifact-1", 0, "  \\n \\t", extraction_id="run"),
+        ExtractionSegment("s1", "artifact-1", 1, "", extraction_id="run"),
+    ]
+
+    assert ProvisionCandidateExtractor().extract("document-1", segments) == []

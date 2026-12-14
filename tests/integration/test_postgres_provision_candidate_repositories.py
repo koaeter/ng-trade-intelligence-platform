@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 from infrastructure.database.base import Base
 from infrastructure.database.models import (
     DocumentModel,
-    ProvisionCandidateModel,
     SourceArtifactModel,
     SourceModel,
 )

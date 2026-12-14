@@ -302,7 +302,7 @@ function App() {
                       onClick={() => openCandidate(candidate.id)}
                       type="button"
                     >
-                      <span className="candidate-item-top"><span>SEGMENT {String(offset + index + 1).padStart(2, "0")}</span><span className="status-dot" /></span>
+                      <span className="candidate-item-top"><span>CANDIDATE {String(offset + index + 1).padStart(2, "0")}</span><span className="status-dot" /></span>
                       <strong>{candidate.text.slice(0, 116)}{candidate.text.length > 116 ? "…" : ""}</strong>
                       <span className="candidate-item-bottom"><span>{candidate.locator || "Location not recorded"}</span><span>{candidate.status.replaceAll("_", " ")}</span></span>
                     </button>

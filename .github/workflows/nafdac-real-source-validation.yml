@@ -30,6 +30,7 @@ jobs:
       TRADE_CLAMAV_HOST: localhost
       TRADE_CLAMAV_TIMEOUT_SECONDS: "30"
       TRADE_OBJECT_STORAGE_ROOT: /tmp/nafdac-source-artifacts
+      NAFDAC_REPORT_PATH: artifacts/nafdac-validation-report.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,3 +64,12 @@ jobs:
         run: python scripts/seed_nigerian_source_registry.py
       - name: Verify, acquire, scan, store, and extract the official NAFDAC PDF
         run: python scripts/validate_nafdac_real_source.py
+
+      - name: Upload NAFDAC candidate and provenance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nafdac-validation-report
+          path: artifacts/nafdac-validation-report.json
+          if-no-files-found: ignore
+          retention-days: 30

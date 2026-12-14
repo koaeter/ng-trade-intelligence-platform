@@ -57,7 +57,7 @@ jobs:
         run: ruff check --select I --diff packages/application/source/provision_extraction.py || true
       - name: Show pre-commit formatter changes when hooks modify files
         if: failure()
-        run: git diff -- .github/workflows/ci.yml scripts/validate_nafdac_real_source.py tests/integration/test_postgres_provision_candidate_repositories.py
+        run: git diff -- .github/workflows/ci.yml scripts/validate_nafdac_real_source.py tests/integration/test_postgres_provision_candidate_repositories.py packages/application/source/provision_extraction.py packages/domain/source/provision_candidates.py apps/api/provision_candidates.py migrations/versions/0046_provision_candidate_source_spans.py tests/unit/application/test_extract_provision_candidates.py tests/api/test_provision_candidates.py
       - name: Verify the complete migration chain on a fresh PostgreSQL database
         env:
           APP_ENV: development

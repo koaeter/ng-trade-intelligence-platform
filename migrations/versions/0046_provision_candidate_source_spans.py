@@ -22,8 +22,6 @@ def upgrade() -> None:
         "provision_candidates",
         sa.Column("source_end", sa.Integer(), nullable=True),
     )
-
-
     op.create_check_constraint(
         "ck_provision_candidate_source_span",
         "provision_candidates",
@@ -31,6 +29,8 @@ def upgrade() -> None:
         "(source_start IS NOT NULL AND source_end IS NOT NULL "
         "AND source_start >= 0 AND source_end > source_start)",
     )
+
+
 def downgrade() -> None:
     op.drop_constraint(
         "ck_provision_candidate_source_span",

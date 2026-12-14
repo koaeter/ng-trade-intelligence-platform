@@ -302,7 +302,7 @@ def main() -> None:
         }
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(
-            json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         print(json.dumps(report, indent=2, ensure_ascii=False))

@@ -161,9 +161,14 @@ def test_get_provision_candidate_review_package_assembles_verified_provenance(mo
     from packages.domain.source.models import SourceStatus
     from packages.domain.source.provision_candidates import ProvisionCandidateStatus
 
+    candidate_text = "An exporter must obtain a certificate."
+    segment_text = f"Intro paragraph. {candidate_text} Closing."
+    candidate_start = len("Intro paragraph. ")
+    candidate_end = candidate_start + len(candidate_text)
     candidate = ProvisionCandidate(
         "candidate-1", "document-1", "artifact-1", "segment-1",
-        "An exporter must obtain a certificate.", "page=2",
+        candidate_text, f"page=2;segment_chars={candidate_start}-{candidate_end}",
+        source_start=candidate_start, source_end=candidate_end,
     )
     source = SimpleNamespace(
         id="source-1", name="NAFDAC guidance", organization="NAFDAC",
@@ -190,8 +195,8 @@ def test_get_provision_candidate_review_package_assembles_verified_provenance(mo
     )
     segment = SimpleNamespace(
         id="segment-1", artifact_id="artifact-1", extraction_id="run-1",
-        sequence=0, text=candidate.text, page_number=2, section=None,
-        source_start=0, source_end=40, locator="page=2",
+        sequence=0, text=segment_text, page_number=2, section=None,
+        source_start=0, source_end=len(segment_text), locator="page=2",
     )
     review = SimpleNamespace(
         id="review-1", candidate_id="candidate-1", reviewer_reference="reviewer-1",
@@ -242,6 +247,9 @@ def test_get_provision_candidate_review_package_assembles_verified_provenance(mo
     )
 
     assert response.candidate.id == "candidate-1"
+    assert response.candidate.source_start == candidate_start
+    assert response.candidate.source_end == candidate_end
+    assert response.segment.text == segment_text
     assert response.source.id == "source-1"
     assert response.document.publication_date == date(2026, 1, 1)
     assert response.artifact.checksum_sha256 == "a" * 64

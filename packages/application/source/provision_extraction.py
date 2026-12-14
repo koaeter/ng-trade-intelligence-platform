@@ -6,7 +6,6 @@ import re
 from packages.domain.source.extraction import ExtractionSegment
 from packages.domain.source.provision_candidates import ProvisionCandidate
 
-
 # Boundaries are deliberately structural: blank-line paragraphs and list markers
 # at the beginning of a physical line. Sentence punctuation is never a boundary.
 _LIST_ITEM_START = re.compile(
@@ -37,9 +36,7 @@ class ProvisionCandidateExtractor:
                 if not text.strip():
                     continue
                 locator = self._candidate_locator(segment, start, end)
-                digest = hashlib.sha256(
-                    f"{segment.id}:{start}:{end}".encode()
-                ).hexdigest()[:32]
+                digest = hashlib.sha256(f"{segment.id}:{start}:{end}".encode()).hexdigest()[:32]
                 candidates.append(
                     ProvisionCandidate(
                         id=f"cand:{digest}",

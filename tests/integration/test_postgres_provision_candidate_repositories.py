@@ -139,9 +139,7 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                         "document-1", limit=1, offset=1
                     )
                 ] == ["candidate-b"]
-                assert candidate_repository.list_for_document(
-                    "missing-document"
-                ) == []
+                assert candidate_repository.list_for_document("missing-document") == []
 
                 review_time = datetime(2026, 12, 2, tzinfo=UTC)
                 review_repository.add(
@@ -171,11 +169,9 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                 ]
                 assert history[0].reason == "Source text checked"
                 assert review_repository.list_for_candidate("candidate-b") == []
-                assert len(
-                    review_repository.list_for_candidate(
-                        "candidate-a", limit=1, offset=1
-                    )
-                ) == 1
+                assert (
+                    len(review_repository.list_for_candidate("candidate-a", limit=1, offset=1)) == 1
+                )
     finally:
         with engine.begin() as connection:
             connection.execute(text(f"DROP SCHEMA IF EXISTS {quoted_schema} CASCADE"))

@@ -352,7 +352,7 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
         "application/pdf",
         "guideline.pdf",
         ArtifactProcessingState.EXTRACTED,
-        "acquisition-db",
+        None,
     )
     extraction = ExtractionRun(
         "run-db",

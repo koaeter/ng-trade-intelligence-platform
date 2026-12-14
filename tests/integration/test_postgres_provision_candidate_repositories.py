@@ -165,7 +165,7 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                         text="First provision.",
                         locator="page 1",
                         source_start=0,
-                        source_end=17,
+                        source_end=16,
                     )
                 )
                 candidate_repository.add(
@@ -176,8 +176,8 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                         extraction_segment_id="segment-shared",
                         text="Second provision.",
                         locator="page 1",
-                        source_start=18,
-                        source_end=36,
+                        source_start=17,
+                        source_end=34,
                     )
                 )
                 session.commit()
@@ -193,7 +193,7 @@ def test_postgres_candidate_list_and_review_repository_round_trip() -> None:
                 ]
                 assert [
                     (item.source_start, item.source_end) for item in shared_candidates
-                ] == [(0, 17), (18, 36)]
+                ] == [(0, 16), (17, 34)]
 
                 listed = candidate_repository.list_for_document("document-1")
                 assert [item.id for item in listed] == [

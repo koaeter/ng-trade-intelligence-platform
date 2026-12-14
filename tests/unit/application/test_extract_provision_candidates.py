@@ -5,9 +5,9 @@ import pytest
 from packages.application.source.extract_provision_candidates import (
     ExtractProvisionCandidates,
 )
+from packages.application.source.provision_extraction import ProvisionCandidateExtractor
 from packages.domain.source.artifacts import ArtifactKind, ArtifactProcessingState, SourceArtifact
 from packages.domain.source.extraction import ExtractionRun, ExtractionSegment
-from packages.application.source.provision_extraction import ProvisionCandidateExtractor
 from packages.domain.source.models import Document, Source, SourceStatus
 
 

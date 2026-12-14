@@ -24,6 +24,18 @@ def upgrade() -> None:
     )
 
 
+    op.create_check_constraint(
+        "ck_provision_candidate_source_span",
+        "provision_candidates",
+        "(source_start IS NULL AND source_end IS NULL) OR "
+        "(source_start IS NOT NULL AND source_end IS NOT NULL "
+        "AND source_start >= 0 AND source_end > source_start)",
+    )
 def downgrade() -> None:
+    op.drop_constraint(
+        "ck_provision_candidate_source_span",
+        "provision_candidates",
+        type_="check",
+    )
     op.drop_column("provision_candidates", "source_end")
     op.drop_column("provision_candidates", "source_start")

@@ -60,7 +60,7 @@ All six legacy mutation routes remain disabled pending verified Keycloak authent
 
 ## CI
 
-A separate `web` job uses Node.js 22, installs the declared dependencies, and runs `npm run build`. The backend PostgreSQL, ClamAV, Ruff, mypy and pytest job remains independent.
+A separate `web` job uses Node.js 22, installs the declared dependencies, runs the interaction tests with Vitest and Testing Library, and runs `npm run build`. The backend PostgreSQL, ClamAV, Ruff, mypy and pytest job remains independent.
 
 ## Known limitations and next steps
 

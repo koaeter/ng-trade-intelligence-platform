@@ -333,6 +333,10 @@ jobs:
           PY
       - name: Test
         run: pytest
+      - name: Validate Render Blueprint YAML syntax
+        run: ruby -e "require 'yaml'; YAML.load_file('render.yaml', aliases: true); puts 'Render Blueprint YAML syntax is valid'"
+      - name: Build staging Docker image
+        run: docker build --tag ng-trade-intelligence-staging:ci .
 
   web:
     runs-on: ubuntu-latest
@@ -351,12 +355,3 @@ jobs:
       - name: Build web application
         run: npm run build
 
-
-  docker_build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Validate Render Blueprint YAML syntax
-        run: ruby -e "require 'yaml'; YAML.load_file('render.yaml', aliases: true); puts 'Render Blueprint YAML syntax is valid'"
-      - name: Build staging Docker image
-        run: docker build --tag ng-trade-intelligence-staging:ci .

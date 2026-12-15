@@ -36,9 +36,7 @@ class ProvisionCandidateExtractor:
                 if not text.strip():
                     continue
                 locator = self._candidate_locator(segment, start, end)
-                digest = hashlib.sha256(
-                    f"{segment.id}:{start}:{end}".encode()
-                ).hexdigest()[:32]
+                digest = hashlib.sha256(f"{segment.id}:{start}:{end}".encode()).hexdigest()[:32]
                 candidates.append(
                     ProvisionCandidate(
                         id=f"cand:{digest}",
@@ -79,9 +77,7 @@ class ProvisionCandidateExtractor:
         start: int,
         end: int,
     ) -> str:
-        parent = segment.locator or ProvisionCandidateExtractor._fallback_locator(
-            segment
-        )
+        parent = segment.locator or ProvisionCandidateExtractor._fallback_locator(segment)
         return f"{parent};segment_chars={start}-{end}"
 
     @staticmethod

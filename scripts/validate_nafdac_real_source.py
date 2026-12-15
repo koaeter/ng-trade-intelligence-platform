@@ -61,9 +61,7 @@ def _run_validation() -> None:
     if not os.getenv("TRADE_CLAMAV_HOST"):
         raise RuntimeError("TRADE_CLAMAV_HOST is required for real-source validation")
 
-    storage_root = os.getenv(
-        "TRADE_OBJECT_STORAGE_ROOT", ".data/nafdac-source-artifacts"
-    )
+    storage_root = os.getenv("TRADE_OBJECT_STORAGE_ROOT", ".data/nafdac-source-artifacts")
     storage = LocalObjectStorage(storage_root)
     scanner = configured_malware_scanner()
     validator = ContentValidationService(scanner)
@@ -98,9 +96,7 @@ def _run_validation() -> None:
             or source.endpoint_id != ENDPOINT_ID
             or document.source_id != SOURCE_ID
         ):
-            raise RuntimeError(
-                "Seeded NAFDAC registry identity does not match the expected URL"
-            )
+            raise RuntimeError("Seeded NAFDAC registry identity does not match the expected URL")
 
         _CURRENT_PHASE = "endpoint_verification"
         verifier = VerifyAuthorityEndpoint(endpoints)
@@ -193,9 +189,7 @@ def _run_validation() -> None:
 
         current_source = sources.get(SOURCE_ID)
         if current_source is None:
-            raise RuntimeError(
-                "NAFDAC source could not be reloaded after candidate extraction"
-            )
+            raise RuntimeError("NAFDAC source could not be reloaded after candidate extraction")
 
         segment_by_id = {segment.id: segment for segment in persisted.segments}
         candidate_records = []
@@ -296,9 +290,7 @@ def _run_validation() -> None:
 
 def main() -> None:
     """Run validation and always leave a machine-readable outcome report."""
-    report_path = Path(
-        os.getenv("NAFDAC_REPORT_PATH", "artifacts/nafdac-validation-report.json")
-    )
+    report_path = Path(os.getenv("NAFDAC_REPORT_PATH", "artifacts/nafdac-validation-report.json"))
     try:
         _run_validation()
     except Exception as exc:

@@ -225,6 +225,9 @@ def test_get_provision_candidate_review_package_assembles_verified_provenance(mo
     class Segments:
         def __init__(self, session): pass
         def get(self, segment_id): return segment
+        def list_for_extraction(self, extraction_id):
+            assert extraction_id == "run-1"
+            return [segment]
 
     class Extractions:
         def __init__(self, session): pass
@@ -252,6 +255,9 @@ def test_get_provision_candidate_review_package_assembles_verified_provenance(mo
     assert response.candidate.source_start == candidate_start
     assert response.candidate.source_end == candidate_end
     assert response.segment.text == segment_text
+    assert [
+        (item.id, item.relationship) for item in response.context_segments
+    ] == [("segment-1", "CURRENT")]
     assert response.source.id == "source-1"
     assert response.document.publication_date == date(2026, 1, 1)
     assert response.artifact.checksum_sha256 == "a" * 64
@@ -378,16 +384,40 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     parent_text = f"Application procedure. {candidate_text} Supporting documents follow."
     candidate_start = len("Application procedure. ")
     candidate_end = candidate_start + len(candidate_text)
+    previous_segment = ExtractionSegment(
+        "segment-db-previous",
+        artifact.id,
+        0,
+        "Previous page context.",
+        1,
+        None,
+        0,
+        len("Previous page context."),
+        "page=1",
+        extraction.id,
+    )
     segment = ExtractionSegment(
         "segment-db",
         artifact.id,
-        0,
+        1,
         parent_text,
         2,
         None,
         0,
         len(parent_text),
         "page=2",
+        extraction.id,
+    )
+    next_segment = ExtractionSegment(
+        "segment-db-next",
+        artifact.id,
+        2,
+        "Following page context.",
+        3,
+        None,
+        0,
+        len("Following page context."),
+        "page=3",
         extraction.id,
     )
     candidate = ProvisionCandidate(
@@ -405,7 +435,10 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     SqlAlchemyDocumentRepository(session).add(document)
     SqlAlchemySourceArtifactRepository(session).add(artifact)
     SqlAlchemyExtractionRunRepository(session).add(extraction)
-    SqlAlchemyExtractionSegmentRepository(session).add(segment)
+    segment_repository = SqlAlchemyExtractionSegmentRepository(session)
+    segment_repository.add(previous_segment)
+    segment_repository.add(segment)
+    segment_repository.add(next_segment)
     SqlAlchemyProvisionCandidateRepository(session).add(candidate)
     SqlAlchemyProvisionCandidateReviewRepository(session).add(
         candidate.id,
@@ -426,6 +459,14 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     assert response.artifact.checksum_sha256 == artifact.checksum_sha256
     assert response.extraction.input_checksum_sha256 == artifact.checksum_sha256
     assert response.segment.text == segment.text
+    assert [
+        (item.id, item.relationship, item.page_number)
+        for item in response.context_segments
+    ] == [
+        ("segment-db-previous", "PREVIOUS", 1),
+        ("segment-db", "CURRENT", 2),
+        ("segment-db-next", "NEXT", 3),
+    ]
     assert response.candidate.text == candidate_text
     assert response.candidate.source_start == candidate_start
     assert response.candidate.source_end == candidate_end

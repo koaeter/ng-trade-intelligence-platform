@@ -430,6 +430,22 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
         source_start=candidate_start,
         source_end=candidate_end,
     )
+    first_candidate = ProvisionCandidate(
+        "candidate-db-first",
+        document.id,
+        artifact.id,
+        previous_segment.id,
+        previous_segment.text,
+        previous_segment.locator,
+    )
+    last_candidate = ProvisionCandidate(
+        "candidate-db-last",
+        document.id,
+        artifact.id,
+        next_segment.id,
+        next_segment.text,
+        next_segment.locator,
+    )
 
     SqlAlchemySourceRepository(session).add(source)
     SqlAlchemyDocumentRepository(session).add(document)
@@ -439,7 +455,10 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     segment_repository.add(previous_segment)
     segment_repository.add(segment)
     segment_repository.add(next_segment)
-    SqlAlchemyProvisionCandidateRepository(session).add(candidate)
+    candidate_repository = SqlAlchemyProvisionCandidateRepository(session)
+    candidate_repository.add(candidate)
+    candidate_repository.add(first_candidate)
+    candidate_repository.add(last_candidate)
     SqlAlchemyProvisionCandidateReviewRepository(session).add(
         candidate.id,
         "reviewer-db",
@@ -472,5 +491,27 @@ def test_review_package_reads_real_sqlalchemy_provenance(security_audit_database
     assert response.candidate.source_end == candidate_end
     assert response.reviews[0].reviewer_reference == "reviewer-db"
     assert "private-storage-key" not in response.model_dump_json()
+
+    first_response = api.get_provision_candidate_review_package(
+        first_candidate.id, session, review_limit=100, review_offset=0
+    )
+    assert [
+        (item.id, item.relationship)
+        for item in first_response.context_segments
+    ] == [
+        (previous_segment.id, "CURRENT"),
+        (segment.id, "NEXT"),
+    ]
+
+    last_response = api.get_provision_candidate_review_package(
+        last_candidate.id, session, review_limit=100, review_offset=0
+    )
+    assert [
+        (item.id, item.relationship)
+        for item in last_response.context_segments
+    ] == [
+        (segment.id, "PREVIOUS"),
+        (next_segment.id, "CURRENT"),
+    ]
 
     session.close()

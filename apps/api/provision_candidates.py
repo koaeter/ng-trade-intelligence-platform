@@ -256,9 +256,9 @@ def get_provision_candidate_review_package(
             detail="Extraction input checksum does not match the acquired artifact",
         )
 
-    extraction_segments = SqlAlchemyExtractionSegmentRepository(
-        session
-    ).list_for_extraction(extraction.id)
+    extraction_segments = SqlAlchemyExtractionSegmentRepository(session).list_for_extraction(
+        extraction.id
+    )
     matching_segments = [item for item in extraction_segments if item.id == segment.id]
     if len(matching_segments) != 1:
         raise HTTPException(

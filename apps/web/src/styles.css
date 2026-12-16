@@ -176,3 +176,12 @@ blockquote { margin: 0; padding: 17px 19px; background: #f7f9f5; border-left: 3p
 .parent-segment-context { margin-top: 14px; border: 1px solid #e5ebe6; border-radius: 8px; padding: 11px 13px; }
 .parent-segment-context summary { color: #587364; cursor: pointer; font-size: 11px; font-weight: 600; }
 .parent-segment-context pre { max-height: 320px; overflow: auto; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #526159; font: 11px/1.7 "DM Mono", monospace; }
+
+.adjacent-context { margin-top: 14px; border: 1px solid #e5ebe6; background: #fbfcfa; padding: 13px; }
+.adjacent-context-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 7px 14px; margin-bottom: 10px; }
+.adjacent-context-heading strong { color: #526b5e; font: 600 11px Manrope, sans-serif; }
+.adjacent-context-heading span { color: #929b94; font: 9px "DM Mono", monospace; }
+.adjacent-context-item { border-top: 1px solid #e9eee9; padding: 10px 0 2px; }
+.adjacent-context-item > div { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #698472; font: 9px "DM Mono", monospace; text-transform: uppercase; }
+.adjacent-context-item small { color: #9aa39c; }
+.adjacent-context-item pre { margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #67736b; font: 10px/1.7 "DM Mono", monospace; }

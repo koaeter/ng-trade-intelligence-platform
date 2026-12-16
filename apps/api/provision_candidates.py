@@ -154,6 +154,10 @@ class ReviewPackageSegmentResponse(BaseModel):
     locator: str | None
 
 
+class ReviewPackageContextSegmentResponse(ReviewPackageSegmentResponse):
+    relationship: str
+
+
 class ProvisionCandidateReviewPackageResponse(BaseModel):
     candidate: ProvisionCandidateCatalogueResponse
     source: ReviewPackageSourceResponse
@@ -161,6 +165,7 @@ class ProvisionCandidateReviewPackageResponse(BaseModel):
     artifact: ReviewPackageArtifactResponse
     extraction: ReviewPackageExtractionResponse
     segment: ReviewPackageSegmentResponse
+    context_segments: list[ReviewPackageContextSegmentResponse]
     reviews: list[ProvisionCandidateReviewResponse]
 
 
@@ -251,6 +256,34 @@ def get_provision_candidate_review_package(
             detail="Extraction input checksum does not match the acquired artifact",
         )
 
+    extraction_segments = SqlAlchemyExtractionSegmentRepository(session).list_for_extraction(
+        extraction.id
+    )
+    matching_segments = [item for item in extraction_segments if item.id == segment.id]
+    if len(matching_segments) != 1:
+        raise HTTPException(
+            status_code=409,
+            detail="Candidate segment is not uniquely present in its extraction run",
+        )
+    if any(
+        item.artifact_id != artifact.id or item.extraction_id != extraction.id
+        for item in extraction_segments
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Extraction context contains inconsistent artifact provenance",
+        )
+    ordered_segments = sorted(extraction_segments, key=lambda item: item.sequence)
+    current_index = next(
+        index for index, item in enumerate(ordered_segments) if item.id == segment.id
+    )
+    context_relationships = []
+    if current_index > 0:
+        context_relationships.append((ordered_segments[current_index - 1], "PREVIOUS"))
+    context_relationships.append((ordered_segments[current_index], "CURRENT"))
+    if current_index + 1 < len(ordered_segments):
+        context_relationships.append((ordered_segments[current_index + 1], "NEXT"))
+
     reviews = SqlAlchemyProvisionCandidateReviewRepository(session).list_for_candidate(
         candidate_id,
         limit=review_limit,
@@ -318,6 +351,22 @@ def get_provision_candidate_review_package(
             source_end=segment.source_end,
             locator=segment.locator,
         ),
+        context_segments=[
+            ReviewPackageContextSegmentResponse(
+                id=item.id,
+                artifact_id=item.artifact_id,
+                extraction_id=item.extraction_id,
+                sequence=item.sequence,
+                text=item.text,
+                page_number=item.page_number,
+                section=item.section,
+                source_start=item.source_start,
+                source_end=item.source_end,
+                locator=item.locator,
+                relationship=relationship,
+            )
+            for item, relationship in context_relationships
+        ],
         reviews=[
             ProvisionCandidateReviewResponse(
                 id=review.id,

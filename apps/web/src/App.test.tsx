@@ -77,6 +77,47 @@ const reviewPackage = {
     source_end: 47,
     locator: "page=2",
   },
+  context_segments: [
+    {
+      id: "segment-000",
+      artifact_id: "artifact-001",
+      extraction_id: "extraction-001",
+      sequence: 0,
+      text: "The list begins on the previous page.",
+      page_number: 1,
+      section: null,
+      source_start: 0,
+      source_end: 37,
+      locator: "page=1",
+      relationship: "PREVIOUS",
+    },
+    {
+      id: "segment-001",
+      artifact_id: "artifact-001",
+      extraction_id: "extraction-001",
+      sequence: 1,
+      text: candidate.text,
+      page_number: 2,
+      section: null,
+      source_start: 0,
+      source_end: 47,
+      locator: "page=2",
+      relationship: "CURRENT",
+    },
+    {
+      id: "segment-002",
+      artifact_id: "artifact-001",
+      extraction_id: "extraction-001",
+      sequence: 2,
+      text: "The list continues on the next page.",
+      page_number: 3,
+      section: null,
+      source_start: 0,
+      source_end: 36,
+      locator: "page=3",
+      relationship: "NEXT",
+    },
+  ],
   reviews: [],
 };
 
@@ -116,6 +157,10 @@ describe("provision-candidate review workspace", () => {
     expect((await screen.findAllByText(candidate.text)).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("pypdf-extractor")).toBeInTheDocument();
     expect(screen.getByText("ACQUIRED ARTIFACT SHA-256")).toBeInTheDocument();
+    expect(screen.getByText("Adjacent extraction context")).toBeInTheDocument();
+    expect(screen.getByText("The list begins on the previous page.")).toBeInTheDocument();
+    expect(screen.getByText("The list continues on the next page.")).toBeInTheDocument();
+    expect(screen.getByText("Reading aid only · not part of the selected candidate")).toBeInTheDocument();
     expect(screen.getByText("No review decisions have been recorded for this candidate.")).toBeInTheDocument();
 
     await waitFor(() => {

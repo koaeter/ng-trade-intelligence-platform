@@ -59,7 +59,7 @@ class S3ObjectStorage:
             not key
             or key.startswith("/")
             or "\\" in key
-            or "\\x00" in key
+            or "\x00" in key
             or any(part in {".", ".."} for part in key.split("/"))
         ):
             raise ValueError("Storage key must be relative and traversal-safe")

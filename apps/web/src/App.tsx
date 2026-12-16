@@ -84,6 +84,19 @@ type ReviewPackage = {
     source_end: number | null;
     locator: string | null;
   };
+  context_segments: Array<{
+    id: string;
+    artifact_id: string;
+    extraction_id: string | null;
+    sequence: number;
+    text: string;
+    page_number: number | null;
+    section: string | null;
+    source_start: number | null;
+    source_end: number | null;
+    locator: string | null;
+    relationship: "PREVIOUS" | "CURRENT" | "NEXT";
+  }>;
   reviews: Review[];
 };
 
@@ -351,6 +364,25 @@ function App() {
                     <summary>View complete parent extraction segment</summary>
                     <pre>{reviewPackage.segment.text}</pre>
                   </details>
+                  <div className="adjacent-context" aria-label="Adjacent extraction context">
+                    <div className="adjacent-context-heading">
+                      <strong>Adjacent extraction context</strong>
+                      <span>Reading aid only · not part of the selected candidate</span>
+                    </div>
+                    {reviewPackage.context_segments.filter((item) => item.relationship !== "CURRENT").length === 0 ? (
+                      <p className="muted-copy">No adjacent extraction segments are available in this extraction run.</p>
+                    ) : (
+                      reviewPackage.context_segments.filter((item) => item.relationship !== "CURRENT").map((item) => (
+                        <article className="adjacent-context-item" key={item.id}>
+                          <div>
+                            <span>{item.relationship === "PREVIOUS" ? "Previous segment" : "Next segment"}</span>
+                            <small>{item.page_number !== null ? `Page ${item.page_number}` : `Sequence ${item.sequence}`}</small>
+                          </div>
+                          <pre>{item.text}</pre>
+                        </article>
+                      ))
+                    )}
+                  </div>
                 </section>
 
                 <section className="evidence-section">

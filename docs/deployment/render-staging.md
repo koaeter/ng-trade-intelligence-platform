@@ -70,3 +70,45 @@ persists real candidate records and their artifacts.
   scanning and object-storage dependencies are deployed and tested.
 - No Keycloak server is deployed. Mutation routes remain locked.
 - Keep the Render service and database in the same region.
+
+
+## Pass 228 — ingestion readiness audit
+
+The application-level artifact acquisition service is deliberately fail-closed
+when no malware scanner is supplied: its development default reports
+`UNAVAILABLE`, and content validation rejects the artifact before storage.
+A clean scan from the configured ClamAV adapter is required before an artifact
+can be accepted. Do not replace this with a no-op or treat scanner unavailability
+as a clean result.
+
+The initial staging API does not expose a source-acquisition or artifact-upload
+route, and the Render Blueprint does not deploy a ClamAV daemon or managed
+object-storage service. The presence of acquisition, validation and extraction
+services in the codebase is not evidence that these workflows are operational
+on the deployed service.
+
+### Gate before enabling staging ingestion
+
+All of the following must be true before a real source document is acquired
+into staging:
+
+1. A durable, private object-storage backend is configured; artifacts must not
+   be written to the container filesystem.
+2. The storage adapter has tests for read-after-write integrity, checksum
+   verification, access denial, deletion/retention behavior, and interrupted
+   uploads.
+3. A reachable malware-scanning service is deployed and the acquisition path
+   rejects `INFECTED`, `UNAVAILABLE`, and `ERROR` results.
+4. Database and object-storage credentials are stored as managed secrets and
+   have least-privilege access.
+5. The ingestion workflow is explicitly enabled, authenticated, audited and
+   bounded by host allowlists, MIME/format checks, response limits and timeouts.
+6. A staging-only test document completes acquisition and extraction, with
+   artifact checksum, source provenance and extraction lineage verified.
+7. Recovery and retention behavior is documented and tested before any
+   irreplaceable material is stored.
+
+Until these conditions are met, keep the deployed review workspace read-only
+and use disposable CI resources only for repeatable validation. Do not infer
+that a registered source or a successful CI acquisition is a persisted staging
+artifact.

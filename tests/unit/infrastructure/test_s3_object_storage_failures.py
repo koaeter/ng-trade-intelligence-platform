@@ -4,7 +4,20 @@ import pytest
 from botocore.exceptions import ClientError
 
 from infrastructure.storage.s3 import S3ObjectStorage
-from tests.unit.infrastructure.test_s3_object_storage import FakeS3Client, make_storage
+
+
+class FakeS3Client:
+    def __init__(self):
+        self.put_calls = []
+
+    def put_object(self, **kwargs):
+        self.put_calls.append(kwargs)
+
+    def get_object(self, **_kwargs):
+        return {"Body": BytesIO(b"data")}
+
+    def delete_object(self, **_kwargs):
+        return None
 
 
 class FailingInputStream:
@@ -25,14 +38,24 @@ def denied(operation):
     )
 
 
+def make_storage(client):
+    return S3ObjectStorage(
+        bucket="private-test-bucket",
+        endpoint_url="https://account.r2.cloudflarestorage.com",
+        access_key_id="test-access-key",
+        secret_access_key="test-secret-key",
+        client=client,
+    )
+
+
 def test_interrupted_input_stream_never_starts_remote_put():
-    storage, client = make_storage()
+    client = FakeS3Client()
+    storage = make_storage(client)
 
     with pytest.raises(OSError, match="interrupted"):
         storage.put("sources/interrupted.bin", FailingInputStream())
 
     assert client.put_calls == []
-    assert client.objects == {}
 
 
 @pytest.mark.parametrize(
@@ -54,13 +77,7 @@ def test_s3_access_denied_errors_are_not_suppressed(operation, invoke):
         def delete_object(self, **_kwargs):
             raise denied("DeleteObject")
 
-    storage = S3ObjectStorage(
-        bucket="private-test-bucket",
-        endpoint_url="https://account.r2.cloudflarestorage.com",
-        access_key_id="test-access-key",
-        secret_access_key="test-secret-key",
-        client=AccessDeniedClient(),
-    )
+    storage = make_storage(AccessDeniedClient())
 
     with pytest.raises(ClientError) as error:
         invoke(storage)
@@ -74,13 +91,7 @@ def test_remote_put_failure_is_propagated_without_reporting_stored_object():
         def put_object(self, **_kwargs):
             raise denied("PutObject")
 
-    storage = S3ObjectStorage(
-        bucket="private-test-bucket",
-        endpoint_url="https://account.r2.cloudflarestorage.com",
-        access_key_id="test-access-key",
-        secret_access_key="test-secret-key",
-        client=FailingPutClient(),
-    )
+    storage = make_storage(FailingPutClient())
 
     with pytest.raises(ClientError):
         storage.put("sources/denied.bin", BytesIO(b"data"))

@@ -7,7 +7,7 @@ from tempfile import SpooledTemporaryFile
 from typing import Any, BinaryIO, cast
 from urllib.parse import urlparse
 
-from botocore.config import Config  # type: ignore[import-untyped]
+from botocore.config import Config
 
 from packages.application.source.object_storage import StoredObject
 
@@ -50,7 +50,7 @@ class S3ObjectStorage:
         secret_access_key: str,
         region_name: str,
     ) -> Any:
-        import boto3  # type: ignore[import-untyped]
+        import boto3
 
         return boto3.client(
             "s3",

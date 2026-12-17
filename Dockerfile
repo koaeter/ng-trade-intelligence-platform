@@ -27,4 +27,4 @@ RUN useradd --create-home --uid 10001 appuser \
 USER appuser
 
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && python scripts/seed_master_data.py && python scripts/seed_nigerian_source_registry.py && exec uvicorn apps.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "alembic upgrade head && python scripts/seed_master_data.py && python scripts/seed_nigerian_source_registry.py && if [ \"${TRADE_R2_STARTUP_SMOKE_CHECK:-0}\" = \"1\" ]; then TRADE_R2_SMOKE_NON_BLOCKING=1 python scripts/verify_r2_storage.py; fi && exec uvicorn apps.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -50,9 +50,7 @@ def test_s3_storage_round_trip_content_type_and_sha256():
     assert stored.size_bytes == len(b"regulatory document")
     assert client.put_calls[0]["ContentType"] == "application/pdf"
     assert client.put_calls[0]["ContentLength"] == len(b"regulatory document")
-    assert client.put_calls[0]["Metadata"]["sha256"] == sha256(
-        b"regulatory document"
-    ).hexdigest()
+    assert client.put_calls[0]["Metadata"]["sha256"] == sha256(b"regulatory document").hexdigest()
     assert storage.get(stored.key).read() == b"regulatory document"
 
 

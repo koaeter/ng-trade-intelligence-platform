@@ -31,11 +31,15 @@ class S3ObjectStorage:
         if endpoint.scheme != "https" or not endpoint.hostname:
             raise ValueError("Object-storage endpoint must use HTTPS")
         self.bucket = bucket
-        self.client = client if client is not None else self._create_client(
-            endpoint_url=endpoint_url,
-            access_key_id=access_key_id,
-            secret_access_key=secret_access_key,
-            region_name=region_name,
+        self.client = (
+            client
+            if client is not None
+            else self._create_client(
+                endpoint_url=endpoint_url,
+                access_key_id=access_key_id,
+                secret_access_key=secret_access_key,
+                region_name=region_name,
+            )
         )
 
     @staticmethod
@@ -72,9 +76,7 @@ class S3ObjectStorage:
         ):
             raise ValueError("Storage key must be relative and traversal-safe")
 
-    def put(
-        self, key: str, content: BinaryIO, content_type: str | None = None
-    ) -> StoredObject:
+    def put(self, key: str, content: BinaryIO, content_type: str | None = None) -> StoredObject:
         self._validate_key(key)
         digest = hashlib.sha256()
         size = 0

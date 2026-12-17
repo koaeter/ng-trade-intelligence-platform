@@ -1,12 +1,9 @@
+from hashlib import sha256
 from io import BytesIO
 
 import pytest
 
 from infrastructure.storage.s3 import S3ObjectStorage
-
-
-class FakeBody(BytesIO):
-    pass
 
 
 class FakeS3Client:
@@ -15,12 +12,13 @@ class FakeS3Client:
         self.put_calls = []
 
     def put_object(self, **kwargs):
-        self.put_calls.append(kwargs)
-        self.objects[(kwargs["Bucket"], kwargs["Key"])] = kwargs["Body"]
+        data = kwargs["Body"].read()
+        self.put_calls.append({**kwargs, "Body": data})
+        self.objects[(kwargs["Bucket"], kwargs["Key"])] = data
         return {"ETag": '"test"'}
 
     def get_object(self, **kwargs):
-        return {"Body": FakeBody(self.objects[(kwargs["Bucket"], kwargs["Key"])])}
+        return {"Body": BytesIO(self.objects[(kwargs["Bucket"], kwargs["Key"])])}
 
     def delete_object(self, **kwargs):
         self.objects.pop((kwargs["Bucket"], kwargs["Key"]), None)
@@ -38,7 +36,7 @@ def make_storage():
     return storage, client
 
 
-def test_s3_storage_round_trip_and_content_type():
+def test_s3_storage_round_trip_content_type_and_sha256():
     storage, client = make_storage()
 
     stored = storage.put(
@@ -51,6 +49,10 @@ def test_s3_storage_round_trip_and_content_type():
     assert stored.content_type == "application/pdf"
     assert stored.size_bytes == len(b"regulatory document")
     assert client.put_calls[0]["ContentType"] == "application/pdf"
+    assert client.put_calls[0]["ContentLength"] == len(b"regulatory document")
+    assert client.put_calls[0]["Metadata"]["sha256"] == sha256(
+        b"regulatory document"
+    ).hexdigest()
     assert storage.get(stored.key).read() == b"regulatory document"
 
 
@@ -64,7 +66,15 @@ def test_s3_storage_omits_unspecified_content_type():
 
 @pytest.mark.parametrize(
     "key",
-    ["", "/absolute/object", "../escape", "folder/../escape", "folder\\escape", "bad\x00key"],
+    [
+        "",
+        "/absolute/object",
+        "../escape",
+        "folder/../escape",
+        "folder//object",
+        r"folder\\object",
+        "bad\\x00key",
+    ],
 )
 def test_s3_storage_rejects_unsafe_keys(key):
     storage, _ = make_storage()
@@ -82,11 +92,12 @@ def test_s3_storage_delete():
     assert ("private-test-bucket", "source/document.pdf") not in client.objects
 
 
-def test_s3_storage_requires_https_endpoint():
+@pytest.mark.parametrize("endpoint", ["http://storage.example.test", "https://"])
+def test_s3_storage_requires_valid_https_endpoint(endpoint):
     with pytest.raises(ValueError, match="HTTPS"):
         S3ObjectStorage(
             bucket="private-test-bucket",
-            endpoint_url="http://storage.example.test",
+            endpoint_url=endpoint,
             access_key_id="test",
             secret_access_key="test",
             client=FakeS3Client(),

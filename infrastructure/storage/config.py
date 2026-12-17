@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 import re
 from pathlib import Path
-from urllib.parse import urlparse
 
 import boto3
 from botocore.config import Config
@@ -55,9 +54,6 @@ def configured_object_storage() -> ObjectStorage:
         raise RuntimeError("TRADE_R2_ACCOUNT_ID must be a 32-character hexadecimal ID")
 
     endpoint = f"https://{account_id}.r2.cloudflarestorage.com"
-    if urlparse(endpoint).scheme != "https":
-        raise RuntimeError("R2 endpoint must use HTTPS")
-
     client = boto3.client(
         "s3",
         endpoint_url=endpoint,

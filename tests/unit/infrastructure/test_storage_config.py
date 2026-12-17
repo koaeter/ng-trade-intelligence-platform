@@ -67,3 +67,11 @@ def test_r2_builds_expected_s3_endpoint(monkeypatch):
 
     assert isinstance(storage, S3ObjectStorage)
     assert storage.bucket == "private-bucket"
+
+
+def test_missing_app_environment_defaults_to_production_safety(monkeypatch):
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("TRADE_STORAGE_PROVIDER", raising=False)
+
+    with pytest.raises(RuntimeError, match="explicitly configured"):
+        configured_object_storage()

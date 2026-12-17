@@ -13,7 +13,7 @@ from packages.application.source.object_storage import ObjectStorage
 
 def configured_object_storage() -> ObjectStorage:
     """Use local files only in development; require R2 explicitly elsewhere."""
-    app_env = os.getenv("APP_ENV", "development").strip().casefold()
+    app_env = os.getenv("APP_ENV", "production").strip().casefold()
     provider = os.getenv("TRADE_STORAGE_PROVIDER", "").strip().casefold()
 
     if not provider:

@@ -26,6 +26,7 @@ dev = [
   "ruff>=0.8,<1",
   "mypy>=1.13,<2",
   "pre-commit>=4.7,<5",
+  "boto3-stubs[s3]>=1.35,<2",
 ]
 
 [tool.setuptools.packages.find]

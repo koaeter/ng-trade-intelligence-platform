@@ -1,16 +1,19 @@
 """One-shot, non-destructive Cloudflare R2 read/write/delete verification.
 
-Run inside the Render service shell after R2 environment variables are configured:
+Run inside a service shell:
     python scripts/verify_r2_storage.py
 
-The script writes a tiny uniquely named object, reads and verifies it, checks
-its SHA-256 metadata, and deletes it. It never prints credentials or object data.
+For a shell-less staging deployment, set TRADE_R2_STARTUP_SMOKE_CHECK=1
+temporarily. The container runs this check before starting the API and emits a
+sanitised result to application logs. In that mode failures do not prevent the
+read-only staging UI from starting.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 from io import BytesIO
 from uuid import uuid4
 
@@ -61,7 +64,8 @@ def main() -> int:
                     ],
                 },
                 sort_keys=True,
-            )
+            ),
+            flush=True,
         )
         return 0
     finally:
@@ -70,4 +74,20 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        if os.getenv("TRADE_R2_SMOKE_NON_BLOCKING") == "1":
+            print(
+                json.dumps(
+                    {
+                        "status": "failed",
+                        "provider": "r2",
+                        "error_type": type(exc).__name__,
+                    },
+                    sort_keys=True,
+                ),
+                flush=True,
+            )
+            raise SystemExit(0) from None
+        raise

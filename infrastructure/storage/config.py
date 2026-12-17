@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import Path
 
 from infrastructure.storage.local import LocalObjectStorage
 from infrastructure.storage.s3 import S3ObjectStorage
@@ -26,9 +27,9 @@ def configured_object_storage() -> ObjectStorage:
     if provider == "local":
         if app_env not in {"development", "dev", "test"}:
             raise RuntimeError("Local object storage is not permitted outside development")
-        from pathlib import Path
-
-        return LocalObjectStorage(Path(os.getenv("TRADE_STORAGE_LOCAL_ROOT", ".data/objects")))
+        return LocalObjectStorage(
+            Path(os.getenv("TRADE_STORAGE_LOCAL_ROOT", ".data/objects"))
+        )
 
     if provider != "r2":
         raise RuntimeError("TRADE_STORAGE_PROVIDER must be 'local' or 'r2'")

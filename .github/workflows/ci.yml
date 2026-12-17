@@ -51,6 +51,10 @@ jobs:
           .github/workflows/nafdac-real-source-validation.yml
           render.yaml
           .pre-commit-config.yaml
+          infrastructure/storage/s3.py
+          infrastructure/storage/config.py
+          tests/unit/infrastructure/test_s3_object_storage.py
+          tests/unit/infrastructure/test_storage_config.py
       - name: Show formatter changes for diagnosis
         if: always()
         run: git diff --
@@ -226,6 +230,10 @@ jobs:
           packages/application/source/provision_extraction.py
           packages/application/source/extract_provision_candidates.py
           infrastructure/acquisition/http.py
+          infrastructure/storage/s3.py
+          infrastructure/storage/config.py
+          tests/unit/infrastructure/test_s3_object_storage.py
+          tests/unit/infrastructure/test_storage_config.py
           infrastructure/intelligence/config.py
           infrastructure/security/clamav.py
           infrastructure/intelligence/openai_compatible.py
@@ -327,6 +335,8 @@ jobs:
           apps/api/requirement_candidates.py
           apps/api/evidence.py
           infrastructure/intelligence/config.py
+          infrastructure/storage/s3.py
+          infrastructure/storage/config.py
           infrastructure/intelligence/openai_compatible.py
           packages/application/intelligence/document_analysis.py
       - name: Wait for ClamAV service

@@ -16,6 +16,7 @@ dependencies = [
   "alembic>=1.14,<2",
   "pypdf>=5,<7",
   "PyJWT[crypto]>=2.10,<3",
+  "boto3>=1.35,<2",
 ]
 
 [project.optional-dependencies]
@@ -25,6 +26,7 @@ dev = [
   "ruff>=0.8,<1",
   "mypy>=1.13,<2",
   "pre-commit>=4.7,<5",
+  "boto3-stubs[s3]>=1.35,<2",
 ]
 
 [tool.setuptools.packages.find]

@@ -57,3 +57,34 @@ def test_r2_rejects_invalid_account_id(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(RuntimeError, match="32-character hexadecimal"):
         configured_object_storage()
+
+
+def test_r2_builds_client_for_account_endpoint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from infrastructure.storage import config
+    from infrastructure.storage.r2 import R2ObjectStorage
+
+    captured: dict[str, object] = {}
+
+    def fake_client(service_name: str, **kwargs: object) -> object:
+        captured["service_name"] = service_name
+        captured.update(kwargs)
+        return object()
+
+    monkeypatch.setenv("APP_ENV", "staging")
+    monkeypatch.setenv("TRADE_STORAGE_PROVIDER", "r2")
+    monkeypatch.setenv("TRADE_R2_ACCOUNT_ID", "a" * 32)
+    monkeypatch.setenv("TRADE_R2_BUCKET", "private-bucket")
+    monkeypatch.setenv("TRADE_R2_ACCESS_KEY_ID", "test-access")
+    monkeypatch.setenv("TRADE_R2_SECRET_ACCESS_KEY", "test-secret")
+    monkeypatch.setattr(config.boto3, "client", fake_client)
+
+    storage = configured_object_storage()
+
+    assert isinstance(storage, R2ObjectStorage)
+    assert storage.bucket == "private-bucket"
+    assert captured["service_name"] == "s3"
+    assert captured["endpoint_url"] == f"https://{'a' * 32}.r2.cloudflarestorage.com"
+    assert captured["region_name"] == "auto"
+    assert captured["aws_access_key_id"] == "test-access"

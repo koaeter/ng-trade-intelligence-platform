@@ -73,7 +73,7 @@ def test_s3_storage_omits_unspecified_content_type():
         "folder/../escape",
         "folder//object",
         r"folder\\object",
-        "bad\\x00key",
+        "bad" + chr(0) + "key",
     ],
 )
 def test_s3_storage_rejects_unsafe_keys(key):

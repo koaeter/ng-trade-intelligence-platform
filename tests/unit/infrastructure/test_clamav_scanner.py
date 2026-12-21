@@ -145,14 +145,14 @@ def test_configured_scanner_prefers_authenticated_remote_gateway(monkeypatch):
 
 
 def test_clamav_scanner_ping_reports_ready(monkeypatch):
-    fake = FakeSocket(b"PONG\\0")
+    fake = FakeSocket(b"PONG\0")
     monkeypatch.setattr(
         "infrastructure.security.clamav.socket.create_connection",
         lambda *args, **kwargs: fake,
     )
 
     assert ClamAVScanner("clamav").ping() is True
-    assert fake.sent == [b"zPING\\0"]
+    assert fake.sent == [b"zPING\0"]
 
 
 def test_clamav_scanner_ping_reports_unavailable(monkeypatch):

@@ -142,3 +142,26 @@ def test_configured_scanner_prefers_authenticated_remote_gateway(monkeypatch):
     scanner = configured_malware_scanner()
 
     assert isinstance(scanner, RemoteClamAVScanner)
+
+
+def test_clamav_scanner_ping_reports_ready(monkeypatch):
+    fake = FakeSocket(b"PONG\0")
+    monkeypatch.setattr(
+        "infrastructure.security.clamav.socket.create_connection",
+        lambda *args, **kwargs: fake,
+    )
+
+    assert ClamAVScanner("clamav").ping() is True
+    assert fake.sent == [b"zPING\0"]
+
+
+def test_clamav_scanner_ping_reports_unavailable(monkeypatch):
+    def unavailable(*_args, **_kwargs):
+        raise ConnectionRefusedError("not reachable")
+
+    monkeypatch.setattr(
+        "infrastructure.security.clamav.socket.create_connection",
+        unavailable,
+    )
+
+    assert ClamAVScanner("clamav").ping() is False

@@ -39,6 +39,18 @@ class ClamAVScanner(MalwareScanner):
         self.max_scan_bytes = max_scan_bytes
         self.chunk_size = chunk_size
 
+    def ping(self) -> bool:
+        """Check daemon readiness using clamd's lightweight PING command."""
+        try:
+            with socket.create_connection(
+                (self.host, self.port), timeout=self.timeout_seconds
+            ) as connection:
+                connection.settimeout(self.timeout_seconds)
+                connection.sendall(b"zPING\0")
+                return connection.recv(32).replace(b"\0", b"").strip() == b"PONG"
+        except (OSError, TimeoutError):
+            return False
+
     def scan(self, content: BinaryIO) -> ScanResult:
         try:
             with socket.create_connection(

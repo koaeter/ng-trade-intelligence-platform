@@ -41,3 +41,23 @@ def test_gateway_rejects_oversized_body(client, monkeypatch):
         headers={"Authorization": "Bearer test-token-that-is-at-least-32-characters-long"},
     )
     assert response.status_code == 413
+
+
+def test_gateway_readiness_returns_200_when_clamd_is_available(client, monkeypatch):
+    from scanner_gateway import app as gateway_module
+
+    monkeypatch.setattr(gateway_module.scanner, "ping", lambda: True)
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+
+def test_gateway_readiness_returns_503_when_clamd_is_unavailable(client, monkeypatch):
+    from scanner_gateway import app as gateway_module
+
+    monkeypatch.setattr(gateway_module.scanner, "ping", lambda: False)
+    response = client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "scanner_unavailable"}

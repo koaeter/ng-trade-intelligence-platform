@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import os
 import tempfile
@@ -16,11 +17,16 @@ from infrastructure.security.clamav import ClamAVScanner
 from packages.application.source.content_validation import ScanStatus
 
 MAX_SCAN_BYTES = int(os.getenv("SCANNER_MAX_SCAN_BYTES", str(25 * 1024 * 1024)))
+MAX_CONCURRENT_SCANS = int(os.getenv("SCANNER_MAX_CONCURRENT_SCANS", "2"))
 TOKEN = os.getenv("SCANNER_GATEWAY_TOKEN", "")
 if len(TOKEN) < 32:
     raise RuntimeError("SCANNER_GATEWAY_TOKEN must contain at least 32 characters")
 if MAX_SCAN_BYTES <= 0:
     raise RuntimeError("SCANNER_MAX_SCAN_BYTES must be positive")
+if MAX_CONCURRENT_SCANS <= 0:
+    raise RuntimeError("SCANNER_MAX_CONCURRENT_SCANS must be positive")
+
+SCAN_SEMAPHORE = asyncio.Semaphore(MAX_CONCURRENT_SCANS)
 
 scanner = ClamAVScanner(
     os.getenv("TRADE_CLAMAV_HOST", "clamav"),
@@ -73,16 +79,19 @@ async def scan(request: Request) -> JSONResponse:
         except ValueError as exc:
             raise HTTPException(status_code=400, detail="Invalid content length") from exc
 
-    # Anonymous temporary storage only; uploaded documents are not persisted.
-    with tempfile.TemporaryFile(mode="w+b") as content:
-        size = 0
-        async for chunk in request.stream():
-            size += len(chunk)
-            if size > MAX_SCAN_BYTES:
-                raise HTTPException(status_code=413, detail="Content exceeds scan limit")
-            content.write(chunk)
-        content.seek(0)
-        result = await run_in_threadpool(scanner.scan, content)
+    # Bound concurrent in-memory buffers and never spill uploaded content to disk.
+    async with SCAN_SEMAPHORE:
+        with tempfile.SpooledTemporaryFile(
+            max_size=MAX_SCAN_BYTES, mode="w+b"
+        ) as content:
+            size = 0
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > MAX_SCAN_BYTES:
+                    raise HTTPException(status_code=413, detail="Content exceeds scan limit")
+                content.write(chunk)
+            content.seek(0)
+            result = await run_in_threadpool(scanner.scan, content)
 
     body = {"status": result.status.value}
     if result.status is ScanStatus.UNAVAILABLE:

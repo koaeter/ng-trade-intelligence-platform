@@ -6,9 +6,7 @@ from packages.application.source.content_validation import ScanResult, ScanStatu
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv(
-        "SCANNER_GATEWAY_TOKEN", "test-token-that-is-at-least-32-characters-long"
-    )
+    monkeypatch.setenv("SCANNER_GATEWAY_TOKEN", "test-token-that-is-at-least-32-characters-long")
     from scanner_gateway import app as gateway_module
 
     monkeypatch.setattr(

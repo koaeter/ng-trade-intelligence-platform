@@ -100,9 +100,7 @@ def test_remote_scanner_maps_http_503_to_unavailable(monkeypatch):
         "infrastructure.security.remote_clamav.urllib.request.urlopen",
         unavailable,
     )
-    result = RemoteClamAVScanner("https://scanner.example", "token").scan(
-        BytesIO(b"data")
-    )
+    result = RemoteClamAVScanner("https://scanner.example", "token").scan(BytesIO(b"data"))
     assert result.status is ScanStatus.UNAVAILABLE
 
 

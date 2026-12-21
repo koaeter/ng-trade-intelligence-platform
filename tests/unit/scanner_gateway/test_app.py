@@ -43,6 +43,24 @@ def test_gateway_rejects_oversized_body(client, monkeypatch):
     assert response.status_code == 413
 
 
+def test_gateway_rejects_oversized_chunked_body_without_content_length(client, monkeypatch):
+    from scanner_gateway import app as gateway_module
+
+    monkeypatch.setattr(gateway_module, "MAX_SCAN_BYTES", 3)
+    monkeypatch.setattr(
+        gateway_module.scanner,
+        "scan",
+        lambda _content: pytest.fail("Oversized content must never reach the scanner"),
+    )
+    response = client.post(
+        "/v1/scan",
+        content=iter([b"12", b"34"]),
+        headers={"Authorization": "Bearer test-token-that-is-at-least-32-characters-long"},
+    )
+
+    assert response.status_code == 413
+
+
 def test_gateway_readiness_returns_200_when_clamd_is_available(client, monkeypatch):
     from scanner_gateway import app as gateway_module
 

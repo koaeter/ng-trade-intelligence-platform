@@ -6,6 +6,7 @@ from infrastructure.security.clamav import (
     ClamAVScanner,
     configured_malware_scanner,
 )
+from infrastructure.security.remote_clamav import RemoteClamAVScanner
 from packages.application.source.content_validation import (
     NoOpMalwareScanner,
     ScanStatus,
@@ -130,3 +131,14 @@ def test_configured_scanner_reads_daemon_settings(monkeypatch):
     assert scanner.port == 3311
     assert scanner.timeout_seconds == 12
     assert scanner.max_scan_bytes == 2048
+
+
+def test_configured_scanner_prefers_authenticated_remote_gateway(monkeypatch):
+    monkeypatch.delenv("TRADE_CLAMAV_HOST", raising=False)
+    monkeypatch.setenv("TRADE_CLAMAV_URL", "https://scanner.example")
+    monkeypatch.setenv("TRADE_CLAMAV_TOKEN", "a-secure-test-token")
+    monkeypatch.setenv("APP_ENV", "staging")
+
+    scanner = configured_malware_scanner()
+
+    assert isinstance(scanner, RemoteClamAVScanner)

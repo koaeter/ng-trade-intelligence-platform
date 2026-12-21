@@ -55,6 +55,13 @@ jobs:
           infrastructure/storage/config.py
           tests/unit/infrastructure/test_s3_object_storage.py
           tests/unit/infrastructure/test_storage_config.py
+          infrastructure/security/remote_clamav.py
+          scanner_gateway/app.py
+          scanner_gateway/Dockerfile
+          scanner_gateway/Caddyfile
+          docker-compose.scanner.yml
+          tests/unit/infrastructure/test_remote_clamav.py
+          tests/unit/scanner_gateway/test_app.py
       - name: Show formatter changes for diagnosis
         if: always()
         run: git diff --
@@ -236,6 +243,10 @@ jobs:
           tests/unit/infrastructure/test_storage_config.py
           infrastructure/intelligence/config.py
           infrastructure/security/clamav.py
+          infrastructure/security/remote_clamav.py
+          scanner_gateway/app.py
+          tests/unit/infrastructure/test_remote_clamav.py
+          tests/unit/scanner_gateway/test_app.py
           infrastructure/intelligence/openai_compatible.py
           packages/application/intelligence/document_analysis.py
           tests/unit/application/test_document_analysis.py

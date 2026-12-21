@@ -49,12 +49,13 @@ class RemoteClamAVScanner(MalwareScanner):
                 self.endpoint,
                 data=data,
                 headers={
-                    "Authorization": f"Bearer {self.token}",
                     "Content-Type": "application/octet-stream",
                     "Accept": "application/json",
                 },
                 method="POST",
             )
+            # urllib must not forward bearer credentials across HTTP redirects.
+            request.add_unredirected_header("Authorization", f"Bearer {self.token}")
             with urllib.request.urlopen(
                 request, timeout=self.timeout_seconds
             ) as response:

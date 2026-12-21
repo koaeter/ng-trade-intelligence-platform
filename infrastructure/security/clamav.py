@@ -46,8 +46,8 @@ class ClamAVScanner(MalwareScanner):
                 (self.host, self.port), timeout=self.timeout_seconds
             ) as connection:
                 connection.settimeout(self.timeout_seconds)
-                connection.sendall(b"zPING\\0")
-                return connection.recv(32).replace(b"\\0", b"").strip() == b"PONG"
+                connection.sendall(b"zPING\0")
+                return connection.recv(32).replace(b"\0", b"").strip() == b"PONG"
         except (OSError, TimeoutError):
             return False
 

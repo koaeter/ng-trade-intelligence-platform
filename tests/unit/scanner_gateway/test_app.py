@@ -61,3 +61,25 @@ def test_gateway_readiness_returns_503_when_clamd_is_unavailable(client, monkeyp
 
     assert response.status_code == 503
     assert response.json() == {"status": "scanner_unavailable"}
+
+
+def test_gateway_keeps_accepted_upload_in_memory(client, monkeypatch):
+    from scanner_gateway import app as gateway_module
+
+    observed = {}
+
+    def inspect_buffer(content):
+        observed["rolled_to_disk"] = content._rolled
+        observed["content"] = content.read()
+        return ScanResult(ScanStatus.CLEAN)
+
+    monkeypatch.setattr(gateway_module, "MAX_SCAN_BYTES", 4)
+    monkeypatch.setattr(gateway_module.scanner, "scan", inspect_buffer)
+    response = client.post(
+        "/v1/scan",
+        content=b"1234",
+        headers={"Authorization": "Bearer test-token-that-is-at-least-32-characters-long"},
+    )
+
+    assert response.status_code == 200
+    assert observed == {"rolled_to_disk": False, "content": b"1234"}

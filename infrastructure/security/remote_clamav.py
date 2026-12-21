@@ -42,9 +42,7 @@ class RemoteClamAVScanner(MalwareScanner):
         try:
             data = content.read(self.max_scan_bytes + 1)
             if len(data) > self.max_scan_bytes:
-                return ScanResult(
-                    ScanStatus.ERROR, "Content exceeds configured ClamAV scan limit"
-                )
+                return ScanResult(ScanStatus.ERROR, "Content exceeds configured ClamAV scan limit")
             request = urllib.request.Request(
                 self.endpoint,
                 data=data,
@@ -56,9 +54,7 @@ class RemoteClamAVScanner(MalwareScanner):
             )
             # urllib must not forward bearer credentials across HTTP redirects.
             request.add_unredirected_header("Authorization", f"Bearer {self.token}")
-            with urllib.request.urlopen(
-                request, timeout=self.timeout_seconds
-            ) as response:
+            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
                 payload = json.loads(response.read(4096).decode("utf-8"))
         except urllib.error.HTTPError as exc:
             status = (
@@ -90,19 +86,13 @@ def configured_remote_clamav_scanner() -> RemoteClamAVScanner | None:
     token = os.getenv("TRADE_CLAMAV_TOKEN", "")
     if not endpoint:
         if token:
-            raise RuntimeError(
-                "TRADE_CLAMAV_URL is required when TRADE_CLAMAV_TOKEN is set"
-            )
+            raise RuntimeError("TRADE_CLAMAV_URL is required when TRADE_CLAMAV_TOKEN is set")
         return None
     if not token:
-        raise RuntimeError(
-            "TRADE_CLAMAV_TOKEN is required when TRADE_CLAMAV_URL is set"
-        )
+        raise RuntimeError("TRADE_CLAMAV_TOKEN is required when TRADE_CLAMAV_URL is set")
     try:
         timeout = float(os.getenv("TRADE_CLAMAV_TIMEOUT_SECONDS", "30"))
-        max_bytes = int(
-            os.getenv("TRADE_CLAMAV_MAX_SCAN_BYTES", str(25 * 1024 * 1024))
-        )
+        max_bytes = int(os.getenv("TRADE_CLAMAV_MAX_SCAN_BYTES", str(25 * 1024 * 1024)))
     except ValueError as exc:
         raise RuntimeError("ClamAV configuration values must be numeric") from exc
     return RemoteClamAVScanner(endpoint, token, timeout, max_bytes)

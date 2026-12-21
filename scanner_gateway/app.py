@@ -48,6 +48,17 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/ready")
+async def ready() -> JSONResponse:
+    """Report ready only when the private ClamAV daemon answers PING."""
+    available = await run_in_threadpool(scanner.ping)
+    status_code = 200 if available else 503
+    return JSONResponse(
+        {"status": "ready" if available else "scanner_unavailable"},
+        status_code=status_code,
+    )
+
+
 @app.post("/v1/scan")
 async def scan(request: Request) -> JSONResponse:
     supplied = request.headers.get("authorization", "")

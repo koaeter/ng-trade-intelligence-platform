@@ -7,6 +7,7 @@ import socket
 import struct
 from typing import BinaryIO
 
+from infrastructure.security.remote_clamav import configured_remote_clamav_scanner
 from packages.application.source.content_validation import (
     MalwareScanner,
     NoOpMalwareScanner,
@@ -85,6 +86,10 @@ def configured_malware_scanner() -> MalwareScanner:
     Production startup refuses to proceed without an explicitly configured
     scanner. Development remains fail-closed at artifact validation time.
     """
+    remote_scanner = configured_remote_clamav_scanner()
+    if remote_scanner is not None:
+        return remote_scanner
+
     host = os.getenv("TRADE_CLAMAV_HOST", "").strip()
     app_env = os.getenv("APP_ENV", "development").strip().casefold()
     if not host:

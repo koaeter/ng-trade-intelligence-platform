@@ -43,9 +43,7 @@ def test_gateway_rejects_oversized_body(client, monkeypatch):
     assert response.status_code == 413
 
 
-def test_gateway_rejects_oversized_chunked_body_without_content_length(
-    client, monkeypatch
-):
+def test_gateway_rejects_oversized_chunked_body_without_content_length(client, monkeypatch):
     from scanner_gateway import app as gateway_module
 
     monkeypatch.setattr(gateway_module, "MAX_SCAN_BYTES", 3)

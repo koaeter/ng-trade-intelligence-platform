@@ -42,7 +42,7 @@ def test_remote_scanner_sends_bearer_authenticated_https_request(monkeypatch):
     )
     assert result.status is ScanStatus.CLEAN
     assert captured["request"].full_url == "https://scanner.example/v1/scan"
-    assert captured["request"].get_header("Authorization") == "Bearer secret"
+    assert captured["request"].unredirected_hdrs["Authorization"] == "Bearer secret"
     assert captured["request"].data == b"%PDF-1.7"
 
 

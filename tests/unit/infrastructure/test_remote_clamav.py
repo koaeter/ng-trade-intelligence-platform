@@ -37,9 +37,7 @@ def test_remote_scanner_sends_bearer_authenticated_https_request(monkeypatch):
         "infrastructure.security.remote_clamav.urllib.request.urlopen",
         fake_urlopen,
     )
-    result = RemoteClamAVScanner("https://scanner.example", "secret").scan(
-        BytesIO(b"%PDF-1.7")
-    )
+    result = RemoteClamAVScanner("https://scanner.example", "secret").scan(BytesIO(b"%PDF-1.7"))
     assert result.status is ScanStatus.CLEAN
     assert captured["request"].full_url == "https://scanner.example/v1/scan"
     assert captured["request"].unredirected_hdrs["Authorization"] == "Bearer secret"
@@ -60,9 +58,7 @@ def test_remote_scanner_maps_gateway_status(status, expected, monkeypatch):
         "infrastructure.security.remote_clamav.urllib.request.urlopen",
         lambda *_args, **_kwargs: FakeResponse({"status": status}),
     )
-    result = RemoteClamAVScanner("https://scanner.example", "token").scan(
-        BytesIO(b"data")
-    )
+    result = RemoteClamAVScanner("https://scanner.example", "token").scan(BytesIO(b"data"))
     assert result.status is expected
 
 
@@ -78,9 +74,9 @@ def test_remote_scanner_rejects_oversized_content_without_network(monkeypatch):
         "infrastructure.security.remote_clamav.urllib.request.urlopen",
         lambda *_args, **_kwargs: pytest.fail("network must not be called"),
     )
-    result = RemoteClamAVScanner(
-        "https://scanner.example", "token", max_scan_bytes=3
-    ).scan(BytesIO(b"four"))
+    result = RemoteClamAVScanner("https://scanner.example", "token", max_scan_bytes=3).scan(
+        BytesIO(b"four")
+    )
     assert result.status is ScanStatus.ERROR
 
 

@@ -9,7 +9,7 @@ This service is deployed separately from Render. The HTTPS gateway relays conten
 - Inbound TCP 80 and 443 for Caddy HTTPS certificate issuance.
 - SSH restricted to trusted administrator addresses.
 - Docker Engine and Docker Compose plugin.
-- A long random gateway token, stored only on the VM and in the Render secret store.
+- A cryptographically random gateway token of at least 32 characters, stored only on the VM and in the Render secret store.
 
 ## Configure and start
 

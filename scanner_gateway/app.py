@@ -13,8 +13,8 @@ from packages.application.source.content_validation import ScanStatus
 
 MAX_SCAN_BYTES = int(os.getenv("SCANNER_MAX_SCAN_BYTES", str(25 * 1024 * 1024)))
 TOKEN = os.getenv("SCANNER_GATEWAY_TOKEN", "")
-if not TOKEN:
-    raise RuntimeError("SCANNER_GATEWAY_TOKEN must be configured")
+if len(TOKEN) < 32:
+    raise RuntimeError("SCANNER_GATEWAY_TOKEN must contain at least 32 characters")
 if MAX_SCAN_BYTES <= 0:
     raise RuntimeError("SCANNER_MAX_SCAN_BYTES must be positive")
 scanner = ClamAVScanner(

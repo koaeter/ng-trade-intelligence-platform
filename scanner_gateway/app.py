@@ -81,9 +81,7 @@ async def scan(request: Request) -> JSONResponse:
 
     # Bound concurrent in-memory buffers and never spill uploaded content to disk.
     async with SCAN_SEMAPHORE:
-        with tempfile.SpooledTemporaryFile(
-            max_size=MAX_SCAN_BYTES, mode="w+b"
-        ) as content:
+        with tempfile.SpooledTemporaryFile(max_size=MAX_SCAN_BYTES, mode="w+b") as content:
             size = 0
             async for chunk in request.stream():
                 size += len(chunk)

@@ -1,0 +1,49 @@
+services:
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    mem_limit: 4g
+    mem_reservation: 3g
+    networks: [scanner-internal]
+    volumes: [clamav-signatures:/var/lib/clamav]
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 5m
+  scanner-gateway:
+    build:
+      context: .
+      dockerfile: scanner_gateway/Dockerfile
+    restart: unless-stopped
+    environment:
+      SCANNER_GATEWAY_TOKEN: ${SCANNER_GATEWAY_TOKEN:?Set a long random token}
+      SCANNER_MAX_SCAN_BYTES: ${SCANNER_MAX_SCAN_BYTES:-26214400}
+      TRADE_CLAMAV_HOST: clamav
+      TRADE_CLAMAV_PORT: "3310"
+      TRADE_CLAMAV_TIMEOUT_SECONDS: ${TRADE_CLAMAV_TIMEOUT_SECONDS:-30}
+    depends_on:
+      clamav:
+        condition: service_healthy
+    networks: [scanner-internal, proxy]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SCANNER_DOMAIN: ${SCANNER_DOMAIN:?Set a DNS name for the scanner}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./scanner_gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [scanner-gateway]
+    networks: [proxy]
+networks:
+  scanner-internal:
+    internal: true
+  proxy:
+volumes:
+  clamav-signatures:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,9 @@
+{$SCANNER_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy scanner-gateway:8080
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Cache-Control no-store
+    }
+}

@@ -5,7 +5,7 @@ from packages.application.source.content_validation import ScanResult, ScanStatu
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("SCANNER_GATEWAY_TOKEN", "test-token")
+    monkeypatch.setenv("SCANNER_GATEWAY_TOKEN", "test-token-that-is-at-least-32-characters-long")
     from scanner_gateway import app as gateway_module
     monkeypatch.setattr(
         gateway_module.scanner, "scan",
@@ -21,7 +21,7 @@ def test_gateway_rejects_missing_token(client):
 def test_gateway_accepts_authenticated_scan(client):
     response = client.post(
         "/v1/scan", content=b"%PDF-1.7",
-        headers={"Authorization": "Bearer test-token"},
+        headers={"Authorization": "Bearer test-token-that-is-at-least-32-characters-long"},
     )
     assert response.status_code == 200
     assert response.json() == {"status": "CLEAN"}

@@ -41,7 +41,6 @@ services:
     networks: [proxy]
 networks:
   scanner-internal:
-    internal: true
   proxy:
 volumes:
   clamav-signatures:

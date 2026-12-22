@@ -34,7 +34,7 @@ def test_candidate_integrity_rejects_source_text_gaps():
     segment = _segment("First. Missing. Last.")
     candidates = [
         _candidate("First.", 0, 6),
-        _candidate("Last.", 15, 20, "candidate-2"),
+        _candidate("Last.", 16, 21, "candidate-2"),
     ]
 
     with pytest.raises(RuntimeError, match="uncovered"):

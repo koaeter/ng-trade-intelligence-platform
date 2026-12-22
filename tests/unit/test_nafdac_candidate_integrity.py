@@ -50,7 +50,7 @@ def test_candidate_integrity_rejects_source_text_gaps():
 def test_candidate_integrity_rejects_overlapping_spans():
     segment = _segment("First. Second.")
     candidates = [
-        _candidate("First. Sec", 0, 11),
+        _candidate("First. Seco", 0, 11),
         _candidate("Second.", 7, 14, "candidate-2"),
     ]
 

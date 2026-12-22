@@ -67,9 +67,7 @@ def _assert_candidate_integrity(segments, candidates) -> None:
     for candidate in candidates:
         segment = segment_by_id.get(candidate.extraction_segment_id)
         if segment is None:
-            raise RuntimeError(
-                f"Candidate {candidate.id} references a missing extraction segment"
-            )
+            raise RuntimeError(f"Candidate {candidate.id} references a missing extraction segment")
         start = candidate.source_start
         end = candidate.source_end
         if not isinstance(start, int) or not isinstance(end, int):
@@ -96,14 +94,13 @@ def _assert_candidate_integrity(segments, candidates) -> None:
         for candidate in spans:
             if candidate.source_start < cursor:
                 raise RuntimeError(f"Candidate spans overlap in segment {segment_id}")
-            if segment.text[cursor:candidate.source_start].strip():
+            if segment.text[cursor : candidate.source_start].strip():
                 raise RuntimeError(f"Candidate spans leave source text uncovered in {segment_id}")
             cursor = candidate.source_end
         if segment.text[cursor:].strip():
             raise RuntimeError(
                 f"Candidate spans leave trailing source text uncovered in {segment_id}"
             )
-
 
 
 def _run_validation() -> None:

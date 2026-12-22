@@ -9,7 +9,13 @@ def _segment(text: str, segment_id: str = "segment-1"):
     return SimpleNamespace(id=segment_id, text=text)
 
 
-def _candidate(text: str, start: int, end: int, candidate_id: str = "candidate-1", segment_id: str = "segment-1"):
+def _candidate(
+    text: str,
+    start: int,
+    end: int,
+    candidate_id: str = "candidate-1",
+    segment_id: str = "segment-1",
+):
     return SimpleNamespace(
         id=candidate_id,
         extraction_segment_id=segment_id,
@@ -20,7 +26,7 @@ def _candidate(text: str, start: int, end: int, candidate_id: str = "candidate-1
 
 
 def test_candidate_integrity_accepts_exact_non_overlapping_source_partition():
-    segment = _segment("Intro:\\n\\n(a) First.\\n(b) Second.")
+    segment = _segment("Intro:\n\n(a) First.\n(b) Second.")
     candidates = [
         _candidate("Intro:", 0, 6),
         _candidate("(a) First.", 8, 18, "candidate-2"),
@@ -77,4 +83,4 @@ def test_candidate_integrity_rejects_nonempty_segment_without_candidates():
 
 
 def test_candidate_integrity_accepts_whitespace_only_segment_without_candidates():
-    _assert_candidate_integrity([_segment(" \\n\\t")], [])
+    _assert_candidate_integrity([_segment(" \n\t")], [])

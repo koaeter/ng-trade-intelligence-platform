@@ -100,7 +100,9 @@ def _assert_candidate_integrity(segments, candidates) -> None:
                 raise RuntimeError(f"Candidate spans leave source text uncovered in {segment_id}")
             cursor = candidate.source_end
         if segment.text[cursor:].strip():
-            raise RuntimeError(f"Candidate spans leave trailing source text uncovered in {segment_id}")
+            raise RuntimeError(
+                f"Candidate spans leave trailing source text uncovered in {segment_id}"
+            )
 
 
 

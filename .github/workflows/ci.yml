@@ -260,6 +260,7 @@ jobs:
           tests/unit/application/test_registered_document_ingestion.py
           tests/unit/application/test_extract_registered_artifact.py
           tests/unit/application/test_provision_extraction.py
+          tests/unit/application/test_provision_extraction_markers.py
           tests/unit/application/test_extract_provision_candidates.py
           tests/unit/application/test_provision_review.py
           tests/unit/application/test_create_requirement_candidate_from_provision.py

@@ -14,7 +14,7 @@ from packages.application.source.content_validation import (
 
 
 class FakeSocket:
-    def __init__(self, response=b"stream: OK\0"):
+    def __init__(self, response=b"stream: OK\\0"):
         self.response = response
         self.sent = []
         self.timeout = None
@@ -45,14 +45,14 @@ def test_clamav_scanner_uses_nul_terminated_instream_protocol(monkeypatch):
     result = ClamAVScanner("clamav", chunk_size=4).scan(BytesIO(b"%PDF-1.7"))
 
     assert result.status is ScanStatus.CLEAN
-    assert fake.sent[0] == b"zINSTREAM\0"
+    assert fake.sent[0] == b"zINSTREAM\\0"
     assert fake.sent[0].endswith(bytes([0]))
     assert b"%PDF" in fake.sent
     assert fake.sent[-1] == bytes(4)
 
 
 def test_clamav_scanner_rejects_infected_content(monkeypatch):
-    fake = FakeSocket(b"stream: Eicar-Test-Signature FOUND\0")
+    fake = FakeSocket(b"stream: Eicar-Test-Signature FOUND\\0")
     monkeypatch.setattr(
         "infrastructure.security.clamav.socket.create_connection",
         lambda *args, **kwargs: fake,
@@ -71,6 +71,33 @@ def test_clamav_scanner_fails_closed_on_unavailable_daemon(monkeypatch):
     monkeypatch.setattr(
         "infrastructure.security.clamav.socket.create_connection",
         unavailable,
+    )
+
+    result = ClamAVScanner("clamav").scan(BytesIO(b"%PDF-1.7"))
+
+    assert result.status is ScanStatus.UNAVAILABLE
+
+
+def test_clamav_scanner_maps_daemon_error_to_error_status(monkeypatch):
+    fake = FakeSocket(b"stream: INSTREAM size limit exceeded ERROR\\0")
+    monkeypatch.setattr(
+        "infrastructure.security.clamav.socket.create_connection",
+        lambda *args, **kwargs: fake,
+    )
+
+    result = ClamAVScanner("clamav").scan(BytesIO(b"%PDF-1.7"))
+
+    assert result.status is ScanStatus.ERROR
+    assert "ERROR" in (result.reason or "")
+
+
+def test_clamav_scanner_maps_socket_timeout_to_unavailable(monkeypatch):
+    def timed_out(*_args, **_kwargs):
+        raise TimeoutError("scanner timed out")
+
+    monkeypatch.setattr(
+        "infrastructure.security.clamav.socket.create_connection",
+        timed_out,
     )
 
     result = ClamAVScanner("clamav").scan(BytesIO(b"%PDF-1.7"))
@@ -145,14 +172,14 @@ def test_configured_scanner_prefers_authenticated_remote_gateway(monkeypatch):
 
 
 def test_clamav_scanner_ping_reports_ready(monkeypatch):
-    fake = FakeSocket(b"PONG\0")
+    fake = FakeSocket(b"PONG\\0")
     monkeypatch.setattr(
         "infrastructure.security.clamav.socket.create_connection",
         lambda *args, **kwargs: fake,
     )
 
     assert ClamAVScanner("clamav").ping() is True
-    assert fake.sent == [b"zPING\0"]
+    assert fake.sent == [b"zPING\\0"]
 
 
 def test_clamav_scanner_ping_reports_unavailable(monkeypatch):

@@ -56,6 +56,53 @@ OFFICIAL_URL = (
 )
 
 
+def _assert_candidate_integrity(segments, candidates) -> None:
+    """Fail validation if candidate spans do not faithfully partition source text."""
+    segment_by_id = {segment.id: segment for segment in segments}
+    candidates_by_segment = {segment_id: [] for segment_id in segment_by_id}
+    candidate_ids = [candidate.id for candidate in candidates]
+    if len(candidate_ids) != len(set(candidate_ids)):
+        raise RuntimeError("Provision candidate IDs are not unique")
+
+    for candidate in candidates:
+        segment = segment_by_id.get(candidate.extraction_segment_id)
+        if segment is None:
+            raise RuntimeError(f"Candidate {candidate.id} references a missing extraction segment")
+        start = candidate.source_start
+        end = candidate.source_end
+        if not isinstance(start, int) or not isinstance(end, int):
+            raise RuntimeError(f"Candidate {candidate.id} has non-integer source offsets")
+        if start < 0 or end <= start or end > len(segment.text):
+            raise RuntimeError(f"Candidate {candidate.id} has out-of-range source offsets")
+        if segment.text[start:end] != candidate.text:
+            raise RuntimeError(f"Candidate {candidate.id} text does not match its source span")
+        candidates_by_segment[segment.id].append(candidate)
+
+    for segment_id, segment in segment_by_id.items():
+        spans = sorted(
+            candidates_by_segment[segment_id],
+            key=lambda candidate: (candidate.source_start, candidate.source_end),
+        )
+        if not segment.text.strip():
+            if spans:
+                raise RuntimeError(f"Whitespace-only segment {segment_id} has candidates")
+            continue
+        if not spans:
+            raise RuntimeError(f"Non-empty segment {segment_id} has no candidates")
+
+        cursor = 0
+        for candidate in spans:
+            if candidate.source_start < cursor:
+                raise RuntimeError(f"Candidate spans overlap in segment {segment_id}")
+            if segment.text[cursor : candidate.source_start].strip():
+                raise RuntimeError(f"Candidate spans leave source text uncovered in {segment_id}")
+            cursor = candidate.source_end
+        if segment.text[cursor:].strip():
+            raise RuntimeError(
+                f"Candidate spans leave trailing source text uncovered in {segment_id}"
+            )
+
+
 def _run_validation() -> None:
     global _CURRENT_PHASE
     if not os.getenv("TRADE_CLAMAV_HOST"):
@@ -181,6 +228,8 @@ def _run_validation() -> None:
         except Exception:
             session.rollback()
             raise
+
+        _assert_candidate_integrity(persisted.segments, candidates.candidates)
 
         _CURRENT_PHASE = "report_assembly"
         acquisition_event = events.get(acquired.acquisition_event_id)

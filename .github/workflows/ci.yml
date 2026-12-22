@@ -41,6 +41,7 @@ jobs:
         run: >-
           pre-commit run --files
           scripts/validate_nafdac_real_source.py
+          tests/unit/test_nafdac_candidate_integrity.py
           tests/integration/test_postgres_provision_candidate_repositories.py
           packages/application/source/provision_extraction.py
           packages/domain/source/provision_candidates.py

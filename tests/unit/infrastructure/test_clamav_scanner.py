@@ -78,6 +78,33 @@ def test_clamav_scanner_fails_closed_on_unavailable_daemon(monkeypatch):
     assert result.status is ScanStatus.UNAVAILABLE
 
 
+def test_clamav_scanner_maps_daemon_error_to_error_status(monkeypatch):
+    fake = FakeSocket(b"stream: INSTREAM size limit exceeded ERROR\0")
+    monkeypatch.setattr(
+        "infrastructure.security.clamav.socket.create_connection",
+        lambda *args, **kwargs: fake,
+    )
+
+    result = ClamAVScanner("clamav").scan(BytesIO(b"%PDF-1.7"))
+
+    assert result.status is ScanStatus.ERROR
+    assert "ERROR" in (result.reason or "")
+
+
+def test_clamav_scanner_maps_socket_timeout_to_unavailable(monkeypatch):
+    def timed_out(*_args, **_kwargs):
+        raise TimeoutError("scanner timed out")
+
+    monkeypatch.setattr(
+        "infrastructure.security.clamav.socket.create_connection",
+        timed_out,
+    )
+
+    result = ClamAVScanner("clamav").scan(BytesIO(b"%PDF-1.7"))
+
+    assert result.status is ScanStatus.UNAVAILABLE
+
+
 def test_clamav_scanner_rejects_content_over_scan_limit(monkeypatch):
     fake = FakeSocket()
     monkeypatch.setattr(

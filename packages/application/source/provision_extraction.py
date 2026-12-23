@@ -6,17 +6,9 @@ import re
 from packages.domain.source.extraction import ExtractionSegment
 from packages.domain.source.provision_candidates import ProvisionCandidate
 
-# Boundaries are deliberately structural: blank-line paragraphs and list markers
-# at the beginning of a physical line. Sentence punctuation is never a boundary.
-#
-# Marker rules are tuned to avoid false splits on wrapped lines:
-# - parenthesised markers: 1-3 digits, a single letter of either case, or a
-#   multi-letter roman numeral, e.g. (1) (a) (C) (iv);
-# - bare numeric markers carry at most three digits, so a wrapped line that
-#   starts with a year ("2027. Renewal ...") is not a list item;
-# - bare lowercase letters and roman numerals may end in "." or ")", but a bare
-#   single uppercase letter only counts with ")" because "A. Okafor" is an
-#   initial, not a list item.
+# Paragraph boundaries are unconditional. Marker boundaries require evidence of
+# a consecutive sequence, which avoids splitting wrapped prose on "2027." or
+# "A. Okafor" and reduces false positives from isolated marker-like text.
 _MARKER = (
     r"(?:"
     r"\((?:\d{1,3}|[A-Za-z]|(?i:[ivxl]{2,6}))\)"
@@ -26,14 +18,99 @@ _MARKER = (
     r"|[A-Z]\)"
     r")"
 )
-# A marker is followed by horizontal space, or stands alone on its line with
-# non-blank text on the next line.
-_LIST_ITEM_START = re.compile(
-    rf"^[ \t]*{_MARKER}(?:[ \t]+|[ \t]*\r?\n[ \t]*(?=\S))",
+_MARKER_LINE = re.compile(
+    rf"^[ \t]*(?P<marker>{_MARKER})(?=[ \t]+|[ \t]*\r?\n[ \t]*\S)",
     re.MULTILINE,
 )
 _BARE_MARKER = re.compile(_MARKER)
 _PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n+")
+
+_ROMAN_VALUES = {
+    "i": 1,
+    "ii": 2,
+    "iii": 3,
+    "iv": 4,
+    "v": 5,
+    "vi": 6,
+    "vii": 7,
+    "viii": 8,
+    "ix": 9,
+    "x": 10,
+    "xi": 11,
+    "xii": 12,
+    "xiii": 13,
+    "xiv": 14,
+    "xv": 15,
+    "xvi": 16,
+    "xvii": 17,
+    "xviii": 18,
+    "xix": 19,
+    "xx": 20,
+}
+
+
+def _marker_identity(marker: str) -> tuple[str, int] | None:
+    """Return a marker family and ordinal, without interpreting its content."""
+    token = marker.strip("().").lower()
+    if token.isdigit():
+        return ("numeric", int(token))
+    if token in _ROMAN_VALUES and len(token) > 1:
+        return ("roman", _ROMAN_VALUES[token])
+    if token in {"i", "v", "x"}:
+        return ("ambiguous", ord(token) - ord("a") + 1)
+    if len(token) == 1 and "a" <= token <= "z":
+        return ("alpha", ord(token) - ord("a") + 1)
+    return None
+
+
+def _sequence_boundaries(text: str) -> set[int]:
+    """Return starts of marker runs containing at least two consecutive items."""
+    markers = []
+    for match in _MARKER_LINE.finditer(text):
+        marker = match.group("marker")
+        identity = _marker_identity(marker)
+        if identity is not None:
+            markers.append((match.start(), marker.strip("().").lower(), identity))
+
+    resolved: list[tuple[int, str, int]] = []
+    for index, (start, token, (family, ordinal)) in enumerate(markers):
+        if family == "ambiguous":
+            previous = markers[index - 1][2] if index else None
+            following = markers[index + 1][2] if index + 1 < len(markers) else None
+            roman_ordinal = _ROMAN_VALUES[token]
+            roman_neighbour = any(
+                neighbour is not None
+                and neighbour[0] == "roman"
+                and abs(neighbour[1] - roman_ordinal) == 1
+                for neighbour in (previous, following)
+            )
+            alpha_ordinal = ord(token) - ord("a") + 1
+            alpha_neighbour = any(
+                neighbour is not None
+                and neighbour[0] == "alpha"
+                and abs(neighbour[1] - alpha_ordinal) == 1
+                for neighbour in (previous, following)
+            )
+            if roman_neighbour:
+                family, ordinal = "roman", roman_ordinal
+            else:
+                family, ordinal = "alpha", alpha_ordinal
+                if alpha_neighbour:
+                    family = "alpha"
+        resolved.append((start, family, ordinal))
+
+    boundaries: set[int] = set()
+    run: list[tuple[int, str, int]] = []
+    for item in resolved:
+        if run and item[1] == run[-1][1] and item[2] == run[-1][2] + 1:
+            run.append(item)
+            continue
+        if len(run) >= 2:
+            boundaries.update(entry[0] for entry in run)
+        run = [item]
+    if len(run) >= 2:
+        boundaries.update(entry[0] for entry in run)
+    return boundaries
 
 
 class ProvisionCandidateExtractor:
@@ -53,8 +130,8 @@ class ProvisionCandidateExtractor:
         for segment in sorted(segments, key=lambda item: (item.sequence, item.id)):
             spans = self._spans(segment.text)
             for start, end in spans:
-                text = segment.text[start:end]
-                if not text.strip():
+                candidate_text = segment.text[start:end]
+                if not candidate_text.strip():
                     continue
                 locator = self._candidate_locator(segment, start, end)
                 digest = hashlib.sha256(f"{segment.id}:{start}:{end}".encode()).hexdigest()[:32]
@@ -64,7 +141,7 @@ class ProvisionCandidateExtractor:
                         document_id=document_id,
                         artifact_id=segment.artifact_id,
                         extraction_segment_id=segment.id,
-                        text=text,
+                        text=candidate_text,
                         locator=locator,
                         source_start=start,
                         source_end=end,
@@ -79,7 +156,7 @@ class ProvisionCandidateExtractor:
 
         boundaries = {0, len(text)}
         boundaries.update(match.end() for match in _PARAGRAPH_BREAK.finditer(text))
-        boundaries.update(match.start() for match in _LIST_ITEM_START.finditer(text))
+        boundaries.update(_sequence_boundaries(text))
 
         ordered = sorted(boundaries)
         spans: list[tuple[int, int]] = []
@@ -94,8 +171,6 @@ class ProvisionCandidateExtractor:
             if pending_marker is not None:
                 start, pending_marker = pending_marker[0], None
             if _BARE_MARKER.fullmatch(text, start, end):
-                # A marker alone on its line (e.g. "(1)") has no text of its own;
-                # keep it with the unit that follows rather than as a stub.
                 pending_marker = (start, end)
                 continue
             spans.append((start, end))

@@ -74,7 +74,7 @@ def _sequence_boundaries(text: str) -> set[int]:
 
     # Resolve a lone "i" as Roman only when its neighbour is "ii".
     resolved = []
-    for index, (start, marker, (family, ordinal)) in enumerate(markers):
+    for index, (start, _marker, (family, ordinal)) in enumerate(markers):
         if family == "ambiguous-i":
             previous = markers[index - 1][2] if index else None
             following = markers[index + 1][2] if index + 1 < len(markers) else None

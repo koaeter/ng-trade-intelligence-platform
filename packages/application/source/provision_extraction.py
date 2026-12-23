@@ -16,6 +16,7 @@ _MARKER = (
     r"|(?i:[ivxl]{2,6})[.)]"
     r"|[a-z][.)]"
     r"|[A-Z]\)"
+    r")"
 )
 _MARKER_LINE = re.compile(
     rf"^[ \t]*(?P<marker>{_MARKER})(?=[ \t]+|[ \t]*\r?\n[ \t]*\S)",
@@ -25,26 +26,10 @@ _BARE_MARKER = re.compile(_MARKER)
 _PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n+")
 
 _ROMAN_VALUES = {
-    "i": 1,
-    "ii": 2,
-    "iii": 3,
-    "iv": 4,
-    "v": 5,
-    "vi": 6,
-    "vii": 7,
-    "viii": 8,
-    "ix": 9,
-    "x": 10,
-    "xi": 11,
-    "xii": 12,
-    "xiii": 13,
-    "xiv": 14,
-    "xv": 15,
-    "xvi": 16,
-    "xvii": 17,
-    "xviii": 18,
-    "xix": 19,
-    "xx": 20,
+    "i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6,
+    "vii": 7, "viii": 8, "ix": 9, "x": 10, "xi": 11,
+    "xii": 12, "xiii": 13, "xiv": 14, "xv": 15, "xvi": 16,
+    "xvii": 17, "xviii": 18, "xix": 19, "xx": 20,
 }
 
 
@@ -55,12 +40,10 @@ def _marker_identity(marker: str) -> tuple[str, int] | None:
         return ("numeric", int(token))
     if token in _ROMAN_VALUES and len(token) > 1:
         return ("roman", _ROMAN_VALUES[token])
+    if token in {"i", "v", "x"}:
+        return ("ambiguous", _ROMAN_VALUES[token])
     if len(token) == 1 and "a" <= token <= "z":
         return ("alpha", ord(token) - ord("a") + 1)
-    if token in _ROMAN_VALUES:
-        # A lone "i" is ambiguous; sequence evidence can still pair it with
-        # "ii" by treating both as Roman in the sequence pass below.
-        return ("ambiguous-i", 1)
     return None
 
 
@@ -70,21 +53,36 @@ def _sequence_boundaries(text: str) -> set[int]:
     for match in _MARKER_LINE.finditer(text):
         identity = _marker_identity(match.group("marker"))
         if identity is not None:
-            markers.append((match.start(), match.group("marker"), identity))
+            markers.append((match.start(), identity))
 
-    # Resolve a lone "i" as Roman only when its neighbour is "ii".
-    resolved = []
-    for index, (start, _marker, (family, ordinal)) in enumerate(markers):
-        if family == "ambiguous-i":
-            previous = markers[index - 1][2] if index else None
-            following = markers[index + 1][2] if index + 1 < len(markers) else None
-            if (previous and previous[0] == "roman" and previous[1] == 0) or (
-                following and following[0] == "roman" and following[1] == 2
-            ):
+    resolved: list[tuple[int, str, int]] = []
+    for index, (start, (family, ordinal)) in enumerate(markers):
+        if family == "ambiguous":
+            previous = markers[index - 1][1] if index else None
+            following = markers[index + 1][1] if index + 1 < len(markers) else None
+            roman_neighbour = any(
+                neighbour is not None
+                and neighbour[0] == "roman"
+                and abs(neighbour[1] - ordinal) == 1
+                for neighbour in (previous, following)
+            )
+            alpha_ordinal = ord("i") - ord("a") + 1
+            alpha_neighbour = any(
+                neighbour is not None
+                and neighbour[0] == "alpha"
+                and abs(neighbour[1] - alpha_ordinal) == 1
+                for neighbour in (previous, following)
+            )
+            if roman_neighbour:
                 family = "roman"
+            elif alpha_neighbour or ordinal == 1:
+                family = "alpha"
+                ordinal = alpha_ordinal
             else:
                 family = "alpha"
-                ordinal = 9
+                ordinal = ord("v") - ord("a") + 1 if ordinal == 5 else ord("x") - ord("a") + 1
+        elif family == "alpha":
+            ordinal = ord(chr(ord("a") + ordinal - 1)) - ord("a") + 1
         resolved.append((start, family, ordinal))
 
     boundaries: set[int] = set()
@@ -118,8 +116,8 @@ class ProvisionCandidateExtractor:
         for segment in sorted(segments, key=lambda item: (item.sequence, item.id)):
             spans = self._spans(segment.text)
             for start, end in spans:
-                text = segment.text[start:end]
-                if not text.strip():
+                candidate_text = segment.text[start:end]
+                if not candidate_text.strip():
                     continue
                 locator = self._candidate_locator(segment, start, end)
                 digest = hashlib.sha256(f"{segment.id}:{start}:{end}".encode()).hexdigest()[:32]
@@ -129,7 +127,7 @@ class ProvisionCandidateExtractor:
                         document_id=document_id,
                         artifact_id=segment.artifact_id,
                         extraction_segment_id=segment.id,
-                        text=text,
+                        text=candidate_text,
                         locator=locator,
                         source_start=start,
                         source_end=end,

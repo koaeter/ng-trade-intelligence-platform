@@ -41,7 +41,7 @@ def _marker_identity(marker: str) -> tuple[str, int] | None:
     if token in _ROMAN_VALUES and len(token) > 1:
         return ("roman", _ROMAN_VALUES[token])
     if token in {"i", "v", "x"}:
-        return ("ambiguous", _ROMAN_VALUES[token])
+        return ("ambiguous", ord(token) - ord("a") + 1)
     if len(token) == 1 and "a" <= token <= "z":
         return ("alpha", ord(token) - ord("a") + 1)
     return None
@@ -51,22 +51,24 @@ def _sequence_boundaries(text: str) -> set[int]:
     """Return starts of marker runs containing at least two consecutive items."""
     markers = []
     for match in _MARKER_LINE.finditer(text):
-        identity = _marker_identity(match.group("marker"))
+        marker = match.group("marker")
+        identity = _marker_identity(marker)
         if identity is not None:
-            markers.append((match.start(), identity))
+            markers.append((match.start(), marker.strip("().").lower(), identity))
 
     resolved: list[tuple[int, str, int]] = []
-    for index, (start, (family, ordinal)) in enumerate(markers):
+    for index, (start, token, (family, ordinal)) in enumerate(markers):
         if family == "ambiguous":
-            previous = markers[index - 1][1] if index else None
-            following = markers[index + 1][1] if index + 1 < len(markers) else None
+            previous = markers[index - 1][2] if index else None
+            following = markers[index + 1][2] if index + 1 < len(markers) else None
+            roman_ordinal = _ROMAN_VALUES[token]
             roman_neighbour = any(
                 neighbour is not None
                 and neighbour[0] == "roman"
-                and abs(neighbour[1] - ordinal) == 1
+                and abs(neighbour[1] - roman_ordinal) == 1
                 for neighbour in (previous, following)
             )
-            alpha_ordinal = ord("i") - ord("a") + 1
+            alpha_ordinal = ord(token) - ord("a") + 1
             alpha_neighbour = any(
                 neighbour is not None
                 and neighbour[0] == "alpha"
@@ -74,15 +76,11 @@ def _sequence_boundaries(text: str) -> set[int]:
                 for neighbour in (previous, following)
             )
             if roman_neighbour:
-                family = "roman"
-            elif alpha_neighbour or ordinal == 1:
-                family = "alpha"
-                ordinal = alpha_ordinal
+                family, ordinal = "roman", roman_ordinal
             else:
-                family = "alpha"
-                ordinal = ord("v") - ord("a") + 1 if ordinal == 5 else ord("x") - ord("a") + 1
-        elif family == "alpha":
-            ordinal = ord(chr(ord("a") + ordinal - 1)) - ord("a") + 1
+                family, ordinal = "alpha", alpha_ordinal
+                if alpha_neighbour:
+                    family = "alpha"
         resolved.append((start, family, ordinal))
 
     boundaries: set[int] = set()

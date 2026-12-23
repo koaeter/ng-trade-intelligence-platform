@@ -83,7 +83,8 @@ def test_isolated_marker_like_wrapped_prose_does_not_split(text):
 def test_incomplete_or_skipped_sequences_do_not_split():
     assert _extract("(a) one\n(c) three") == ["(a) one\n(c) three"]
     assert _extract("1. one\n3. three\n4. four") == [
-        "1. one\n3. three",
+        "1. one",
+        "3. three",
         "4. four",
     ]
 

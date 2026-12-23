@@ -127,7 +127,7 @@ def test_marker_candidates_keep_deterministic_ids_and_offsets():
         "run:segment:0",
         "artifact-1",
         0,
-        "(1)\nFirst.\n(a) Second.",
+        "(1) First.\n(2) Second.",
         extraction_id="run",
     )
     extractor = ProvisionCandidateExtractor()
